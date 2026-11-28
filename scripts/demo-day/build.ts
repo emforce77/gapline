@@ -266,6 +266,7 @@ export async function buildFilm(dirs: string[]): Promise<void> {
     );
     film += length;
   }
+  const talkEnd = film;
   const end = join(work, "end-card.mkv");
   const endPage = String(END_CARD.page).padStart(2, "0");
   stillClip(join(SLIDES, `deck-${endPage}-${endPage}.png`), END_CARD.seconds, end);
@@ -308,7 +309,12 @@ export async function buildFilm(dirs: string[]): Promise<void> {
   const lufs = integratedLoudness(mp4);
   writeFileSync(
     join(out, "timeline.json"),
-    JSON.stringify({ film: mp4, duration: final.video, ...timeline }, null, 2) + "\n",
+    // pieces, labels and talkEnd let film-voice.ts rebuild the film with the voice in it.
+    JSON.stringify(
+      { film: mp4, duration: final.video, talkEnd, ...timeline, pieces, labels },
+      null,
+      2,
+    ) + "\n",
   );
   const check = [
     `# ${FILM}.mp4 — check (${new Date().toISOString().slice(0, 10)})`,

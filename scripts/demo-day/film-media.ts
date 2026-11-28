@@ -171,6 +171,9 @@ export function capturedFps(file: string): number {
   return Number(frames[1]) / decodedSeconds(file, "-an");
 }
 
+/** Seconds of a sound-only file, as decoded. */
+export const soundSeconds = (file: string) => decodedSeconds(file, "-vn");
+
 /** Seconds of the file's picture and sound streams, as decoded. */
 export function streamSeconds(file: string): { video: number; audio: number } {
   return { video: decodedSeconds(file, "-an"), audio: decodedSeconds(file, "-vn") };
@@ -190,6 +193,16 @@ export function joinGraph(count: number): string {
   const square = Array.from({ length: count }, (_, i) => `[${i}:v]setsar=1[s${i}];`).join("");
   const pads = Array.from({ length: count }, (_, i) => `[s${i}][${i}:a]`).join("");
   return `${square}${pads}concat=n=${count}:v=1:a=1[jv][ja]`;
+}
+
+/** Joins pieces into one intermediate file of the same format (film-voice.ts cuts it again). */
+export function joinClips(pieces: string[], out: string): void {
+  ffmpeg(
+    // prettier-ignore
+    [...pieces.flatMap((p) => ["-i", p]), "-filter_complex", joinGraph(pieces.length),
+      "-map", "[jv]", "-map", "[ja]", ...INTERMEDIATE_VIDEO, ...INTERMEDIATE_AUDIO, out],
+    `Joining ${pieces.length} pieces`,
+  );
 }
 
 /** First loudnorm pass over the joined sound only. */

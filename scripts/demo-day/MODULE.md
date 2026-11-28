@@ -30,7 +30,17 @@ from one source:
   loudness −16 LUFS. Two copies: the clean film to present, and a rehearsal copy with the English
   line and its Korean meaning burned in (plus `.en.srt` and `.ko.srt`).
 
-The film has no voice: the presenter talks. No per-run totals are recited or captioned (owner,
+- `film-voice.ts` (+ `voice_lines.py`) makes a second copy narrated in the presenter's own voice
+  (owner, 2026-11-28: "put my voice on the script, all the way to the finished recording"). The
+  owner records a sample; Chatterbox (Resemble AI, MIT, local CPU) voices every line from it,
+  sentence by sentence, and Whisper (small.en, local) transcribes each sentence back as the check.
+  The built film is cut again with each line where its beat starts; a line longer than its beat
+  holds the beat's last frame until the line and a breath are done, and the labels move with it.
+  Google's Chirp 3 instant custom voice was the first choice but answers 404 "Method not found" for
+  this project (allowlist only), so the sample and the voice never leave this machine. Chatterbox
+  marks every clip with its Perth watermark (generated speech).
+
+The clean film has no voice: the presenter talks over it. No per-run totals are recited or captioned (owner,
 2026-09-28): the live result's tiles are pointed at, not read. The screening chapter is the one
 place that shows earlier material, and its line says so ("a mistake from our own first version").
 
@@ -39,7 +49,12 @@ changing the product. Paid calls: Generate and two edit submissions per full rec
 cap for this film is US$1.50, and `record.ts` refuses more than four paid requests per invocation.
 
 Run: `npm run demo-day -- record --fresh`, then `npm run demo-day -- build <rec dir>…`, then
-`npm run demo-day -- script --timeline runtime/demo-day/film/<stamp>/timeline.json`. Needs Xvfb,
+`npm run demo-day -- script --timeline runtime/demo-day/film/<stamp>/timeline.json`. The voiced
+copy: `npm run demo-day -- voice <sample>` (about 30 min on CPU), then
+`npm run demo-day -- voice-film runtime/demo-day/film/<stamp>`. Its environment, once:
+`uv venv --python 3.11 runtime/demo-day/voice/.venv`, then into it `torch==2.6.0 torchaudio==2.6.0`
+from `https://download.pytorch.org/whl/cpu`, `chatterbox-tts==0.1.7` and `setuptools==80.9.0`
+(Perth imports `pkg_resources`; without it the watermarker is `None` and loading fails). Needs Xvfb,
 PulseAudio (`pactl`, `parec`), Google Chrome and `FFMPEG_PATH` (FFmpeg 7 with libass) in
 `.env.local`. Outputs live in `runtime/demo-day/` (gitignored). Record with the machine otherwise
 idle: the capture drops frames under load.
@@ -77,12 +92,43 @@ idle: the capture drops frames under load.
 - [2026-11-28] An open-ended `apad` with `-shortest` never finished (FFmpeg 7.0.2); a bounded
   `apad=whole_dur` + `atrim` to the kept length did. The concat filter refused the deck stills'
   near-square pixel aspect; `setsar=1` on every input.
+- [2026-11-28] Chatterbox on CPU (20 cores, no GPU), one 6.5 s sentence: 56.6 s with 16 threads
+  (8.7× real time), 6.9 GB peak RSS. Three processes at once took 10.6–13.0× real time each, 2.2×
+  the throughput of one, so `voice` runs three. It reads only the first 10 s of the sample for the
+  voice's sound (6 s for its tokens) and the whole sample for the speaker embedding.
+- [2026-11-28] The voice sample is the owner's own speech cut from the Top 50 Meet recording
+  (`2026-11-22 23-38-06.mkv`, the source of `runtime/participant-video`; Korean, one mixed track
+  with Donghyun). Who spoke when: Whisper (small) put "제 이름은 마지글 염재윤입니다" at
+  8.96–11.44 s and "저는 마지글 임동현입니다" at 11.44–14.4 s; Meet's speaking icon is on
+  Donghyun's tile only at 12.3–15.0 s (and after 49.1 s); speaker embeddings of the 12.3 s segment
+  score 0.56–0.71 against the rest, the rest 0.79–0.95 among themselves. Kept 18.89–35.16,
+  35.88–44.29, 1.83–11.15 and 44.70–47.50 s, longest first (Chatterbox reads the sample's first
+  6–10 s most): `runtime/demo-day/voice/sample/jeyoon-meet-2026-11-22.wav`, 37.7 s, −23.2 LUFS;
+  its transcript holds only the owner's sentences.
+- [2026-11-28] First pass in the owner's voice: 53/85 sentences heard exactly. Sentences under three
+  words came out wrong ("Done." → "Don't you?", "Too long." → "Snag-a-long!"), so they are voiced
+  with their neighbour; "Gapline" as one word was heard as "Gappon"/"Gappan"/"Gappling" in 3 of 9,
+  so the voice reads "Gap line". cfg_weight 0.3 against 0.5 on four sentences: 2.77 against 2.97
+  words/s, one new error each way, so 0.5 stays. Whisper's long-form pass over the whole film
+  merged 37–185 s into one chunk and invented "See you next time" in silence, so the film check
+  transcribes each line's window alone.
 - [2026-11-28] MP4 marks the first subtitle track default whatever the flags, so the backup showed
   subtitles. The backup now carries none, and the rehearsal copy has them burned in.
 
 ## Status
 
-- Film `runtime/demo-day/film/20261128T0621/` (2026-11-28): 500.8 s (cap 600), −16.1 LUFS, sync
+- Voiced film `runtime/demo-day/film/20261128T0815/gapline-demo-day-voiced.mp4` (2026-11-28):
+  482.1 s, −16.2 LUFS; 41/41 lines placed, 0 overrunning their beat; 3 holds (1.8 s), 8 deck stills
+  cut short (20.6 s). Voice: 82 voiced pieces, 311.5 s, about 3.0 words/s (the plan's 2.2 was for
+  a memorizing presenter; 117 s of the film is quiet after lines, mostly on moving app screens).
+  Checks: each piece transcribed alone, 7/82 above WER 0.1 after redoing 15 with new seeds, all
+  number spellings or near-homophones except "Gap line" heard as "gap blind" (result-3.0, three
+  seeds) and "where" heard as "when" (result-3.4, three seeds); each line's window of the finished
+  film transcribed again: 39/41 at WER ≤ 0.2, the rest "That's a shorter version" and "each one's
+  progress". Loudness by stretch: voice −16.6, the clip's own sound −17.8 and −16.5 LUFS. Not
+  checked by ear by the owner yet.
+- Film `runtime/demo-day/film/20261128T0815/` (rebuilt from the same takes; beat times identical
+  to `20261128T0621`) (2026-11-28): 500.8 s (cap 600), −16.1 LUFS, sync
   residual 2–3 ms per take, capture 28.9–29.4 fps. One fresh upload (`u-feabae07f0`): the run's
   7:18 plays in 0:38 (11.4×), the edit's review 0:18 in 0:08 (2.1×), each labelled. Takes: hook,
   upload + run `rec/20261128T0554`; result → screening `rec/20261128T0608` (the first take stopped

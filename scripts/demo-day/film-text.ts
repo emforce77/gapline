@@ -30,7 +30,7 @@ const LABEL_SECONDS = 4;
 const MIN_CUE_SECONDS = 1.2;
 const HOLD_AFTER_SPEECH_SECONDS = 1.5;
 
-const sentences = (text: string) => text.split(/(?<=[.?!])\s+/).filter(Boolean);
+export const sentences = (text: string) => text.split(/(?<=[.?!])\s+/).filter(Boolean);
 
 function srtTime(seconds: number): string {
   const ms = Math.max(0, Math.round(seconds * 1000));
