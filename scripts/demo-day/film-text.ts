@@ -1,6 +1,6 @@
 /**
  * The film's text: subtitles (SRT, one file per language, the presenter's words for rehearsal) and
- * the small burned-in labels (ASS: chapter names, and how much a wait was shortened).
+ * the small burned-in labels (ASS: chapter names, and the speed of each fast-forwarded wait).
  *
  * A beat's sentences share its spoken time in proportion to their length, so a long beat reads as
  * a few short subtitles rather than one block.
@@ -18,7 +18,11 @@ export interface Cue {
 
 export interface Label {
   at: number;
+  /** Shown until this film time; LABEL_SECONDS after `at` when absent. */
+  until?: number;
   text: string;
+  /** "Fast" for a fast-forward, shown larger at the top centre; a chapter label otherwise. */
+  style?: "Label" | "Fast";
 }
 
 const LABEL_SECONDS = 4;
@@ -80,12 +84,15 @@ export function assLabels(labels: Label[]): string {
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
     // Bottom right, white on a translucent dark box, out of the way of the app's header.
     "Style: Label,Pretendard,28,&H00FFFFFF,&H00FFFFFF,&H40000000,&H40000000,0,0,0,0,100,100,0,0,3,10,0,3,40,40,36,1",
+    // Top centre, over the app's video (paused during a run), clear of the progress list.
+    "Style: Fast,Pretendard,36,&H00FFFFFF,&H00FFFFFF,&H30000000,&H30000000,1,0,0,0,100,100,0,0,3,14,0,8,40,40,48,1",
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
   ];
   const events = labels.map(
-    (l) => `Dialogue: 0,${assTime(l.at)},${assTime(l.at + LABEL_SECONDS)},Label,,0,0,0,,${l.text}`,
+    (l) =>
+      `Dialogue: 0,${assTime(l.at)},${assTime(l.until ?? l.at + LABEL_SECONDS)},${l.style ?? "Label"},,0,0,0,,${l.text}`,
   );
   return [...head, ...events, ""].join("\n");
 }

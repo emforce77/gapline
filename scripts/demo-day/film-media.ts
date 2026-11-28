@@ -1,7 +1,8 @@
 /**
  * The FFmpeg steps of the demo-day film build (build.ts decides what goes where): finding each
- * take's sync marker, correcting the take's sound by the measured offset, cutting a take to the
- * kept intervals, turning a deck page into a still clip, and measuring and setting loudness.
+ * take's sync marker, correcting the take's sound by the measured offset, writing a stretch of a
+ * take as recorded or fast-forwarded, turning a deck page into a still clip, and measuring and
+ * setting loudness.
  *
  * Every intermediate is 1920x1080 at 30 fps with 48 kHz stereo PCM, so the final pass can join
  * them with the concat filter.
@@ -22,8 +23,6 @@ const BLACK_MAX_LUMA = 40;
  */
 const BEEP_MIN_RMS = 0.01 * 32768;
 const BEEP_WINDOW_SECONDS = 0.005;
-/** Audio is selected in 10 ms frames so a cut lands within 10 ms of the picture's. */
-const AUDIO_FRAME_SAMPLES = SAMPLE_RATE / 100;
 const INTERMEDIATE_VIDEO = [
   "-c:v",
   "libx264",
@@ -106,25 +105,40 @@ export function syncTake(file: string, shiftSeconds: number, out: string): void 
 /** Snaps a time to the picture's frame grid, so a cut removes whole frames. */
 export const toFrame = (seconds: number) => Math.round(seconds * FPS) / FPS;
 
-/** Writes the parts of `file` inside `keep` ([from, to] seconds), joined, picture and sound. */
-export function cutTake(file: string, keep: [number, number][], out: string): void {
-  const inside = keep.map(([a, b]) => `between(t,${a.toFixed(4)},${(b - 0.0005).toFixed(4)})`);
-  const expr = inside.join("+");
-  const kept = keep.reduce((s, [a, b]) => s + (b - a), 0);
+/** A stretch of a take: shown as recorded (speed 1) or fast-forwarded (speed > 1). */
+export interface Segment {
+  from: number;
+  to: number;
+  speed: number;
+}
+
+/** Seconds a segment lasts in the film. */
+export const segmentSeconds = (s: Segment) => toFrame((s.to - s.from) / s.speed);
+
+/**
+ * Writes one segment of `file`. At speed 1 it keeps the take's sound; fast-forwarded, the sound is
+ * silence (sped-up app sound is noise, and the presenter talks over it).
+ */
+export function segmentClip(file: string, segment: Segment, out: string): void {
+  const length = segmentSeconds(segment);
+  const span = (segment.to - segment.from).toFixed(4);
+  const d = length.toFixed(4);
+  // The capture drops frames under load (18–30 fps measured 2026-11-28) but keeps real timestamps:
+  // fps= puts frames on a steady 30 fps grid; after a speed-up it picks every n-th one.
+  const picture = `[0:v]fps=${FPS},trim=duration=${span},setpts=(PTS-STARTPTS)/${segment.speed},fps=${FPS},trim=duration=${d}[v]`;
+  // The sound can end a moment before the picture (the capture stops it first): pad with silence
+  // to exactly the segment's length so the next piece starts in sync. (An open-ended apad with
+  // -shortest never finished here, 2026-11-28.)
+  const sound =
+    segment.speed === 1
+      ? `[0:a]aresample=async=1:first_pts=0,atrim=duration=${d},asetpts=PTS-STARTPTS,apad=whole_dur=${d},atrim=end=${d}[a]`
+      : `aevalsrc=0|0:s=${SAMPLE_RATE}:d=${d}[a]`;
   ffmpeg(
     // prettier-ignore
-    ["-i", file, "-filter_complex",
-      // The capture drops frames under load (18–30 fps measured 2026-11-28) but keeps real
-      // timestamps: fps= repeats frames onto a steady 30 fps grid before frames are counted.
-      `[0:v]fps=${FPS},select='${expr}',setpts=N/(${FPS}*TB)[v];` +
-        // The sound can end a moment before the picture (the capture stops it first): pad it with
-        // silence to exactly the kept length so the next piece starts in sync. (An open-ended apad
-        // with -shortest never finished here, 2026-11-28.)
-        `[0:a]aresample=async=1:first_pts=0,asetnsamples=n=${AUDIO_FRAME_SAMPLES}:p=0,aselect='${expr}',asetpts=N/SR/TB,` +
-        `apad=whole_dur=${kept.toFixed(4)},atrim=end=${kept.toFixed(4)}[a]`,
+    ["-ss", segment.from.toFixed(4), "-i", file, "-filter_complex", `${picture};${sound}`,
       "-map", "[v]", "-map", "[a]", "-fps_mode", "cfr", "-r", String(FPS),
       ...INTERMEDIATE_VIDEO, ...INTERMEDIATE_AUDIO, out],
-    `Cutting ${file}`,
+    `Cutting ${file} at ${segment.from.toFixed(1)} s`,
   );
 }
 

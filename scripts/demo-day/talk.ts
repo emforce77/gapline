@@ -1,12 +1,15 @@
 /**
- * The demo-day talk: ten minutes at the jury table or on stage, the live demo inside it. One
- * source for three outputs: the presenter's script (`script-doc.ts`), the film's subtitles and the
- * recorder's timing (`record.ts` runs each beat's action as the beat starts). Change words here and
- * rebuild; never edit the generated script by hand.
+ * The demo-day talk: ten minutes at the jury table or on stage. The presenter plays the film and
+ * speaks over it; the film is one live run, recorded as it happened, with every wait the service
+ * took fast-forwarded and marked as such (owner, 2026-11-28: "we're making this live now; time is
+ * short, so we'll speed it up"). One source for three outputs: the presenter's script
+ * (`script-doc.ts`), the film's subtitles and the recorder's timing (`record.ts` runs each beat's
+ * action as the beat starts). Change words here and rebuild; never edit the generated script.
  *
- * Facts on slides and in lines come from the app, the pinned sample runs and the deck's sources
- * (README "The problem", deck pages 3, 7, 12, 13). The live upload's own totals are on screen but
- * not recited: one run's counts read as a benchmark they are not (owner, 2026-09-28).
+ * Facts on slides and in lines come from the app, the screening page and the deck's sources
+ * (README "The problem", deck pages 3, 7, 12, 13). The live run's own totals are on screen but
+ * not recited: one run's counts read as a benchmark they are not (owner, 2026-09-28). Lines about
+ * the live run name what any run shows (a rejected draft, its rule, its fix), never its words.
  */
 
 /** What record.ts does on screen when a beat starts. */
@@ -20,16 +23,14 @@ export type Act =
   | "chooseClip"
   | "generate"
   | "watchStages"
-  | "openSample"
-  | "eyesClosed"
-  | "playRocket"
-  | "eyesOpen"
+  | "followRun"
+  | "pointStats"
+  | "playLive"
   | "pointTimeline"
-  | "selectLine2"
+  | "pointFinalCheck"
+  | "selectRejectedLine"
   | "showRejection"
   | "showFit"
-  | "openScreening"
-  | "playLaunch"
   | "selectEditLine"
   | "typeLong"
   | "saveLong"
@@ -38,11 +39,10 @@ export type Act =
   | "saveShort"
   | "waitSaved"
   | "playEdit"
+  | "pointVersion"
   | "pointDownloads"
-  | "openLiveRun"
-  | "pointStats"
-  | "playLive"
-  | "pointFinalCheck";
+  | "openScreening"
+  | "playLaunch";
 
 export interface Beat {
   /** The presenter's words, in English. */
@@ -55,7 +55,7 @@ export interface Beat {
   listen?: number;
   /** A sentence to drop first when the talk runs late. */
   optional?: boolean;
-  /** For the presenter only: what to do when the live service does something else. */
+  /** For the presenter only: what to watch for in the film while saying the line. */
   note?: string;
 }
 
@@ -108,43 +108,6 @@ export const TALK: Chapter[] = [
     ],
   },
   {
-    id: "upload",
-    title: "Upload and generate, live",
-    titleKo: "업로드와 생성 (라이브)",
-    screen: { kind: "app" },
-    beats: [
-      {
-        act: "openUpload",
-        say: "Let me use it the way a producer would.",
-        ko: "제작자처럼 직접 써 보겠습니다.",
-      },
-      {
-        act: "chooseClip",
-        say: "This is a twenty-five-second scene from Tears of Steel, an open film by the Blender Foundation. It's a fresh upload, so nothing about it is cached.",
-        ko: "Blender 재단의 공개 영화 Tears of Steel의 25초 장면입니다. 새로 올리는 파일이라 미리 계산해 둔 것이 없습니다.",
-        note: "업로드 준비가 1분 가까이 걸리면 다음 문장으로 넘어가지 말고 기다립니다.",
-      },
-      {
-        act: "generate",
-        say: "English narration, and I press Generate. That's the only button.",
-        ko: "영어 해설을 고르고 Generate를 누릅니다. 버튼은 이것 하나입니다.",
-      },
-      {
-        act: "watchStages",
-        say: "Google Speech-to-Text, Chirp 3, times every word of dialogue. At the same time, Gemini watches the whole clip: the shots, the text on screen, the sounds, and when each person is named.",
-        ko: "Google Speech-to-Text(Chirp 3)가 대사의 모든 단어에 시각을 찍고, 동시에 Gemini가 영상 전체를 봅니다. 장면, 화면 글자, 소리, 누가 언제 이름으로 불리는지까지요.",
-      },
-      {
-        say: "Then Gemini writes one line for each silence, a second Gemini pass reviews it, Text-to-Speech voices it, and we measure the real audio.",
-        ko: "그다음 Gemini가 빈틈마다 한 문장을 쓰고, 별도의 Gemini 검수가 확인하고, Text-to-Speech가 읽고, 실제 음성 길이를 잽니다.",
-      },
-      {
-        say: "This takes a few minutes, and it keeps running on Cloud Run even if I leave the page. While it works, here's why this matters.",
-        ko: "몇 분 걸리고, 페이지를 떠나도 Cloud Run에서 계속 돌아갑니다. 그동안 왜 이게 중요한지 말씀드리겠습니다.",
-      },
-    ],
-  },
-  {
     id: "problem",
     title: "Why now",
     titleKo: "왜 지금인가",
@@ -165,31 +128,77 @@ export const TALK: Chapter[] = [
     ],
   },
   {
-    id: "sample",
-    title: "A finished track",
-    titleKo: "완성된 트랙",
+    id: "upload",
+    title: "Upload and generate, live",
+    titleKo: "업로드와 생성 (라이브)",
     screen: { kind: "app" },
     beats: [
       {
-        act: "openSample",
-        say: "Here's a finished track: our sample, the first sixty-five seconds of the same film.",
-        ko: "완성된 트랙을 보죠. 샘플, 같은 영화의 처음 65초입니다.",
+        act: "openUpload",
+        say: "Let me show you, live. I'll use it the way a producer would.",
+        ko: "라이브로 보여 드리겠습니다. 제작자처럼 직접 써 보겠습니다.",
       },
       {
-        act: "eyesClosed",
-        say: "Eyes closed turns the picture off. Here's the rocket launch.",
-        ko: "'Eyes closed'는 화면을 끕니다. 로켓 발사 장면입니다.",
+        act: "chooseClip",
+        say: "This is a twenty-five-second scene from Tears of Steel, an open film by the Blender Foundation. It's a fresh upload, so nothing about it is cached.",
+        ko: "Blender 재단의 공개 영화 Tears of Steel의 25초 장면입니다. 새로 올리는 파일이라 미리 계산해 둔 것이 없습니다.",
       },
-      { act: "playRocket", listen: 14 },
       {
-        act: "eyesOpen",
-        say: "Three lines, and each one ends before the dialogue starts.",
-        ko: "세 문장, 모두 대사가 시작되기 전에 끝납니다.",
+        act: "generate",
+        say: "English narration, and I press Generate. That's the only button.",
+        ko: "영어 해설을 고르고 Generate를 누릅니다. 버튼은 이것 하나입니다.",
       },
+      {
+        act: "watchStages",
+        say: "The run starts now, on the live service. It takes a few minutes, and our time is short, so we'll fast-forward. I'll tell you what each stage does as it goes.",
+        ko: "지금 라이브 서비스에서 실행이 시작됩니다. 몇 분 걸리는데 발표 시간이 짧으니 빨리감기 하겠습니다. 단계가 지나가는 동안 각 단계가 하는 일을 말씀드리겠습니다.",
+      },
+    ],
+  },
+  {
+    id: "run",
+    title: "The run, fast-forwarded",
+    titleKo: "생성 과정 (빨리감기)",
+    screen: { kind: "app" },
+    beats: [
+      {
+        act: "followRun",
+        say: "First, Google Speech-to-Text, Chirp 3, times every word of dialogue, and listens again to each silence on its own. At the same time, Gemini watches the whole clip: the shots, the text on screen, the sounds, and when each person is named. Then Gemini writes one line for each silence. A second Gemini pass reviews every line against the picture and the guidelines. Text-to-Speech voices it, and we measure the real audio. Last, Gemini checks the whole track, and any line it flags is rewritten.",
+        ko: "먼저 Google Speech-to-Text(Chirp 3)가 대사의 모든 단어에 시각을 찍고, 빈틈마다 따로 다시 듣습니다. 동시에 Gemini가 영상 전체를 봅니다. 장면, 화면 글자, 소리, 누가 언제 이름으로 불리는지까지요. 그다음 Gemini가 빈틈마다 한 문장을 쓰고, 별도의 Gemini 검수가 모든 문장을 화면과 가이드라인에 비춰 확인합니다. Text-to-Speech가 읽고, 실제 음성 길이를 잽니다. 마지막으로 Gemini가 트랙 전체를 점검하고, 걸린 문장은 다시 씁니다.",
+        note: "영상은 생성 전체를 이 문장 길이에 맞춰 빨리감기합니다. 오른쪽 진행 목록이 위에서 아래로 내려가는 것에 맞춰 말합니다. 말이 밀리면 Space로 잠깐 멈췄다가 이어 갑니다.",
+      },
+      {
+        say: "Done. Here's what it made.",
+        ko: "끝났습니다. 만든 결과를 보죠.",
+      },
+    ],
+  },
+  {
+    id: "result",
+    title: "What it made",
+    titleKo: "결과",
+    screen: { kind: "app" },
+    beats: [
+      {
+        act: "pointStats",
+        say: "These tiles are the producer's checklist: how many lines were voiced, how many fit their silence, and how much narration, if any, overlaps the dialogue.",
+        ko: "이 타일이 제작자의 점검표입니다. 몇 문장을 읽었는지, 몇 개가 빈틈에 들어갔는지, 대사와 겹친 해설이 있는지.",
+        note: "숫자는 실행마다 다릅니다. 숫자를 읽지 말고 타일 이름만 말합니다.",
+      },
+      {
+        say: "Let's listen.",
+        ko: "들어 보죠.",
+      },
+      { act: "playLive", listen: 14 },
       {
         act: "pointTimeline",
         say: "This is how Gapline sees the clip. The picture on top. The speech, word by word. At the bottom, the silences narration may use, and the lines inside them. Narration only speaks where nobody else does.",
         ko: "Gapline이 영상을 보는 방식입니다. 맨 위는 화면, 그 아래는 단어 단위 대사, 맨 아래는 해설이 쓸 수 있는 빈틈과 그 안의 문장입니다. 해설은 아무도 말하지 않을 때만 말합니다.",
+      },
+      {
+        act: "pointFinalCheck",
+        say: "The final check lists anything still missing, so the producer knows exactly where to look.",
+        ko: "최종 점검이 아직 빠진 것을 적어 주니, 제작자는 어디를 봐야 할지 압니다.",
       },
     ],
   },
@@ -200,23 +209,90 @@ export const TALK: Chapter[] = [
     screen: { kind: "app" },
     beats: [
       {
-        act: "selectLine2",
-        say: "Every line keeps its history. Gemini's first draft here was: 'The rocket launches above a futuristic city skyline.'",
-        ko: "모든 문장은 이력을 남깁니다. 여기서 Gemini의 첫 초안은 '로켓이 미래 도시의 스카이라인 위로 발사된다'였습니다.",
+        act: "selectRejectedLine",
+        say: "Every line keeps its history. This one was sent back by the reviewer before it passed.",
+        ko: "모든 문장은 이력을 남깁니다. 이 문장은 검수에서 반려됐다가 통과했습니다.",
       },
       {
         act: "showRejection",
-        say: "The reviewer rejected it: it reveals too early, and it isn't on screen yet. The city only appears at seventeen and a half seconds. Each rejection names its rule and the clause it comes from, in Korea's broadcast guideline and Netflix's style guide.",
-        ko: "검수가 반려했습니다. 너무 일찍 드러내고, 아직 화면에 없다는 이유입니다. 도시는 17.5초에야 나옵니다. 반려마다 규칙과 근거 조항(방통위 가이드라인, 넷플릭스 스타일 가이드)이 붙습니다.",
+        say: "The reviewer says what is wrong, quotes the draft, and names the rule and the clause it comes from, in Korea's broadcast guideline and Netflix's style guide. Then it proposes a fix.",
+        ko: "검수는 무엇이 문제인지 말하고, 초안을 인용하고, 규칙과 근거 조항(방통위 가이드라인, 넷플릭스 스타일 가이드)을 댄 뒤 수정안을 냅니다.",
       },
       {
         act: "showFit",
-        say: "Gemini rewrote it from the reviewer's fix, and it passed. Then we voiced it: three point seven seconds of speech for three point seven seconds of room. We measure the real audio, not a word count.",
-        ko: "Gemini가 검수의 수정안대로 다시 썼고 통과했습니다. 그리고 낭독: 3.7초 공간에 3.7초 음성. 단어 수가 아니라 실제 음성을 잽니다.",
+        say: "Gemini rewrites the line from that fix, up to twice, until it passes. Then we voice it, and measure the real audio against the room it has.",
+        ko: "Gemini가 그 수정안대로 최대 두 번까지 다시 써서 통과시킵니다. 그리고 낭독한 뒤, 실제 음성 길이를 그 문장이 쓸 수 있는 시간과 비교해 잽니다.",
       },
       {
         say: "That's the design. The model decides what to say. Plain code decides where it can be said, whether it passes, and when to stop trying.",
         ko: "이게 설계의 핵심입니다. 무엇을 말할지는 모델이, 어디서 말할지·통과 여부·언제 멈출지는 코드가 정합니다.",
+      },
+    ],
+  },
+  {
+    id: "edit",
+    title: "A producer steps in",
+    titleKo: "제작자의 수정",
+    screen: { kind: "app" },
+    beats: [
+      {
+        act: "selectEditLine",
+        say: "Gapline runs on its own, but a producer can step in. Say I want this moment, inside the dome, worded my way.",
+        ko: "Gapline은 혼자 끝까지 돌지만 제작자가 개입할 수 있습니다. 돔 안의 이 순간을 제 말로 바꾸고 싶다고 해 보죠.",
+      },
+      {
+        act: "typeLong",
+        say: "I write what I'd like.",
+        ko: "원하는 문장을 씁니다.",
+      },
+      {
+        act: "saveLong",
+        say: "Gapline voices my words first, and measures them.",
+        ko: "Gapline은 제 문장을 먼저 읽혀 보고 길이를 잽니다.",
+      },
+      {
+        act: "pointRefusal",
+        say: "Too long. It tells me exactly how many seconds to cut. It never shortens a person's words on its own.",
+        ko: "너무 깁니다. 몇 초를 줄여야 하는지 정확히 알려 줍니다. 사람이 쓴 문장을 마음대로 줄이지 않습니다.",
+      },
+      {
+        act: "typeShort",
+        say: "A shorter version.",
+        ko: "더 짧게 쓰겠습니다.",
+      },
+      {
+        act: "saveShort",
+        say: "Now it voices the line, and Gemini reviews it against the picture and the rest of the track.",
+        ko: "이제 문장을 낭독하고, Gemini가 화면과 나머지 트랙에 비춰 검수합니다.",
+      },
+      {
+        act: "waitSaved",
+        say: "My edit becomes a new version. The original stays playable, and the review report records that a person wrote this line.",
+        ko: "제 수정은 새 버전이 됩니다. 원본은 그대로 재생할 수 있고, 검수 보고서에 사람이 쓴 문장이라고 기록됩니다.",
+        note: "검수를 기다린 구간은 빨리감기로 지나갑니다.",
+      },
+      { act: "playEdit", listen: 6 },
+    ],
+  },
+  {
+    id: "downloads",
+    title: "What the producer takes away",
+    titleKo: "납품 파일",
+    screen: { kind: "app" },
+    beats: [
+      {
+        act: "pointVersion",
+        say: "My edit is now the selected version, and the original is one click away in this menu.",
+        ko: "이제 제 수정본이 선택된 버전이고, 원본은 이 메뉴에서 한 번에 돌아갈 수 있습니다.",
+      },
+      {
+        act: "pointDownloads",
+        say: "Here's what the producer takes away. The described film, with the narration tagged as an audio-description track. The narration alone, as a WAV file for their editor. A WebVTT text track, and the script as JSON.",
+        ko: "제작자가 가져가는 파일입니다. 해설이 들어간 영상(오디오가 화면해설 트랙으로 표시됨), 편집 프로그램용 해설 음성 WAV, WebVTT 텍스트 트랙, JSON 대본.",
+      },
+      {
+        say: "And a line review report: every line, its timing, its measured length, the rules it was checked against, and what is still missing.",
+        ko: "그리고 문장별 검수 보고서: 모든 문장의 시각, 측정 길이, 검수 규칙, 아직 빠진 것까지.",
       },
     ],
   },
@@ -228,8 +304,8 @@ export const TALK: Chapter[] = [
     beats: [
       {
         act: "openScreening",
-        say: "Timing is the hard part. Here's a mistake from our own first version. Listen to the launch controller's radio call: first our old mix, then the current one.",
-        ko: "어려운 건 타이밍입니다. 우리 첫 버전의 실수를 보여 드리겠습니다. 발사 관제사의 무전을 들어 보세요. 먼저 옛 믹스, 다음이 지금 버전입니다.",
+        say: "Timing is the hard part. Here's a mistake from our own first version, on our sample film. Listen to the launch controller's radio call: first our old mix, then the current one.",
+        ko: "어려운 건 타이밍입니다. 우리 첫 버전이 샘플 영화에서 한 실수를 보여 드리겠습니다. 발사 관제사의 무전을 들어 보세요. 먼저 옛 믹스, 다음이 지금 버전입니다.",
       },
       { act: "playLaunch", listen: 14.6 },
       {
@@ -275,99 +351,6 @@ export const TALK: Chapter[] = [
       {
         say: "A public program already covers Korean releases, so our first buyers are foreign-film distributors and streaming services. Today a human writer and voice cost fifteen to seventy-five dollars a minute.",
         ko: "한국 영화는 이미 공공 지원이 있으니, 첫 고객은 해외 영화 배급사와 스트리밍 서비스입니다. 지금 사람 작가와 성우는 분당 15~75달러입니다.",
-      },
-      {
-        say: "Let's check on our clip.",
-        ko: "우리 클립이 어디까지 왔는지 보죠.",
-      },
-    ],
-  },
-  {
-    id: "result",
-    title: "Back to our upload",
-    titleKo: "업로드 결과",
-    screen: { kind: "app" },
-    beats: [
-      {
-        act: "openLiveRun",
-        say: "Back to our clip.",
-        ko: "우리 클립으로 돌아갑니다.",
-        note: "타일(lines voiced …)이 보이면 그대로 진행합니다. 단계 목록이 아직 돌고 있으면 그 목록을 가리키며 'It's still in review: Gemini checks every line against the picture, so it takes a few minutes. Here's the same clip, run this morning.'이라고 말하고 브라우저 B의 미리 만든 결과로 넘어가 나머지(edit·downloads)를 거기서 합니다. 같은 브라우저에서는 생성이 끝나기 전에 편집할 수 없습니다(방문자당 동시 작업 1개). 페이지를 새로 고쳐 'Follow it'이 보이면 눌러야 진행 상황이 다시 보입니다.",
-      },
-      {
-        act: "pointStats",
-        say: "These tiles are the producer's checklist: how many lines were voiced, how many fit their silence, and how much narration, if any, overlaps the dialogue.",
-        ko: "이 타일이 제작자의 점검표입니다. 몇 문장을 읽었는지, 몇 개가 빈틈에 들어갔는지, 대사와 겹친 해설이 있는지.",
-        note: "숫자는 실행마다 다릅니다. 숫자를 읽지 말고 타일을 가리키기만 합니다.",
-      },
-      { act: "playLive", listen: 14 },
-      {
-        act: "pointFinalCheck",
-        say: "The final check lists anything still missing, so the producer knows exactly where to look.",
-        ko: "최종 점검이 아직 빠진 것을 적어 주니, 제작자는 어디를 봐야 할지 압니다.",
-      },
-    ],
-  },
-  {
-    id: "edit",
-    title: "A producer steps in",
-    titleKo: "제작자의 수정",
-    screen: { kind: "app" },
-    beats: [
-      {
-        act: "selectEditLine",
-        say: "Gapline runs on its own, but a producer can step in. Say I want this moment, inside the dome, worded my way.",
-        ko: "Gapline은 혼자 끝까지 돌지만 제작자가 개입할 수 있습니다. 돔 안의 이 순간을 제 말로 바꾸고 싶다고 해 보죠.",
-        note: "돔 장면(클립 4~12초)의 문장을 고릅니다(리허설 결과에서는 Line 1, 0:04.9). 그 자리에 문장이 없으면 가장 가까운 문장을 고릅니다.",
-      },
-      {
-        act: "typeLong",
-        say: "I write what I'd like.",
-        ko: "원하는 문장을 씁니다.",
-      },
-      {
-        act: "saveLong",
-        say: "Gapline voices my words first, and measures them.",
-        ko: "Gapline은 제 문장을 먼저 읽혀 보고 길이를 잽니다.",
-      },
-      {
-        act: "pointRefusal",
-        say: "Too long. It tells me exactly how many seconds to cut. It never shortens a person's words on its own.",
-        ko: "너무 깁니다. 몇 초를 줄여야 하는지 정확히 알려 줍니다. 사람이 쓴 문장을 마음대로 줄이지 않습니다.",
-      },
-      {
-        act: "typeShort",
-        say: "A shorter version.",
-        ko: "더 짧게 쓰겠습니다.",
-      },
-      {
-        act: "saveShort",
-        say: "Now it voices the line, and Gemini reviews it against the picture and the rest of the track.",
-        ko: "이제 문장을 낭독하고, Gemini가 화면과 나머지 트랙에 비춰 검수합니다.",
-      },
-      {
-        act: "waitSaved",
-        say: "My edit becomes a new version. The original stays playable, and the review report records that a person wrote this line.",
-        ko: "제 수정은 새 버전이 됩니다. 원본은 그대로 재생할 수 있고, 검수 보고서에 사람이 쓴 문장이라고 기록됩니다.",
-        note: "검수에 1분 넘게 걸릴 수 있습니다. 기다리는 동안: 'Why review a person's line at all? Because the same rules apply to everyone: no names before the film reveals them, nothing that isn't on screen yet.' 그래도 길면: 'Only this browser can open these versions, so a producer's draft stays private.' 반려되면 이유(Why)를 읽어 주고 넘어갑니다: 'The reviewer can say no to me too.'",
-      },
-      { act: "playEdit", listen: 6 },
-    ],
-  },
-  {
-    id: "downloads",
-    title: "What the producer takes away",
-    titleKo: "납품 파일",
-    screen: { kind: "app" },
-    beats: [
-      {
-        act: "pointDownloads",
-        say: "Here's what the producer takes away. The described film, with the narration tagged as an audio-description track. The narration alone, as a WAV file for their editor. A WebVTT text track, and the script as JSON.",
-        ko: "제작자가 가져가는 파일입니다. 해설이 들어간 영상(오디오가 화면해설 트랙으로 표시됨), 편집 프로그램용 해설 음성 WAV, WebVTT 텍스트 트랙, JSON 대본.",
-      },
-      {
-        say: "And a line review report: every line, its timing, its measured length, the rules it was checked against, and what is still missing.",
-        ko: "그리고 문장별 검수 보고서: 모든 문장의 시각, 측정 길이, 검수 규칙, 아직 빠진 것까지.",
       },
     ],
   },

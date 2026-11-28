@@ -125,9 +125,9 @@ def print_demo_day_script(model: dict, out: Path) -> None:
     for text in model["intro"]:
         _para(doc, text, BODY_PT, color=MUTED)
     _heading(doc, "한눈에 보기", 2)
-    # #, chapter, screen, planned start, length[, film start]: 17 cm of text width.
+    # #, chapter, screen, start, length: 17 cm of text width.
     _table(
-        doc, model["runsheet"]["header"], model["runsheet"]["rows"], [0.8, 7.4, 2.8, 2.0, 1.6, 2.0]
+        doc, model["runsheet"]["header"], model["runsheet"]["rows"], [0.8, 8.4, 3.2, 2.4, 2.2]
     )
     for chapter in model["chapters"]:
         _heading(doc, chapter["heading"], 2)

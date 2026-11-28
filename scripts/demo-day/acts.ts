@@ -8,11 +8,12 @@ import type { Act } from "./talk";
 import { bringIntoView, clickOn, moveTo, pointAt } from "./cursor";
 
 export const BASE = "https://scene-ad-117546381357.asia-northeast3.run.app";
-export const SAMPLE_PATH = "/p/tos-opening";
 /** The upload: Tears of Steel 3:31–3:56, cut by prepare-clip (record.ts). */
 export const CLIP_FILE = "runtime/demo-day/clip/tears-of-steel-lab-25s.mp4";
-/** Where the sample's rocket listen starts: a breath before Line 1 at 11.2 s. */
-const ROCKET_FROM_SECONDS = 10.6;
+/** The longest a live run may take before the recording gives up (measured 552.9 s, 2026-11-28). */
+const RUN_TIMEOUT_MS = 900_000;
+/** How often the pointer moves to the stage that is running. */
+const FOLLOW_STAGE_MS = 2000;
 /** The dome shot in the upload, where the producer's edit goes (clip seconds). */
 const DOME = { from: 4, to: 12 } as const;
 
@@ -29,7 +30,7 @@ export interface ActState {
   paidCalls: number;
 }
 
-/** Long waits inside an act, so the build can shorten them with a label. */
+/** Long waits inside an act, so the build can fast-forward them with a label. */
 export interface WaitMark {
   from: number;
   to: number;
@@ -77,7 +78,8 @@ async function lineStarts(page: Page): Promise<{ label: string; start: number }[
 }
 
 async function editorField(page: Page): Promise<Locator> {
-  const field = page.locator("form.cue-editor textarea").first();
+  // A line opened earlier keeps its editor form in the page, hidden: take the one on screen.
+  const field = page.locator("form.cue-editor textarea:visible").first();
   await field.waitFor({ state: "visible" });
   return field;
 }
@@ -148,74 +150,19 @@ export const ACTS: Record<Act, ActFn> = {
     const stages = page.locator("ol.stages");
     await stages.waitFor({ timeout: 30_000 });
     await pointAt(stages.locator("li").first(), 0.85);
-    await page.waitForTimeout(4000);
-    await pointAt(stages.locator("li").nth(2), 0.85);
   },
-  async openSample(page) {
-    await page.goto(BASE + SAMPLE_PATH);
-    await button(page, "Play with description").waitFor();
-    await page.waitForFunction(() => (document.querySelector("video")?.readyState ?? 0) >= 2);
-    await moveTo(page, 420, 250);
-  },
-  async eyesClosed(page) {
-    await clickOn(button(page, "Eyes closed"));
-  },
-  async playRocket(page) {
-    await seekTo(page, ROCKET_FROM_SECONDS);
-    await clickOn(button(page, "Play with description"));
-  },
-  async eyesOpen(page) {
-    await page.evaluate(() => document.querySelector("video")!.pause());
-    await clickOn(button(page, "Eyes open"));
-  },
-  async pointTimeline(page) {
-    // The rows themselves (picture strip, dialogue, narration lane): the labels are aria-hidden.
-    const rows = [".tl-picture", ".tl-track:not(.tl-picture):not(.tl-narration)", ".tl-narration"];
-    for (const row of rows) {
-      await pointAt(page.locator(row).first(), 0.35);
-      await page.waitForTimeout(3600);
-    }
-  },
-  async selectLine2(page) {
-    await clickOn(page.locator('[aria-label^="Line 2,"]').first());
-    await page.getByText("How this line was made").waitFor();
-  },
-  async showRejection(page) {
-    const rule = page.locator(".ws-inspector").getByText("Reveals too early").first();
-    await rule.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "start" }));
-    await page.waitForTimeout(800);
-    await pointAt(rule, 0.3);
-    await page.waitForTimeout(5000);
-    await pointAt(
-      page
-        .locator(".ws-inspector")
-        .getByText(/^Korea's broadcast/)
-        .first(),
-      0.3,
-    );
-  },
-  async showFit(page) {
-    const meter = page
-      .locator(".ws-inspector")
-      .getByText(/^Spoken /)
-      .first();
-    await meter.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" }));
-    await page.waitForTimeout(800);
-    await pointAt(meter, 0.5);
-  },
-  async openScreening(page) {
-    await page.goto(BASE + "/screening");
-    await page.locator("video").first().waitFor();
-    await moveTo(page, 900, 250);
-  },
-  async playLaunch(page) {
-    const video = page.locator("video").first();
-    await pointAt(video, 0.5);
-    await video.evaluate((v: HTMLVideoElement) => v.play());
-  },
-  async openLiveRun(page, state, waits) {
-    if (!state.uploadUrl) throw new Error("No upload URL: record the upload chapter first");
-    await openUploadResult(page, state.uploadUrl, waits);
+  async followRun(page, _state, waits) {
+    const voiced = page.getByText(/^lines? voiced$/).first();
+    const running = page.locator("ol.stages li:has(.stage-running)").last();
+    const deadline = Date.now() + RUN_TIMEOUT_MS;
+    await waitLong("the live run", waits, async () => {
+      // The pointer follows the running stage down the list, so the fast-forward reads as progress.
+      while (!(await voiced.isVisible())) {
+        if (Date.now() > deadline) throw new Error("The live run did not finish in 15 minutes");
+        if (await running.isVisible()) await pointAt(running, 0.85);
+        await page.waitForTimeout(FOLLOW_STAGE_MS);
+      }
+    });
     await moveTo(page, 420, 250);
   },
   async pointStats(page) {
@@ -231,14 +178,65 @@ export const ACTS: Record<Act, ActFn> = {
     await seekTo(page, Math.max(0, starts[0].start - 1.2));
     await clickOn(button(page, "Play with description"));
   },
-  async pointFinalCheck(page) {
+  async pointTimeline(page) {
     await page.evaluate(() => document.querySelector("video")!.pause());
+    // The rows themselves (picture strip, dialogue, narration lane): the labels are aria-hidden.
+    const rows = [".tl-picture", ".tl-track:not(.tl-picture):not(.tl-narration)", ".tl-narration"];
+    for (const row of rows) {
+      await pointAt(page.locator(row).first(), 0.35);
+      await page.waitForTimeout(3600);
+    }
+  },
+  async pointFinalCheck(page) {
     const heading = page
       .getByRole("heading", { name: /^(Final check|Only part of this clip|No description)/ })
       .first();
     await heading.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "start" }));
     await page.waitForTimeout(800);
     await pointAt(heading, 0.2);
+  },
+  async selectRejectedLine(page) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    await page.waitForTimeout(600);
+    // Of the lines the reviewer sent back and Gemini rewrote, the longest reads best on screen.
+    const labels = await page
+      .locator('[aria-label^="Line "]')
+      .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")!));
+    const inspector = page.locator(".ws-inspector");
+    let best: { label: string; words: number } | null = null;
+    for (const label of labels) {
+      await page.locator(`[aria-label="${label}"]`).first().click();
+      await inspector.getByText("How this line was made").waitFor();
+      if (!(await inspector.getByText(/then passed after a rewrite/).count())) continue;
+      const words = (await inspector.locator("p.line-text").first().innerText()).split(
+        /\s+/,
+      ).length;
+      if (!best || words > best.words) best = { label, words };
+    }
+    if (!best) throw new Error("No line of the live run was rejected and then rewritten");
+    await clickOn(button(page, "Back to the run"));
+    await clickOn(page.locator(`[aria-label="${best.label}"]`).first());
+    await inspector.getByText("How this line was made").waitFor();
+  },
+  async showRejection(page) {
+    const card = page.locator(".ws-inspector .verdict.fail").first();
+    const title = card.locator(".verdict-title");
+    await title.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "start" }));
+    await page.waitForTimeout(800);
+    await pointAt(title, 0.3);
+    await page.waitForTimeout(3000);
+    await pointAt(card.locator("li .label").first(), 0.3);
+    await page.waitForTimeout(3500);
+    await pointAt(card.locator(".fix"), 0.3);
+  },
+  async showFit(page) {
+    const meter = page
+      .locator(".ws-inspector")
+      .getByText(/^Spoken /)
+      .first();
+    await meter.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" }));
+    await page.waitForTimeout(800);
+    await pointAt(meter, 0.5);
   },
   async selectEditLine(page) {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
@@ -294,11 +292,17 @@ export const ACTS: Record<Act, ActFn> = {
     const play = button(page, "Play from here");
     await clickOn(play);
   },
-  async pointDownloads(page) {
+  async pointVersion(page) {
     await page.evaluate(() => document.querySelector("video")?.pause());
-    // A selected line hides the run's panel, Downloads included.
+    // A selected line hides the run's panel, the version menu and Downloads included.
     const back = button(page, "Back to the run");
     if (await back.isVisible()) await clickOn(back);
+    const versions = page.getByRole("combobox", { name: "Result version" });
+    const shown = await versions.evaluate((el: HTMLSelectElement) => el.selectedOptions[0].text);
+    if (!/edit/i.test(shown)) throw new Error(`The version menu shows "${shown}", not the edit`);
+    await pointAt(versions, 0.4);
+  },
+  async pointDownloads(page) {
     const heading = page.getByRole("heading", { name: "Downloads" });
     await bringIntoView(heading);
     await pointAt(heading, 0.2);
@@ -314,5 +318,15 @@ export const ACTS: Record<Act, ActFn> = {
       await pointAt(page.getByRole("link", { name }), 0.15);
       await page.waitForTimeout(pauses[i]);
     }
+  },
+  async openScreening(page) {
+    await page.goto(BASE + "/screening");
+    await page.locator("video").first().waitFor();
+    await moveTo(page, 900, 250);
+  },
+  async playLaunch(page) {
+    const video = page.locator("video").first();
+    await pointAt(video, 0.5);
+    await video.evaluate((v: HTMLVideoElement) => v.play());
   },
 };

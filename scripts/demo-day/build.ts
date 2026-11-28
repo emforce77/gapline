@@ -5,8 +5,8 @@
  *
  * In: the takes record.ts wrote (picture, sound and a wall-clock log per beat), the deck pages in
  * runtime/demo-day/slides, and talk.ts. Out, in runtime/demo-day/film/<stamp>/:
- * - gapline-demo-day.mp4, the backup: app takes and slide stills in talk order, with the app's own
- *   sound only (no voice: the presenter speaks) and small chapter labels;
+ * - gapline-demo-day.mp4, the film the presenter plays and talks over: app takes and slide stills
+ *   in talk order, with the app's own sound only (no voice) and small chapter labels;
  * - gapline-demo-day-rehearsal.mp4, the same with the presenter's English line and its Korean
  *   meaning on screen, for memorizing; gapline-demo-day.en.srt / .ko.srt as files;
  * - timeline.json, where each chapter and beat starts in the film (script-doc.ts prints it);
@@ -14,7 +14,8 @@
  *
  * Sync: each take starts with the marker (marker.ts). The sound is moved so the beep lands on the
  * flash, measured per take, and the wall-clock log is placed on the picture by the flash.
- * Waits the app took longer than the talk needs are shortened, with a label saying by how much.
+ * Waits the live service took are fast-forwarded, not cut, so the film stays one continuous run:
+ * each wait plays at the speed that fits its beat's planned speech, labelled with that speed.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -22,16 +23,18 @@ import type { WaitMark } from "./acts";
 import {
   beepSeconds,
   capturedFps,
-  cutTake,
   ffmpeg,
   flashSeconds,
   integratedLoudness,
   joinGraph,
   measureLoudness,
+  segmentClip,
+  segmentSeconds,
   stillClip,
   streamSeconds,
   syncTake,
   toFrame,
+  type Segment,
 } from "./film-media";
 import type { BeatLog, TakeLog } from "./record";
 import { BEAT_GAP_SECONDS, TALK, speechSeconds, type Chapter } from "./talk";
@@ -41,24 +44,25 @@ const ROOT = resolve("runtime/demo-day");
 const SLIDES = join(ROOT, "slides");
 const FILM = "gapline-demo-day";
 const LIVE_HOST = "scene-ad-117546381357.asia-northeast3.run.app";
-/** A wait is shortened only when this much or more can go, keeping CUT_KEEP_SECONDS each side. */
-const CUT_MIN_SECONDS = 4;
-const CUT_KEEP_SECONDS = 1.5;
-/** A beat keeps at least its speech, its breath and this margin after a cut. */
-const CUT_SPEECH_MARGIN_SECONDS = 1;
+/** A wait is fast-forwarded only when it is this long or longer. */
+const FAST_MIN_SECONDS = 4;
+/** A fast-forwarded wait lasts at least this long in the film, so the speed-up can be seen. */
+const FAST_SHORTEST_SECONDS = 2;
+/** Below this speed a wait plays as recorded: "1.3× fast-forward" reads as a mistake. */
+const FAST_LOWEST_SPEED = 2;
+/** The lowest capture rate that still reads as smooth motion (the grid is 30 fps). */
+const MIN_CAPTURED_FPS = 27;
 const END_CARD = { page: 16, seconds: 3 };
 const TARGET_LUFS = -16;
 // prettier-ignore
 const FINAL_VIDEO = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"];
 const MAX_FILM_SECONDS = 600;
-/** A cut piece's picture and sound may differ by this much at most (audio frames are 10 ms). */
+/** A piece's picture and sound may differ by this much at most. */
 const MAX_PIECE_DRIFT_SECONDS = 0.1;
 /** Sync after correction should be within a frame. */
 const MAX_RESIDUAL_SECONDS = 1 / 30;
 
-interface Cut {
-  from: number;
-  to: number;
+interface FastForward extends Segment {
   what: string;
 }
 interface TakePlan {
@@ -66,8 +70,9 @@ interface TakePlan {
   synced: string;
   shift: number;
   residual: number;
-  keep: [number, number][];
-  cuts: Cut[];
+  /** The piece in take time, in order: as recorded and fast-forwarded stretches. */
+  segments: Segment[];
+  fast: FastForward[];
   /** Take picture time (s) of a wall-clock time (ms). */
   at: (wall: number) => number;
 }
@@ -96,21 +101,32 @@ function chapterTakes(dirs: string[]): Map<string, TakeLog> {
   return found;
 }
 
-/** Where a wait can be shortened inside its beat without cutting into the beat's speech. */
-function cutsOf(log: TakeLog, beats: BeatLog[], at: (wall: number) => number): Cut[] {
-  const cuts: Cut[] = [];
+/**
+ * Each long wait inside the piece's beats, at the speed that brings its beat back to the beat's
+ * planned length (its speech or film sound, and a breath), and never shorter than
+ * FAST_SHORTEST_SECONDS.
+ */
+function fastForwardsOf(
+  log: TakeLog,
+  beats: BeatLog[],
+  at: (wall: number) => number,
+): FastForward[] {
+  const fast: FastForward[] = [];
   for (const wait of log.waits as WaitMark[]) {
     const beat = beats.find((b) => b.start <= wait.from && wait.from < b.end);
     if (!beat) continue; // a wait in a beat this piece does not use
-    const speech = beat.say ? speechSeconds(beat.say) : 0;
-    const room =
-      (beat.end - beat.start) / 1000 - speech - BEAT_GAP_SECONDS - CUT_SPEECH_MARGIN_SECONDS;
-    const from = toFrame(at(wait.from) + CUT_KEEP_SECONDS);
-    const length = Math.min(at(wait.to) - CUT_KEEP_SECONDS - from, room);
-    if (length < CUT_MIN_SECONDS) continue;
-    cuts.push({ from, to: toFrame(from + length), what: wait.what });
+    const from = toFrame(at(wait.from));
+    const to = toFrame(at(wait.to));
+    const length = to - from;
+    if (length < FAST_MIN_SECONDS) continue;
+    const planned =
+      Math.max(beat.say ? speechSeconds(beat.say) : 0, beat.listen ?? 0) + BEAT_GAP_SECONDS;
+    const outside = (beat.end - beat.start) / 1000 - length;
+    const target = Math.max(FAST_SHORTEST_SECONDS, planned - outside);
+    if (length / target < FAST_LOWEST_SPEED) continue;
+    fast.push({ from, to, speed: length / target, what: wait.what });
   }
-  return cuts;
+  return fast;
 }
 
 /** Syncs a take and plans the piece that shows `beats` (consecutive beats of it). */
@@ -123,24 +139,24 @@ function planTake(log: TakeLog, beats: BeatLog[], work: string, name: string): T
   if (Math.abs(residual) > MAX_RESIDUAL_SECONDS)
     throw new Error(`${synced} is still ${residual.toFixed(3)} s out of sync`);
   const at = (wall: number) => flash + (wall - log.flashWall) / 1000;
-  const cuts = cutsOf(log, beats, at);
-  const keep: [number, number][] = [];
+  const fast = fastForwardsOf(log, beats, at);
+  const segments: Segment[] = [];
   let from = toFrame(at(beats[0].start));
-  for (const cut of cuts) {
-    keep.push([from, cut.from]);
-    from = cut.to;
+  for (const f of fast) {
+    segments.push({ from, to: f.from, speed: 1 }, { from: f.from, to: f.to, speed: f.speed });
+    from = f.to;
   }
-  keep.push([from, toFrame(at(beats.at(-1)!.end))]);
-  return { log, synced, shift, residual, keep, cuts, at };
+  segments.push({ from, to: toFrame(at(beats.at(-1)!.end)), speed: 1 });
+  return { log, synced, shift, residual, segments, fast, at };
 }
 
-/** Film time of a take time, given where the take starts in the film. */
+/** Film time of a take time, given where the take's piece starts in the film. */
 function filmTimeOf(plan: TakePlan, filmStart: number, t: number): number {
   let film = filmStart;
-  for (const [a, b] of plan.keep) {
-    if (t < a) return film;
-    if (t <= b) return film + (t - a);
-    film += b - a;
+  for (const s of plan.segments) {
+    if (t < s.from) return film;
+    if (t <= s.to) return film + (t - s.from) / s.speed;
+    film += segmentSeconds(s);
   }
   return film;
 }
@@ -166,11 +182,10 @@ export async function buildFilm(dirs: string[]): Promise<void> {
   };
   const report: string[] = [];
   let film = 0;
+  let lowestFps = Infinity;
   const chapterLabel = (c: Chapter, at: number) => {
     const n = TALK.indexOf(c) + 1;
-    const resumed =
-      c.beats[0].act === "openLiveRun" ? " · the film skips ahead to the finished run" : "";
-    const live = c.screen.kind === "app" ? `\\N{\\fs22}Live service · ${LIVE_HOST}${resumed}` : "";
+    const live = c.screen.kind === "app" ? `\\N{\\fs22}Live service · ${LIVE_HOST}` : "";
     labels.push({ at, text: `${n}/${TALK.length} · ${c.title}${live}` });
     timeline.chapters.push({ id: c.id, at });
   };
@@ -207,12 +222,20 @@ export async function buildFilm(dirs: string[]): Promise<void> {
     const ids = run.map((c) => c.id);
     const beats = log.beats.filter((b) => ids.includes(b.chapter));
     const plan = planTake(log, beats, work, chapter.id);
-    const file = join(work, `${chapter.id}-cut.mkv`);
-    cutTake(plan.synced, plan.keep, file);
-    const length = streamSeconds(file);
-    if (Math.abs(length.video - length.audio) > MAX_PIECE_DRIFT_SECONDS)
-      throw new Error(`${file}: picture ${length.video} s but sound ${length.audio} s`);
-    pieces.push(file);
+    let length = 0;
+    for (const [i, segment] of plan.segments.entries()) {
+      if (segment.to - segment.from < 1 / 30) continue;
+      const file = join(work, `${chapter.id}-${String(i).padStart(2, "0")}.mkv`);
+      segmentClip(plan.synced, segment, file);
+      const own = streamSeconds(file);
+      if (Math.abs(own.video - own.audio) > MAX_PIECE_DRIFT_SECONDS)
+        throw new Error(`${file}: picture ${own.video} s but sound ${own.audio} s`);
+      const planned = segmentSeconds(segment);
+      if (Math.abs(own.video - planned) > MAX_PIECE_DRIFT_SECONDS)
+        throw new Error(`${file}: ${own.video} s, planned ${planned} s`);
+      pieces.push(file);
+      length += own.video;
+    }
     for (const c of run) {
       const own = beats.filter((b) => b.chapter === c.id);
       chapterLabel(c, filmTimeOf(plan, film, plan.at(own[0].start)));
@@ -224,18 +247,24 @@ export async function buildFilm(dirs: string[]): Promise<void> {
         if (beat.say) cues.push({ from, to: to - 0.15, en: beat.say, ko: beat.ko ?? "" });
       }
     }
-    for (const cut of plan.cuts) {
-      const at = filmTimeOf(plan, film, cut.from);
+    for (const f of plan.fast) {
+      const speed = f.speed >= 10 ? Math.round(f.speed) : Math.round(f.speed * 10) / 10;
       labels.push({
-        at,
-        text: `+${Math.round(cut.to - cut.from)} s shortened · waiting for ${cut.what}`,
+        at: filmTimeOf(plan, film, f.from),
+        until: filmTimeOf(plan, film, f.to),
+        text: `▶▶ ${speed}× fast-forward · ${f.what}`,
+        style: "Fast",
       });
     }
+    const fps = capturedFps(log.file);
+    lowestFps = Math.min(lowestFps, fps);
+    const clock = (seconds: number) =>
+      `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
     report.push(
-      `| ${ids.join(" + ")} (${basename(dirname(log.file))}) | ${capturedFps(log.file).toFixed(1)} | ${(plan.shift * 1000).toFixed(0)} ms | ${(plan.residual * 1000).toFixed(0)} ms | ` +
-        `${length.video.toFixed(2)} / ${length.audio.toFixed(2)} s | ${plan.cuts.map((c) => `${(c.to - c.from).toFixed(1)} s (${c.what})`).join(", ") || "—"} |`,
+      `| ${ids.join(" + ")} (${basename(dirname(log.file))}) | ${fps.toFixed(1)} | ${(plan.shift * 1000).toFixed(0)} ms | ${(plan.residual * 1000).toFixed(0)} ms | ` +
+        `${length.toFixed(2)} s | ${plan.fast.map((f) => `${clock(f.to - f.from)} → ${clock(segmentSeconds(f))} (${f.speed.toFixed(1)}×, ${f.what})`).join(", ") || "—"} |`,
     );
-    film += length.video;
+    film += length;
   }
   const end = join(work, "end-card.mkv");
   const endPage = String(END_CARD.page).padStart(2, "0");
@@ -264,8 +293,7 @@ export async function buildFilm(dirs: string[]): Promise<void> {
       "-movflags", "+faststart", mp4],
     "Encoding the film",
   );
-  // The backup has no subtitle track: MP4 turns the first one on, and the presenter talks over
-  // the film. The rehearsal copy carries the words on screen, English with the Korean below.
+  // The film has no subtitle track: MP4 turns the first one on, and the presenter talks over it. The rehearsal copy carries the words on screen, English with the Korean below.
   const rehearsal = join(out, `${FILM}-rehearsal.mp4`);
   const rehearsalAss = join(work, "rehearsal.ass");
   writeFileSync(rehearsalAss, assRehearsal(cues));
@@ -287,10 +315,11 @@ export async function buildFilm(dirs: string[]): Promise<void> {
     "",
     `- [${final.video <= MAX_FILM_SECONDS ? "x" : " "}] 길이: ${final.video.toFixed(1)} s (상한 ${MAX_FILM_SECONDS} s), 소리 ${final.audio.toFixed(1)} s`,
     `- [${Math.abs(lufs - TARGET_LUFS) <= 1 ? "x" : " "}] 라우드니스: ${lufs.toFixed(1)} LUFS (목표 ${TARGET_LUFS})`,
-    `- [x] 글자: 백업본은 챕터 라벨 ${timeline.chapters.length}개·단축 라벨 ${labels.length - timeline.chapters.length}개만, 연습본(${FILM}-rehearsal.mp4)에 영어·한국어 자막 각 ${cues.length}개, SRT 2개`,
+    `- [x] 글자: 발표본은 챕터 라벨 ${timeline.chapters.length}개·빨리감기 라벨 ${labels.length - timeline.chapters.length}개만, 연습본(${FILM}-rehearsal.mp4)에 영어·한국어 자막 각 ${cues.length}개, SRT 2개`,
+    `- [${lowestFps >= MIN_CAPTURED_FPS ? "x" : " "}] 캡처 fps: 테이크 최저 ${lowestFps.toFixed(1)} (기준 ${MIN_CAPTURED_FPS})`,
     `- 입력 테이크: ${[...new Set([...logs.values()].map((l) => l.file))].join(", ")}`,
     "",
-    "| 테이크 | 캡처 fps | 소리 보정 | 보정 후 잔차 | 잘라 낸 길이 (화면/소리) | 줄인 대기 |",
+    "| 테이크 | 캡처 fps | 소리 보정 | 보정 후 잔차 | 영상 길이 | 빨리감기 (실제 → 영상) |",
     "|---|---|---|---|---|---|",
     ...report,
     "",

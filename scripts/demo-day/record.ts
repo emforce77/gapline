@@ -8,7 +8,8 @@
  * sync marker and writes a log of wall-clock times next to it.
  *
  * Spending: Generate on the upload and the two edit submissions are the only paid requests. The
- * owner's cap for this film is US$1.50 (2026-11-28); a full take spends about US$0.20, so the
+ * owner's cap for this film is US$1.50 (2026-11-28); a full take spent about US$0.29 (run 0.281,
+ * saved edit 0.009, measured 2026-11-28), so the
  * recorder refuses to start more than MAX_PAID_CALLS paid requests in one invocation. `--dry`
  * aborts every paid request to test the flow for free.
  *
@@ -117,8 +118,8 @@ async function recordTake(
   };
   // Where the take opens: the hook starts on the landing page, already loaded.
   if (group[0].id === "hook" || group[0].id === "upload") await page.goto(BASE + "/");
-  // A take on the upload's result (a re-take may start at edit or downloads) opens it first.
-  if (["result", "edit", "downloads"].includes(group[0].id)) {
+  // A take on the upload's result (a re-take may start after the run) opens it first.
+  if (["result", "review", "edit", "downloads"].includes(group[0].id)) {
     if (!state.uploadUrl) throw new Error("No upload yet: record the upload chapter first");
     console.log("waiting for the live run to finish before the result take…");
     await openUploadResult(page, state.uploadUrl, []);

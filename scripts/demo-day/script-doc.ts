@@ -6,10 +6,9 @@
  * same content as data, and gapline-demo-day-script.docx, the printable copy script_docx.py draws
  * from that data.
  *
- * Each beat shows what to do on screen, the English line to say (to memorize), its Korean meaning,
- * the film sound to stay quiet over, and what to do when the live service differs. With the
- * timeline build.ts writes, every chapter and beat also carries its time in the backup film, so the
- * presenter can rehearse against it and jump to the right place if the network fails.
+ * Each beat shows what the film shows as it starts, the English line to say (to memorize), its
+ * Korean meaning and the film sound to stay quiet over. With the timeline build.ts writes, every
+ * chapter and beat carries its time in the film the presenter plays and talks over.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -40,43 +39,40 @@ interface FilmTimeline {
   beats: { chapter: string; index: number; at: number }[];
 }
 
-/** What the presenter does on screen when the beat starts, in the order of talk.ts. */
+/** What the film shows as the beat starts, in the order of talk.ts. */
 const CUES: Record<Act, string> = {
-  home: "랜딩 페이지를 띄운 채 시작",
-  hidePicture: "'Hide picture' 클릭",
-  playOriginal: "'Play original' 클릭 (해설 없는 원본 7초)",
-  playDescribed: "'Play described' 클릭 (같은 7초, 해설 포함)",
-  showPicture: "'Hide picture'를 다시 눌러 화면 보이기",
+  home: "랜딩 페이지",
+  hidePicture: "'Hide picture' 클릭 (화면 가림)",
+  playOriginal: "'Play original' (해설 없는 원본 7초)",
+  playDescribed: "'Play described' (같은 7초, 해설 포함)",
+  showPicture: "화면이 다시 보임",
   openUpload: "'Try your own clip' 클릭",
   chooseClip: "'Choose a video' → `tears-of-steel-lab-25s.mp4` 선택, 업로드 준비 대기",
   generate: "Narration이 English인지 확인하고 'Generate' 클릭",
-  watchStages: "진행 단계 목록을 위에서부터 가리킴",
-  openSample: "샘플 탭(`/p/tos-opening`)으로 이동",
-  eyesClosed: "'Eyes closed' 클릭",
-  playRocket: "재생 바를 0:10.6 근처로 옮기고 'Play with description'",
-  eyesOpen: "일시정지 후 'Eyes open'",
-  pointTimeline: "타임라인 세 줄을 차례로 가리킴: Picture → Speech → Narration",
-  selectLine2: "타임라인의 2번 문장 클릭",
-  showRejection: "오른쪽 'Reveals too early' 반려 카드 → 아래 근거 조항",
-  showFit: "'Spoken 3.7 s · Time available 3.7 s' 막대",
-  openScreening: "`/screening` 탭으로 이동",
-  playLaunch: "영상 재생 (옛 믹스 → 지금 믹스가 이어서 나옴)",
-  openLiveRun: "업로드 탭으로 돌아감",
+  watchStages: "오른쪽에 진행 단계 목록이 나타남",
+  followRun: "빨리감기 시작(영상 위쪽 ▶▶ 배속 표시): 포인터가 진행 중인 단계를 따라 목록을 내려감",
   pointStats: "결과 타일: lines voiced → fit their silence → narration over speech",
-  playLive: "첫 문장 1초 전으로 옮기고 'Play with description'",
-  pointFinalCheck: "일시정지, 아래 'Final check' 섹션으로 스크롤",
+  playLive: "첫 문장 직전부터 'Play with description'",
+  pointTimeline: "타임라인 세 줄을 차례로: Picture → Speech → Narration",
+  pointFinalCheck: "아래 'Final check' 섹션",
+  selectRejectedLine: "반려됐다가 다시 써서 통과한 문장을 클릭 (오른쪽에 문장 이력)",
+  showRejection: "'✗ Rejected' 카드 → 근거 조항 → Fix(수정안)",
+  showFit: "'Spoken … · Time available …' 막대",
   selectEditLine: "돔 장면(클립 4~12초)의 문장 클릭 → 'Edit this line' 열기",
   typeLong: `긴 문장 입력: “${EDIT_LONG}”`,
   saveLong: "'Review and re-voice' 클릭",
-  pointRefusal: "'Spoken, these words take …' 안내를 가리킴",
+  pointRefusal: "'Spoken, these words take …' 안내",
   typeShort: `짧게 바꿔 입력: “${EDIT_SHORT}”`,
   saveShort: "'Review and re-voice' 다시 클릭",
-  waitSaved: "말하면서 'Saved as a new result.'를 기다림",
-  playEdit: "'Play from here' 클릭",
-  pointDownloads: "'Back to the run'을 누르고, Downloads 다섯 링크를 차례로 가리킴",
+  waitSaved: "'Saved as a new result.' (검수 대기는 빨리감기)",
+  playEdit: "'Play from here'",
+  pointVersion: "'Back to the run' → 위쪽 'Result version' 메뉴 (수정본이 선택됨)",
+  pointDownloads: "Downloads 다섯 링크를 차례로",
+  openScreening: "`/screening` 페이지",
+  playLaunch: "영상 재생 (옛 믹스 → 지금 믹스가 이어서 나옴)",
 };
 
-const SLIDE_CUE = (page: number) => `슬라이드 p${page}로 전환 (앱은 그대로 둠)`;
+const SLIDE_CUE = (page: number) => `슬라이드 p${page}`;
 
 function clock(seconds: number): string {
   const s = Math.round(seconds);
@@ -143,20 +139,26 @@ function scriptModel(film: FilmTimeline | null): {
   }));
   const total = plan.reduce((s, p) => s + p.seconds, 0);
   const filmPath = film ? relative(process.cwd(), film.film) : "";
+  // With a film, times are the film's: the presenter starts each line at its film time.
+  const starts = plan.map(({ chapter }, i) =>
+    film ? filmChapter.get(chapter.id)! : plan.slice(0, i).reduce((s, p) => s + p.seconds, 0),
+  );
+  const ends = starts.map((_, i) => starts[i + 1] ?? (film ? film.duration : total));
   const model: ScriptModel = {
-    title: "Demo Day 발표 대본 — 10분 라이브 시연",
+    title: "Demo Day 발표 대본 — 10분 시연 영상과 함께",
     intro: [
-      `라이브 링크: ${LIVE_URL}`,
-      `영어 ${words}단어, 계획 길이 ${clock(total)} (분당 약 ${Math.round(WORDS_PER_SECOND * 60)}단어로 또박또박). ` +
+      `라이브 링크(질의응답용): ${LIVE_URL}`,
+      "발표 영상을 틀어 두고 그 위에서 말합니다. 영상은 배포된 서비스에서 실제로 돌린 실행 하나(업로드 → 생성 → 검수 이력 → 제작자 수정 → 다운로드)를 그대로 녹화했고, 서비스를 기다린 구간만 빨리감기(▶▶ 배속 표시)했습니다.",
+      `영어 ${words}단어${film ? `, 영상 ${clock(film.duration)}` : `, 계획 길이 ${clock(total)}`} (분당 약 ${Math.round(WORDS_PER_SECOND * 60)}단어로 또박또박). ` +
         "심사 라운드는 10분 시연 + 2분 질의, 무대(Top 10)는 10분 + 5분 질의입니다. " +
         "굵은 영어 문장을 외우고, 그 아래 한국어는 뜻 확인용입니다. " +
-        "'화면' 줄은 문장을 시작하면서 하는 동작이고, '[ 조용히 ]'는 영상 소리가 나오는 동안 말을 멈추는 구간입니다.",
+        "'영상' 시각에 그 문장을 시작하고, '화면' 줄은 그때 영상에서 일어나는 일입니다. '[ 조용히 ]'는 영상 소리가 나오는 동안 말을 멈추는 구간입니다.",
       film
-        ? `백업 영상: ${filmPath} (${clock(film.duration)}), 연습용(영어·한국어 자막): 같은 폴더의 -rehearsal.mp4. 라이브와 같은 순서·같은 문장이며, '영상' 시각은 그 영상 안의 위치입니다. 영상은 긴 대기를 줄여 표시하므로 라이브보다 짧을 수 있습니다.`
-        : "백업 영상 시각은 `npm run demo-day -- build`의 timeline으로 다시 생성하면 붙습니다.",
+        ? `발표 영상: ${filmPath} (${clock(film.duration)}). 연습본(영어·한국어 자막): 같은 폴더의 -rehearsal.mp4.`
+        : "영상 시각은 `npm run demo-day -- build`의 timeline으로 다시 생성하면 붙습니다.",
     ],
     runsheet: {
-      header: ["#", "챕터", "화면", "계획 시작", "길이", ...(film ? ["영상 시작"] : [])],
+      header: ["#", "챕터", "화면", film ? "영상 시작" : "계획 시작", "길이"],
       rows: [],
     },
     chapters: [],
@@ -171,18 +173,15 @@ function scriptModel(film: FilmTimeline | null): {
       items: EXTRA_QA,
     },
   };
-  let start = 0;
-  for (const [i, { chapter, seconds }] of plan.entries()) {
+  for (const [i, { chapter }] of plan.entries()) {
     const screen =
-      chapter.screen.kind === "app" ? "앱 (라이브)" : `슬라이드 p${chapter.screen.page}`;
-    const filmAt = filmChapter.get(chapter.id);
+      chapter.screen.kind === "app" ? "앱 (라이브 서비스)" : `슬라이드 p${chapter.screen.page}`;
     model.runsheet.rows.push([
       String(i + 1),
       `${chapter.title} · ${chapter.titleKo}`,
       screen,
-      clock(start),
-      `${Math.round(seconds)}초`,
-      ...(film ? [filmAt === undefined ? "—" : clock(filmAt)] : []),
+      clock(starts[i]),
+      `${Math.round(ends[i] - starts[i])}초`,
     ]);
     const items: Item[] =
       chapter.screen.kind === "slide"
@@ -191,10 +190,9 @@ function scriptModel(film: FilmTimeline | null): {
     for (const [index, beat] of chapter.beats.entries())
       items.push(...beatItems(beat, filmBeat.get(`${chapter.id}#${index}`)));
     model.chapters.push({
-      heading: `${i + 1}. ${chapter.title} · ${chapter.titleKo} — ${clock(start)}–${clock(start + seconds)}`,
+      heading: `${i + 1}. ${chapter.title} · ${chapter.titleKo} — ${clock(starts[i])}–${clock(ends[i])}`,
       items,
     });
-    start += seconds;
   }
   return { model, words, total };
 }
