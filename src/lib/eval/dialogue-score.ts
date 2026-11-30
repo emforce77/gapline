@@ -4,9 +4,7 @@ import type { SubtitleCue } from "../srt";
 const FRAME_SECONDS = 0.05;
 
 export interface DialogueScore {
-  /** Share of predicted speech time that is truly dialogue. */
   speechPrecision: number;
-  /** Share of true dialogue time the listener caught. */
   speechRecall: number;
   /** True dialogue seconds that fall inside a narration gap: the error that makes narration talk over actors. */
   dialogueInsideGapsSeconds: number;

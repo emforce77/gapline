@@ -1,8 +1,6 @@
 /**
- * English glosses (our translation) for every Korean text the deck and the film show, keyed by the
- * exact Korean from the run records. Wording matches the sample workspace
- * (src/components/workspace/glosses.tsx). `gloss()` throws for a Korean text without an entry, so no
- * Korean line reaches a slide or a film page unglossed; an English text is its own English.
+ * English glosses (our translation), keyed by the exact Korean from the run records. Wording matches
+ * the sample workspace (src/components/workspace/glosses.tsx).
  */
 const EN_GLOSS: Record<string, string> = {
   // The evaluation's default run of the opening (22 Sep 2026, 20260922t051536291-ko-standard-d88b71):
@@ -50,7 +48,6 @@ const EN_GLOSS: Record<string, string> = {
 
 const HANGUL = /\p{Script=Hangul}/u;
 
-/** The language a text is written in, for its `lang` attribute: Korean if it has any Hangul. */
 export const textLang = (text: string): "ko" | "en" => (HANGUL.test(text) ? "ko" : "en");
 
 /**

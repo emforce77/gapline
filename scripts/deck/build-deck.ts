@@ -42,7 +42,6 @@ const CONTACT_SCALE = 0.25;
 const require = createRequire(join(REPO, "package.json"));
 const { chromium } = require("playwright-core") as typeof import("playwright-core");
 
-/** What must change before the deck is submitted; `--final` turns each into a build failure. */
 function openItems(): string[] {
   const items: string[] = [];
   if (/openrouter/i.test(GEMINI_ACCESS_LABEL))

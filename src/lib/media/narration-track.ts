@@ -10,7 +10,6 @@ import { parseWav } from "./wav";
  * this cut-off removed, and that copy is what is kept, so the drift never reaches the narration.
  */
 const HIGH_PASS_HZ = 80;
-/** Loudness is measured over windows of this length. */
 const WINDOW_SECONDS = 0.01;
 /** A window counts as sound above this RMS level (−50 dBFS). */
 const SOUND_RMS = 32768 * 10 ** (-50 / 20);
@@ -58,11 +57,7 @@ function highPass(samples: Int16Array, sampleRate: number): Int16Array {
   return out;
 }
 
-/**
- * Cuts leading and trailing silence from a mono 16-bit WAV so its length is the spoken length:
- * speech runs from the first to the last stretch of at least 30 ms above −50 dBFS, measured after
- * the drift below 80 Hz is removed. A take with no such stretch is an error.
- */
+/** Cuts leading and trailing silence from a mono 16-bit WAV so its length is the spoken length. */
 export function trimSilence(wav: Buffer): TrimmedLine {
   const { samples, sampleRate } = monoSamples(wav);
   return trimPcm(highPass(samples, sampleRate), sampleRate);
@@ -145,7 +140,6 @@ export function encodeWav(pcm: Int16Array, sampleRate: number): Buffer {
   return Buffer.concat([header, Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength)]);
 }
 
-/** Lays every line at its start time on a silent track as long as the clip. */
 export function buildNarrationTrack(
   lines: { start: number; line: TrimmedLine }[],
   clipSeconds: number,

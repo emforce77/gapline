@@ -23,7 +23,6 @@ function readings(seconds: number, level: (t: number) => number): LoudnessReadin
   });
 }
 const SILENT = -120.7;
-/** Narration that speaks (at −22 LUFS) only inside its line. */
 const voiceOn = (start: number, end: number) =>
   readings(30, (t) => (t > start && t <= end ? -22 : SILENT));
 const line = (start: number, end: number) => ({ start, end, text: "A line." });
@@ -53,7 +52,7 @@ describe("narration level", () => {
   });
 
   it("follows the whole film's usual level over a silent stretch, not the floor", () => {
-    // Silent until 5 s, then −22 throughout (Sintel opens on silence; Tears of Steel ends on 61 s).
+    // Sintel opens on silence; Tears of Steel ends on 61 s.
     const film = readings(30, (t) => (t <= 5 ? SILENT : -22));
     const [early, later] = planNarration({
       film,
@@ -78,7 +77,6 @@ describe("narration level", () => {
   });
 
   it("reads the film's usual level past the silence before it and through a swell", () => {
-    // Near-silence (−60) until 4.5 s, then −25 with a one-second swell to −8.
     const film = readings(30, (t) => (t <= 4.5 ? -60 : t > 6 && t <= 7 ? -8 : -25));
     assert.equal(usualLoudness(film, 0.5, 5), -25);
     assert.equal(usualLoudness(film, 3, 8), -25);

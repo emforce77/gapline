@@ -1,9 +1,3 @@
-/**
- * 05. How Gapline checks itself: the pipeline as run.ts runs it (hear and watch, then
- * write, review, voice, measure, the final check, fix, and mix last), with the three checks drawn
- * heavier and what each does with a line that fails: rewrite it from the reviewer's fix, read it
- * faster or shorten it, or hand it to the fix stage. Under each loop, what happens next.
- */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GUIDELINE_RULES } from "../../../src/lib/pipeline/guidelines";
@@ -41,10 +35,8 @@ const GAP = 28;
 const BOX_W = (W - 2 * MARGIN - (COLS - 1) * GAP) / COLS;
 const ROW = { top: 530, h: 190 };
 const INPUT = { h: 176, gap: 16 };
-/** Where the loops turn: above the row (review, final check) and below it (measure). */
 const LOOP_TOP = 470;
 const LOOP_BOTTOM = 800;
-/** Space between a loop and its label. */
 const LABEL_GAP = 12;
 const LABEL_H = 110;
 const colX = (i: number) => MARGIN + i * (BOX_W + GAP);
@@ -88,7 +80,6 @@ export function howSlide(): string {
   const inputs = INPUTS.map((s, i) =>
     box(s, colX(0), inputsTop + i * (INPUT.h + INPUT.gap), INPUT.h),
   ).join("");
-  // The review box carries the rules' source.
   const stages = STAGES.map((s, i) =>
     box(
       s.title === "Review" ? { ...s, text: `${s.text}${rules}` } : s,

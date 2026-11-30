@@ -13,11 +13,8 @@ type Mode = "idle" | "live" | "replay";
 const NEW_VERSION = "new";
 
 /**
- * Which result is shown and how to make another. Once a result exists, playing it is the primary
- * action (in the player); generating again is a paid live run, so it stays secondary and says so.
- * While a run goes, Generate is marked disabled but keeps its focus, so a keyboard user stays where
- * they pressed and the label says why; while an edit is pending or a run cannot start (`blocked`),
- * it is disabled.
+ * Generating again is a paid live run, so once a result exists it stays secondary. While a run
+ * goes, Generate is marked disabled but keeps its focus, so keyboard users stay where they pressed.
  */
 export function RunPanel({
   runs,
@@ -70,7 +67,6 @@ export function RunPanel({
   const { t, lang } = useI18n();
   const shown = orderRuns(runs.filter((r) => r.language === narration && r.density === density));
   const live = mode === "live";
-  // The version list's entry for a run that has no result to choose.
   const pending = live ? t.workspace.newVersion : unfinished ? t.workspace.unfinishedVersion : null;
   return (
     <div className="run-panel">

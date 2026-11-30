@@ -1,9 +1,6 @@
 /**
- * Film stills from the Blender 1080p master (1920x800, 24 fps), not the repo's 1280 px clips, so they
- * stay sharp on a projector. The master is fetched once into runtime/deck/cache and checked by SHA-256.
- * Before any still is cut, the repo clips are matched against the master to prove the film offsets
- * (clip.mp4 = film 0–65 s, eval-tos-city.mp4 = film 65–110 s). Anything that does not match stops the
- * build; there is no quiet switch to the smaller clips.
+ * Stills come from the Blender 1080p master (1920x800, 24 fps), not the repo's 1280 px clips, so they
+ * stay sharp on a projector. Anything that does not match stops the build; no quiet switch to the clips.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -139,10 +136,6 @@ async function cut(spec: StillSpec): Promise<void> {
   ]);
 }
 
-/**
- * Cuts the stills unless the ones on disk were cut from the same master at the same times.
- * Returns the offset-check lines when it had to cut, or a note that the cache was current.
- */
 export async function ensureStills(specs: StillSpec[], force: boolean): Promise<string[]> {
   const wanted = JSON.stringify({ master: MOV_SHA256, specs }, null, 1);
   const current = existsSync(MANIFEST) && readFileSync(MANIFEST, "utf8") === wanted;

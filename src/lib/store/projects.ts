@@ -27,9 +27,6 @@ import type { SceneMap, SpeechSegment } from "../pipeline/schemas";
  *   projects/<id>/runs/<runId>/owner.json  who started a live run from the web (never served)
  *   projects/<id>/runs/<runId>/editor.json who made an edit from the web (never served); a file of
  *     its own, because owner.json also means "a generate run its starter can resume"
- * Everyone can open a sample, so on a sample a run with either file belongs to that viewer alone
- * (runVisibleTo). Runs made by scripts, such as the curated sample results, have neither and are
- * public. An upload is reachable only by its owner, so every run of it is theirs.
  */
 export function dataDir(): string {
   return resolve(process.env.DATA_DIR || "runtime");
@@ -352,11 +349,10 @@ export type RunInspection =
    */
   | { state: "ended" }
   /**
-   * Not listed for now, for want of a file: no event at all (an edit writes its events when it
-   * ends), or a final event whose script is missing, past the time limit; or nothing dates it. A
-   * copy still under way (`gcloud storage cp -r` puts a run's files there one by one, keeping or
-   * not their old dates) looks the same, so the run index records it as ended only once it has
-   * stayed this way for a whole run time limit (run-index.ts).
+   * Not listed for now: no event (an edit writes its events when it ends), a final event whose
+   * script is missing past the time limit, or nothing dates it. A `gcloud storage cp -r` still
+   * under way looks the same, so the index ends it only after a whole run time limit
+   * (run-index.ts).
    */
   | { state: "stalled" }
   /**
@@ -372,7 +368,6 @@ const RUN_ID_STAMP = /^(\d{4})(\d{2})(\d{2})t(\d{2})(\d{2})(\d{2})(\d{3})-/;
 /** Its owner file is written a moment after the id is made (analysis lookup, reservation). */
 const RUN_ID_STAMP_SLACK_SECONDS = 60;
 
-/** Whether a run id alone says the run started too long ago to be still going. */
 function startedTooLongAgo(runId: string, now: number): boolean {
   const stamp = RUN_ID_STAMP.exec(runId);
   if (!stamp) return false;

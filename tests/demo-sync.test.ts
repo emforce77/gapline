@@ -275,9 +275,8 @@ describe("the camera", () => {
 });
 
 describe("framing a close-up against the page's right edge", () => {
-  // The edit scene's button and note in the inspector, and a label of the player's controls in the
-  // column beside it (2026-09-23 dry run: the zoom-2 view began at x 720, inside "Description
-  // off").
+  // The edit scene's button and note in the inspector, and a label of the player's controls beside
+  // it (2026-09-23 dry run: the zoom-2 view began at x 720, inside "Description off").
   const rect = { x: 1072, y: 506.9, w: 308, h: 117.3 };
   const label = { x: 711, y: 586, w: 89, h: 16 };
   const cuts = (view: typeof rect, line: typeof rect) =>
@@ -331,8 +330,7 @@ describe("framing a close-up against the page's right edge", () => {
     ]);
     const at = (t: number) => toPicture({ ...anchor, w: 0, h: 0 }, cameraAt(keys, t));
     assert.ok(cameraAt(keys, 4).z > cameraAt(keys, 1).z * 1.05, "it pushes in");
-    // Exact where the drift starts and ends; between, zoom and centre ease together, which moves it
-    // by under a pixel.
+    // Exact where the drift starts and ends; between, zoom and centre ease together: under a pixel.
     assert.ok(Math.abs(at(4).x - at(1).x) < 1e-6 && Math.abs(at(4).y - at(1).y) < 1e-6);
     for (const t of [1.5, 2, 2.5, 3, 3.5]) {
       assert.ok(Math.abs(at(t).x - at(1).x) < 1, `x at ${t}: ${at(t).x} vs ${at(1).x}`);

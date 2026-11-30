@@ -1,9 +1,3 @@
-/**
- * 06. The reviewer, followed through one line of the sample: the draft described what the picture
- * shows only after the next cut, the reviewer sent it back citing the rules, and Gapline rewrote it
- * from the reviewer's fix: it passed and was voiced, in the same run. The frame beside the headline
- * shows what the picture holds where the line starts. The rules' sources are the note.
- */
 import { GUIDELINE_RULES } from "../../../src/lib/pipeline/guidelines";
 import { line } from "../data/sample";
 import { gloss, textLang } from "../glosses";
@@ -13,11 +7,9 @@ import { stillUrl } from "../stills";
 import { MARGIN, W } from "../theme";
 
 const HEADLINE_W = 1000;
-/** The frame beside the headline: the 2.4:1 still at this width, its label under it. */
 const FRAME = { top: 76, width: 680 };
 const STILL_ASPECT = 2.4;
 const FRAME_LABEL_GAP = 12;
-/** The review chain, under the headline and the frame. */
 const CHAIN_TOP = 540;
 const ARROW_W = 78;
 const COL_W = (W - 2 * MARGIN - 2 * ARROW_W) / 3;
@@ -30,14 +22,12 @@ function ruleOf(id: string) {
   return rule;
 }
 
-/** A line with the quoted words struck through. */
 function struck(text: string, quote: string): string {
   const at = text.indexOf(quote);
   if (at < 0) throw new Error(`quote "${quote}" not in "${text}"`);
   return `${esc(text.slice(0, at))}<del class="strike">${esc(quote)}</del>${esc(text.slice(at + quote.length))}`;
 }
 
-/** Our English under a Korean line; nothing under an English one. */
 const glossLine = (text: string) =>
   gloss(text) === text ? "" : `<p class="rv-gloss">${esc(gloss(text))}</p>`;
 

@@ -95,15 +95,10 @@ async function readShowcaseFiles(projectId: string, withAnalysis: boolean) {
 }
 
 /**
- * The sample with its public finished runs and its preview in each of `languages`, read from disk
- * once for the landing page. Everyone sees the same page, so no visitor's own version can become
- * its preview or its figures. `analysis`: also read the sample's analysis (the landing page).
- *
- * On Cloud Run every file call is a round trip to the bucket (about 100 ms), so with a pin the
- * project, its run listing, its analysis and the pinned runs' scripts are all read at once: they
- * need only the pinned id. A pinned script is used only once the listing shows its run finished and
- * public; the project is checked to be a sample before anything is returned (5 waits in a row
- * before, 2 now; QA 2026-10-03).
+ * Everyone sees the same page, so no visitor's own version can become its preview or figures. On
+ * Cloud Run each file call is a bucket round trip (~100 ms), so with a pin all reads keyed by the
+ * id run at once (5 waits in a row before, 2 now; QA 2026-10-03). A pinned script is used only once
+ * the listing shows its run finished and public, and the project is checked to be a sample first.
  */
 export async function loadShowcases<L extends string>(
   languages: readonly L[],
@@ -174,7 +169,6 @@ export async function loadShowcases<L extends string>(
   return Object.fromEntries(showcases) as Record<L, Showcase>;
 }
 
-/** loadShowcases for one language. */
 export async function loadShowcase(preferredLanguage: string): Promise<Showcase | null> {
   return (await loadShowcases([preferredLanguage]))?.[preferredLanguage] ?? null;
 }

@@ -1,7 +1,6 @@
 import type { Language } from "./schemas";
 
 /**
- * Speaking speed the length budget assumes, per second of window.
  * Measured with the Chirp 3: HD narrators at rate 1.0 (scripts/measure-voice.ts, 2026-09-21):
  * Korean 5.64 syllables/s, English 2.82 words/s. The budget keeps ~11% in reserve because the
  * final check is the measured duration of the synthesized line, not this estimate.

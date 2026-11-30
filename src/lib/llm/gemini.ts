@@ -25,11 +25,8 @@ export interface StructuredCall<T> {
   temperature?: number;
   /** Set only for a script whose explicit budget is below a full-length answer. */
   maxOutputTokens?: number;
-  /** Gemini thinking level. Unset = the model default. */
   reasoningEffort?: "low" | "medium" | "high";
-  /** Where the call is recorded; one JSONL line per call. */
   ledgerFile: string;
-  /** Receives streamed text so the UI can show the model writing. */
   onDelta?: (text: string) => void;
   signal?: AbortSignal;
 }
@@ -140,10 +137,9 @@ export function retryInfoSeconds(body: unknown): number | null {
  */
 export const MAX_RETRY_WAIT_SECONDS = 30;
 /**
- * Attempts for a request the API rejected with 429 or 503 before generating. Those are not billed
- * ("If your request fails with a 400 or 500 error, you won't be charged", ai.google.dev billing,
- * read 2026-09-29), so they can be retried with exponential backoff as the troubleshooting guide
- * recommends. An error after the stream started may have been billed and is retried once.
+ * 429/503 rejected before generating are not billed ("If your request fails with a 400 or 500
+ * error, you won't be charged", ai.google.dev billing, read 2026-09-29), so they get backoff
+ * retries. An error after the stream started may have been billed and is retried once.
  */
 export const MAX_REJECTED_ATTEMPTS = 4;
 
@@ -153,10 +149,8 @@ export function backoffSeconds(attempt: number, random = Math.random): number {
 }
 
 /**
- * Retries with a separate ledger entry for every attempt, including streamed errors: a rejected
- * request (HTTP 429 or 503) up to MAX_REJECTED_ATTEMPTS, any other retryable provider error once,
- * and output that is not valid JSON for the schema once (a run should not end on one malformed
- * answer).
+ * Every attempt gets its own ledger entry. Output that is not valid JSON for the schema is retried
+ * once: a run should not end on one malformed answer.
  */
 export async function callStructured<T>(
   call: StructuredCall<T>,
@@ -182,10 +176,6 @@ export async function callStructured<T>(
   }
 }
 
-/**
- * One direct Gemini API call with a JSON-schema response. Streamed text reaches the UI, final
- * usage yields a list-price estimate, and zod validates the JSON. Failed calls are recorded too.
- */
 export async function callStructuredOnce<T>(
   call: StructuredCall<T>,
   attempt = 1,
@@ -264,7 +254,9 @@ export async function callStructuredOnce<T>(
       thinkingTokens: usage?.thoughtsTokenCount ?? 0,
       cachedTokens: usage?.cachedContentTokenCount ?? 0,
       costUsd: cost ?? 0,
-      ...(callCap !== undefined ? { boundUsd: Math.min(callCap, 1.1 * priceMultiplier(started)) } : {}),
+      ...(callCap !== undefined
+        ? { boundUsd: Math.min(callCap, 1.1 * priceMultiplier(started)) }
+        : {}),
       costKnown: cost !== null,
       costSource: rejected ? "not_billed" : cost === null ? "unknown" : "token_estimate",
       attempt,

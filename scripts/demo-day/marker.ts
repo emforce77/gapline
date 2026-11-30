@@ -1,11 +1,7 @@
 /**
- * The sync marker each take starts with: a short video that is black, then white for
- * MARKER_FLASH_FRAMES frames with a 1 kHz beep starting on the same frame, then black again. It is
- * played over the current page by Chrome's own video pipeline, like the film clips that follow, so
- * the offset the build measures between the flash and the beep is the offset the capture added.
- *
- * The page's security policy allows `blob:` media, so the marker plays from a blob URL in a fixed
- * overlay and the page underneath keeps its state.
+ * Played by Chrome's own video pipeline, like the film clips, so the flash-to-beep offset the build
+ * measures is the offset the capture added. The page's security policy allows `blob:` media, so it
+ * plays from a blob URL in a fixed overlay and the page underneath keeps its state.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -42,10 +38,7 @@ function ensureMarker(): Buffer {
   return readFileSync(join(MARKER_FILE));
 }
 
-/**
- * Plays the marker full screen over the current page and removes it. Returns the wall-clock time
- * (ms) at which the flash was due on screen, from the overlay video's own 'playing' event.
- */
+/** Wall-clock ms at which the flash was due on screen, from the video's own 'playing' event. */
 export async function playMarker(page: Page): Promise<number> {
   const base64 = ensureMarker().toString("base64");
   return page.evaluate(

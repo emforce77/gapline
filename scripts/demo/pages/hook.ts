@@ -1,10 +1,4 @@
-/**
- * The hook's two drawn scenes. "dark": "Close your eyes." on a black screen, then the film's own sound
- * with its dialogue shown and a line that measures the silence as it passes; the measured total is
- * shown once, after the meter has gone. "seven": the same seconds drawn to scale (deck slide 2), with
- * Gapline's two lines growing to their measured length inside their silence, their measurements named
- * with the sentence that says so, then Generate and what one press of it runs (a product claim).
- */
+/** The hook's drawn scenes: "dark", and "seven" (the same seconds to scale, as on deck slide 2). */
 import { dictionary } from "../../../src/i18n";
 import { film, tenths } from "../facts";
 import { textLang } from "../../deck/glosses";
@@ -137,7 +131,6 @@ export async function sevenPage(timing: PageTiming): Promise<string> {
     )
     .join("");
   const lines = h.lines;
-  // Gapline's line on its shot, with its translation under it where the film's language differs.
   const subs = lines
     .map((l) => {
       const shot = shots.find((s) => l.start >= s.a && l.start < s.b);

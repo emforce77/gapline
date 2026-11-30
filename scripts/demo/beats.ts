@@ -1,18 +1,6 @@
 /**
- * What happens in each app scene, timed by the scene's caption sentences (see record.ts), with the
- * app in the film's language:
- *   upload  — a private upload of the sample clip (free: FFmpeg only), then the Generate button of
- *             the new workspace, set to the sample's narration language, the one press the rest follows from
- *             (hovered, never pressed);
- *   replay  — the automatic sample run's saved trace, replayed so each stage works under the
- *             sentence that names it, sped up overall under an honest label;
- *   review  — the line the final check sent back: the rule it broke, the fix, the rewrite built from
- *             it, and how the line ended;
- *   result  — that line's measured fit, and playback;
- *   edit    — a word typed into another line, WITHOUT submitting it: the optional path.
- * Camera shots and overlays are logged on the scene's clock as the page is driven. Every box is read
- * once the page has stopped moving, and every spotlight is read again as it lights up. Every
- * camera target is a fixed close-up reached by a clean cut; no reading hold drifts or zooms.
+ * Each app scene, timed by its caption sentences (see record.ts). Boxes are read once the page is
+ * still, spotlights again as they light; every camera target is a fixed close-up reached by a cut.
  */
 import { copyFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -74,9 +62,8 @@ const LIST_ZOOM = 1.8;
 const TEXT_ZOOM = 2;
 const REPLAY_TIMEOUT_MS = 90_000;
 /**
- * The replay's last sentence (voiced, measured, the final check sends back what fails), as shares
- * of its time from its start to the scene's end: the final check working from the start (after the
- * brief Voice), the fix from FIX_AT, the replay done by DONE_AT, then the finished timeline.
+ * Shares of the replay's last sentence to the scene's end: the final check from the start (after
+ * the brief Voice), the fix from FIX_AT, the replay done by DONE_AT.
  */
 const CHECK_LEAD_S = 0.3;
 const FIX_AT = 0.4;
@@ -105,7 +92,6 @@ const PLAYBACK_TIMEOUT_MS = 30_000;
 /** The film around the line is loaded ahead: enough of it buffered past the listen, or give up. */
 const BUFFER_TAIL_S = 0.5;
 const BUFFER_TIMEOUT_MS = 15_000;
-/** How long an upload may take to be prepared and answered. */
 const UPLOAD_TIMEOUT_MS = 180_000;
 /** The upload's page change may land this much before its planned moment and still be on plan. */
 const PAGE_CHANGE_TOLERANCE_S = 0.05;
@@ -201,13 +187,11 @@ const wholeOrOut = (box: Rect, view: Rect) => {
   return shared === 0 || shared >= box.w * box.h - 1;
 };
 
-/** How long a page's video may take to paint its first frame before the recording gives up. */
 const VIDEO_FRAME_TIMEOUT_MS = 15_000;
 
 /**
- * Seeks a video to where it already is (or to `to`) and waits until that frame is painted. A video
- * reloaded with its page can stay black until it is seeked (the landing hero once did for a whole
- * take), and a seek out of the poster paints black until the frame decodes.
+ * Seeks a video (to `to`, or where it is) and waits for that frame: a reloaded video can stay black
+ * until seeked (the landing hero did for a whole take); a seek from the poster paints black first.
  */
 async function paintFrame(page: Page, selector: string, to?: number): Promise<void> {
   const video = page.locator(selector);
@@ -235,9 +219,8 @@ async function paintFrame(page: Page, selector: string, to?: number): Promise<vo
 }
 
 /**
- * Loads the film around the listened line before the scene: seeks to where "Play from here" will
- * start and waits until the player has buffered past the listen, so playback does not stall on the
- * network (the media route is not cacheable). Reports, and goes on, when it does not get there.
+ * Buffers from where "Play from here" starts to past the listen, so playback does not stall (the
+ * media route is not cacheable). Warns and goes on when it does not get there.
  */
 async function bufferListen(page: Page): Promise<void> {
   await paintFrame(page, ".player-frame video", playFrom);
@@ -311,7 +294,6 @@ const upload: BeatScript = async (page, clock, plan, lang) => {
   const section = await settledRect(page, boxesOf([intro, card]));
   const sectionAt = clock.now();
   const sectionLines = await textLines(page);
-  // The card lights up as the cursor heads for its button, and stays lit while the clip uploads.
   const lit = clock.now() + CARD_LIGHT_S;
   clock.spotlight("the upload card", lit, back - SPOTLIGHT_CLEAR_S, cardRect, cardParts);
   clock.shot(null, undefined, back);
@@ -485,11 +467,9 @@ const replay: BeatScript = async (page, clock, plan, lang) => {
     words.replay,
     clock.rec.wallStart,
   );
-  // Every row done, the page goes back down to where the replay began (smoothly, as the camera
-  // leaves the list): the timeline, with every line in place, whole in the picture, and the line
-  // picker under it either whole or out of it.
-  // A timeline one narration row short (no two lines overlapping) would leave the picker's top in
-  // the frame's foot: the page then stops that much higher, with the picker just out of the picture.
+  // Back down to where the replay began: the timeline whole, the line picker whole or out. A
+  // timeline one narration row short would leave the picker's top in the frame's foot, so the page
+  // stops higher.
   const lift = await page.evaluate(
     ([lift, clear]) => {
       const picker = document.querySelector(".cue-picker")?.getBoundingClientRect();
@@ -586,7 +566,6 @@ const result: BeatScript = async (page, clock, plan, lang) => {
   const title = words.resultLine.split(" · ")[0];
   if (!(await head.innerText()).startsWith(title))
     throw new Error(`result: the line picked is not "${title}"`);
-  // Open on the fixed close-up of the meter; retain the spotlight's established reading time.
   const fit = page.locator(".fit");
   const meterEnd = s1 - SPOTLIGHT_CLEAR_S;
   const meter = await spotlight(
@@ -663,7 +642,6 @@ const edit: BeatScript = async (page, clock, plan, lang) => {
   const before = await box.inputValue();
   if (!before.endsWith(EDIT_BEFORE))
     throw new Error(`the edit scene's line does not end "${EDIT_BEFORE}"`);
-  // The caret goes before the last word, and one word is typed there, in a lit box named by a chip.
   await box.press("End");
   for (let i = 0; i < EDIT_BEFORE.length; i++) await box.press("ArrowLeft", { delay: CARET_MS });
   const lit = clock.now() + 0.1;
@@ -673,9 +651,8 @@ const edit: BeatScript = async (page, clock, plan, lang) => {
   const typed = before.slice(0, -EDIT_BEFORE.length) + EDIT_ADDED + EDIT_BEFORE;
   if ((await box.inputValue()) !== typed)
     throw new Error(`typed "${await box.inputValue()}", expected "${typed}"`);
-  // 2. The button that would review and re-voice this line, and the note above it: the cursor is on
-  // the button as its sentence starts, then rests just past its end, so the label reads whole.
-  // Never submitted: it would start a paid re-voice.
+  // 2. Pointed at, then rested just past its end so the label reads whole. Never submitted: it
+  // would start a paid re-voice.
   const submit = form.locator('button[type="submit"]');
   await clock.at(s1 - GLIDE_S, "point at the submit button");
   await glideTo(page, submit, HOVER_ACROSS);
@@ -733,11 +710,9 @@ export const SCRIPTS: Record<
         .evaluate((b: HTMLButtonElement) => b.focus({ preventScroll: true }));
       await page.keyboard.press("Enter");
       await page.locator(".replay-badge").waitFor();
-      // The inspector sticks 16 px under the window's top, but on the page the replay shortens, the
-      // foot of the page's grid holds it higher. When the run's first lines lengthen the timeline,
-      // the page grows and the whole inspector dropped into its sticky place, 16 CSS px, in the
-      // middle of the scene and off the spotlight and service chips measured on it (2026-09-23).
-      // Scrolled up by that much now, it is in its place from the first frame and stays there.
+      // The inspector sticks 16 px under the top, but the shortened page's grid holds it higher;
+      // when the timeline grew, it dropped 16 CSS px mid-scene off the spotlight and chips
+      // (2026-09-23). Scrolled up by that much now, it is in its sticky place from the first frame.
       replayLift = await page.evaluate(() => {
         const panel = document.querySelector<HTMLElement>(".ws-inspector")!;
         const lift = parseFloat(getComputedStyle(panel).top) - panel.getBoundingClientRect().top;

@@ -1,11 +1,6 @@
 /**
- * 10. Gapline listens twice: the first eleven seconds of the opening, drawn to one seconds scale. From the
- * top: the soundtrack's spectrogram (the voice is visible), with the launch call's true place carried
- * down as a band; Gapline's first listen of the whole clip, which mistimed the call and left a silence
- * over it; listening once (the evaluation's run, 22 Sep), the line Gapline wrote into that silence,
- * spoken over the call; listening twice (23 Sep), the second listen, which heard the call and closed
- * the silence, so no line lies there. Under it, what Gapline does. The band comes from the second
- * recognizer the build runs (data/recognizers), which stays a build check and is not named on the slide.
+ * The launch call's band comes from the second recognizer the build runs (data/recognizers), which
+ * stays a build check and is not named on the slide.
  */
 import { analysis } from "../data/analysis";
 import { launchCall as lc, OPENING_SPAN } from "../data/recognizers";
@@ -26,9 +21,7 @@ const Y = {
   now: 864,
 };
 const LANE_H = 36;
-/** How far the call's band reaches above the first lane. */
 const BAND_ABOVE = 14;
-/** Space between a lane's last mark and the verdict written after it. */
 const VERDICT_GAP = 24;
 const AXIS_LABEL_STEP_S = 2;
 
@@ -46,7 +39,6 @@ export function caughtSlide(): string {
   const heardAgain = lc.after.relisten;
   if (analysis.runId !== lc.after.relistenRunId)
     throw new Error("the second listen drawn is not from the run whose hearing the sample reused");
-  // The after lane draws the sample's lines in the span: there are none to draw.
   const firstLine = Math.min(...opening.lines.map((l) => l.start));
   if (firstLine < OPENING_SPAN[1])
     throw new Error("a line of the sample starts inside the drawn span; the after lane shows none");
@@ -64,7 +56,6 @@ export function caughtSlide(): string {
     `<div class="clip ad" style="left:${px(x(line.start) - X0)};width:${px(line.voiced * pps)}"></div>`;
   // Both verdicts start after the before-run's silence, so they read as one column.
   const verdictX = x(Math.max(gap.end, heardAgain.end)) + VERDICT_GAP;
-  // The call's true place, as the slices hear it, carried down through the lanes below.
   const bandTop = Y.chirp - BAND_ABOVE;
   const callBand = `<div class="cg-band" style="left:${px(x(call.start))};width:${px(x(call.end) - x(call.start))};top:${bandTop}px;height:${Y.after + LANE_H - bandTop}px"></div>`;
   const ticks = Array.from(

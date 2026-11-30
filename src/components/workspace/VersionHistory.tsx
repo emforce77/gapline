@@ -12,7 +12,6 @@ import { languageName } from "./labels";
 
 const RULES = new Map(GUIDELINE_RULES.map((r) => [r.id, r]));
 
-/** The words of one version, with what changed since the previous one marked. */
 function VersionText({
   version,
   previous,
@@ -70,9 +69,8 @@ function VersionText({
 }
 
 /**
- * Under a reviewer's note in the narration's language: its English gloss when the page has one; when
- * it has none and the page is in another language, a label that says which language the note is in,
- * so an untranslated note reads as the reviewer's own words, not as a glitch.
+ * Without a gloss, a note in another language than the page's gets a label naming its language, so
+ * it reads as the reviewer's own words, not as a glitch.
  */
 export function NoteGloss({ text, textLang }: { text: string; textLang: Language | null }) {
   const { t, lang } = useI18n();
@@ -86,7 +84,6 @@ export function NoteGloss({ text, textLang }: { text: string; textLang: Language
   );
 }
 
-/** Every version of a line: who wrote it, what changed, how long it sounded, what the reviewer said. */
 export function VersionHistory({ cue, language }: { cue: Cue; language: Language | null }) {
   const { t, lang } = useI18n();
   const room = cue.windowEnd - cue.start;

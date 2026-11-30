@@ -27,12 +27,8 @@ export function titleSlug(title: string): string {
 }
 
 /**
- * The name a downloaded result file is saved under, ASCII only and different for every run, so an
- * English and a Korean track, or two versions of one, never land on the same name:
- *   gapline-<clip>-<language>-<density>-<version>-<file>
- * <clip> is the title's ASCII slug (titleSlug), or the project id when it has no ASCII letter.
- * <version> is the run's start (20260928-064307) for a generated run, "edit-<6 hex>" for an edit.
- * Any other run id is used whole.
+ * ASCII only and different for every run, so an English and a Korean track, or two versions of one,
+ * never land on the same name.
  */
 export function downloadName(
   project: { id: string; title: string },
@@ -53,7 +49,6 @@ export function downloadName(
   return name;
 }
 
-/** downloadName for a run on disk, from its run_started event. */
 export async function runDownloadName(
   project: { id: string; title: string },
   runId: string,

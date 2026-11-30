@@ -39,7 +39,6 @@ const original = global.fetch;
 afterEach(() => {
   global.fetch = original;
 });
-/** Answers each fetch with the next of `answers`, recording the URLs asked for. */
 function stubFetch(answers: (() => Response)[]): string[] {
   const asked: string[] = [];
   global.fetch = (async (url: string | URL | Request) => {

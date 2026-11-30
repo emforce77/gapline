@@ -1,9 +1,4 @@
 /**
- * The FFmpeg steps of the demo-day film build (build.ts decides what goes where): finding each
- * take's sync marker, correcting the take's sound by the measured offset, writing a stretch of a
- * take as recorded or fast-forwarded, turning a deck page into a still clip, and measuring and
- * setting loudness.
- *
  * Every intermediate is 1920x1080 at 30 fps with 48 kHz stereo PCM, so the final pass can join
  * them with the concat filter.
  */
@@ -17,9 +12,8 @@ const MARKER_SEARCH_SECONDS = 20;
 const FLASH_MIN_LUMA = 180;
 const BLACK_MAX_LUMA = 40;
 /**
- * The beep is the first sound of a take (each take opens on a silent page). It arrives at about
- * -27 dBFS after Chrome and the capture sink (measured 2026-11-28), so a 5 ms window above -40 dBFS
- * marks its onset.
+ * The beep is a take's first sound (it opens on a silent page), about -27 dBFS after Chrome and the
+ * capture sink (measured 2026-11-28); a 5 ms window above -40 dBFS marks its onset.
  */
 const BEEP_MIN_RMS = 0.01 * 32768;
 const BEEP_WINDOW_SECONDS = 0.005;
@@ -44,7 +38,6 @@ function ffmpeg(args: string[], what: string): { stdout: string; stderr: string 
   return { stdout: run.stdout, stderr: run.stderr };
 }
 
-/** Seconds into the file's picture at which the marker's white frame appears. */
 export function flashSeconds(file: string): number {
   const { stdout } = ffmpeg(
     // prettier-ignore
@@ -65,7 +58,6 @@ export function flashSeconds(file: string): number {
   throw new Error(`No sync flash in the first ${MARKER_SEARCH_SECONDS} s of ${file}`);
 }
 
-/** Seconds into the file's sound at which the marker's beep starts. */
 export function beepSeconds(file: string): number {
   const run = spawnSync(
     FF,
@@ -85,10 +77,7 @@ export function beepSeconds(file: string): number {
   throw new Error(`No sync beep in the first ${MARKER_SEARCH_SECONDS} s of ${file}`);
 }
 
-/**
- * Writes the take with its sound moved by `shiftSeconds` (positive: later), picture untouched,
- * so the beep lands on the flash.
- */
+/** `shiftSeconds` positive: the sound moves later. */
 export function syncTake(file: string, shiftSeconds: number, out: string): void {
   const shift =
     shiftSeconds >= 0
@@ -112,7 +101,6 @@ export interface Segment {
   speed: number;
 }
 
-/** Seconds a segment lasts in the film. */
 export const segmentSeconds = (s: Segment) => toFrame((s.to - s.from) / s.speed);
 
 /**
@@ -142,7 +130,6 @@ export function segmentClip(file: string, segment: Segment, out: string): void {
   );
 }
 
-/** Writes a still clip of a deck page with silence. */
 export function stillClip(image: string, seconds: number, out: string): void {
   const d = seconds.toFixed(3);
   ffmpeg(
@@ -171,10 +158,8 @@ export function capturedFps(file: string): number {
   return Number(frames[1]) / decodedSeconds(file, "-an");
 }
 
-/** Seconds of a sound-only file, as decoded. */
 export const soundSeconds = (file: string) => decodedSeconds(file, "-vn");
 
-/** Seconds of the file's picture and sound streams, as decoded. */
 export function streamSeconds(file: string): { video: number; audio: number } {
   return { video: decodedSeconds(file, "-an"), audio: decodedSeconds(file, "-vn") };
 }
@@ -187,7 +172,6 @@ export interface Loudness {
   target_offset: string;
 }
 
-/** The concat filter over every piece's picture and sound. */
 export function joinGraph(count: number): string {
   // Square pixels everywhere: a scaled deck page otherwise carries a near-1 aspect concat refuses.
   const square = Array.from({ length: count }, (_, i) => `[${i}:v]setsar=1[s${i}];`).join("");

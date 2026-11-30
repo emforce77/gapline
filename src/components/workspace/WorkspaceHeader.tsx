@@ -6,7 +6,6 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/i18n/client";
 import type { Project } from "@/lib/store/projects";
 
-/** Wordmark, the clip's title with its credit, and the interface language switch. */
 export function WorkspaceHeader({ project }: { project: Project }) {
   const { t, lang } = useI18n();
   return (

@@ -1,9 +1,3 @@
-/**
- * 07. Measured, not estimated: the newspaper line of the English city run fits its room by word
- * count and overruns it when spoken; shortened and read faster, it still overruns, so Gapline drops it.
- * Three bars on one seconds scale against the room: the estimate, the first voice, and the closest
- * of the shortened takes. The word budget's source is the one note.
- */
 import { fitRule, newspaper as n } from "../data/city";
 import { esc, intro, px, secs, slide } from "../html";
 import { notesFor } from "../notes";
@@ -31,7 +25,6 @@ interface Row {
 export function measuredSlide(): string {
   const note = notesFor("Measured");
   const [draft, ...shortened] = n.tries;
-  // The closest the shortened takes came to the room; every one of them still ran long.
   const closest = shortened.reduce((a, b) => (b.voiced < a.voiced ? b : a));
   if (shortened.length !== fitRule.shortenings || shortened.some((t) => t.voiced <= n.room))
     throw new Error("the newspaper line no longer ran long after every shortening");

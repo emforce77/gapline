@@ -22,11 +22,10 @@ import {
 import { UNIT_NAME } from "./length";
 
 /**
- * Exported for tests, which pin the instructions the writer is given.
- * Credits other than the title come last (KMCC p.8: place and time changes at the start; Netflix
- * §2.5: credits as time permits, condensed). With "opening credits" in item 1, a Korean run spent a
- * line on a film-fund credit and dropped the city and the first person (run 790315), and a Sintel
- * run read "Blender Foundation presents" in 2 of its 4 lines (run 3ec22f).
+ * Exported for tests, which pin the instructions the writer is given. Credits other than the title
+ * come last (KMCC p.8, Netflix §2.5): with "opening credits" in item 1, a Korean run spent a line on
+ * a film-fund credit and dropped the city and the first person (run 790315), and a Sintel run read
+ * "Blender Foundation presents" in 2 of its 4 lines (run 3ec22f).
  */
 export function writerSystem(context: ClipContext): string {
   return `You are a professional audio describer writing ${languageName(context.language)} audio description

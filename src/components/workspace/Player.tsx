@@ -54,7 +54,6 @@ function startPlaying(el: HTMLVideoElement) {
   });
 }
 
-/** An object URL for generated text, released when the text changes or the player goes. */
 function useTextUrl(text: string | null, type: string): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -69,14 +68,7 @@ function useTextUrl(text: string | null, type: string): string | null {
   return url;
 }
 
-/**
- * The film with or without description. Switching tracks keeps the position and play state.
- * "Eyes closed" blacks out the picture so a sighted viewer hears what a blind viewer hears. The strip
- * under the picture shows the line being spoken, so the demo can be followed without sound. The same
- * lines, and the speech as recognized, are also text tracks of the video for assistive software.
- * The frame takes the clip's own shape, a portrait clip as much as the widescreen sample. Its letter
- * keys work only while focus is inside the player (WCAG 2.1.4), never page-wide.
- */
+/** Its letter keys work only while focus is inside the player (WCAG 2.1.4), never page-wide. */
 export const Player = forwardRef<
   PlayerHandle,
   {

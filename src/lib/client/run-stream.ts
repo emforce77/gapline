@@ -25,12 +25,10 @@ const CONFIRM_DELAYS_MS: readonly number[] = [500, 1_500, 3_000];
 
 export const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** Whether an HTTP status says "not now" (TRANSIENT_STATUSES): the same request may work shortly. */
 export function isTransientStatus(status: number): boolean {
   return TRANSIENT_STATUSES.includes(status);
 }
 
-/** The API answered a run request with an error status instead of a stream or data. */
 export class RunRequestError extends Error {
   constructor(
     public status: number,
@@ -40,7 +38,6 @@ export class RunRequestError extends Error {
     super(`HTTP ${status}: ${body.error ?? "no error code"}`);
   }
 
-  /** Whether the same request may succeed a moment later. */
   get transient(): boolean {
     return isTransientStatus(this.status);
   }
@@ -79,10 +76,8 @@ export async function retryTransient<T>(
 }
 
 /**
- * Starts a run and calls onEvent for every Server-Sent Event the route sends. A refused start
- * (budget, access, bad request) is a JSON answer before any stream and throws RunRequestError.
- * Returns when the stream ends; whether it ended with run_done/run_failed is for the caller to
- * check, since a dropped connection also just ends it. (EventSource cannot POST, hence fetch.)
+ * A refused start is a JSON answer before any stream. A dropped connection also just ends the
+ * stream, so the caller checks for run_done/run_failed. (EventSource cannot POST, hence fetch.)
  */
 export async function streamRun(
   projectId: string,
@@ -180,7 +175,6 @@ export interface RunList {
   edits: ActiveEdit[];
 }
 
-/** Finished runs, and the viewer's own runs and edits that are still going. */
 export async function fetchRunList(
   projectId: string,
   retryDelays: readonly number[] = [],
@@ -225,10 +219,8 @@ export async function findStartedRun(
 const SAVED_LIST_DELAYS_MS: readonly number[] = [0, 500, 1_000, 2_000, 4_000];
 
 /**
- * The run list once it has `runId` (an edit's new result), with that run's listing: `listed` (the
- * save's own answer) when it has it, else a new read after each wait. Null when no read has it, so
- * the page says so instead of opening another version in its place. A read that fails counts as
- * not listed yet.
+ * `listed` is the save's own answer. Null when no read has `runId`, so the page says so instead of
+ * opening another version in its place; a failed read counts as not listed yet.
  */
 export async function findSavedRun(
   runId: string,

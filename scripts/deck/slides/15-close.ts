@@ -1,16 +1,9 @@
-/**
- * 15. Close, with the eyes closed: no picture, only what a blind viewer hears around the seven seconds
- * of the opening, with the tagline set where Gapline's lines go, between "…locked." and "This is pretty
- * freaky."; then the invitation, the submission links (each shown once it is set in facts.ts) and the
- * credits.
- */
 import { seven } from "../data/sample";
 import { CATEGORY, SUBMISSION, THEME } from "../facts";
 import { esc, secs, slide } from "../html";
 
 const SUBS_TOP = 266;
 const LINKS_TOP = 664;
-/** The invitation sits this far above the links. */
 const TRY_ABOVE_LINKS = 72;
 const TAGLINE = "Descriptions that fit between the lines.";
 

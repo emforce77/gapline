@@ -1,15 +1,7 @@
 /**
- * Writes gapline-demo-<lang>_check.md next to the film: length, picture, loudness, where each film
- * excerpt is actually heard, the pacing limits (longest frozen stretch, caption reading pace,
- * caption line length, blank caption band), what the recording captured (and whether a live run
- * could start where it was recorded), and whether the cloud page still shows the development Gemini
- * access label. Also writes the contact sheet (one frame every
- * four seconds). Unchecked boxes are limits the film does not meet; a sound out of sync, or a sound
- * track shorter than the picture, also fails the build.
- *
- * Sync is measured, not restated from the plan: each excerpt, decoded alone (mix.ts), is found in the
- * film's decoded sound by cross-correlation, first on 10 ms loudness envelopes within ±3 s of its
- * planned place, then sample by sample around the best envelope match.
+ * Writes gapline-demo-<lang>_check.md and the contact sheet; sound out of sync, or shorter than the
+ * picture, also fails the build. Sync is measured, not restated: each excerpt is found in the
+ * film's sound by cross-correlation on 10 ms envelopes within ±3 s, then sample by sample.
  */
 import { readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";

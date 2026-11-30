@@ -14,7 +14,6 @@ import {
 } from "../media/ffmpeg";
 import { projectDir, writeProject, type Project } from "./projects";
 
-/** The timeline strip shows at most this many thumbnails, whatever the clip length. */
 const MAX_THUMBNAILS = 60;
 const THUMB_HEIGHT = 72;
 /** Poster frame position as a share of the clip; past the opening titles in most films. */
@@ -24,23 +23,19 @@ const DURATION_SLACK_SECONDS = 0.5;
 /** Longest side of a re-encoded clip: 1280 px keeps landscape at 720p and portrait at 720×1280. */
 const MAX_CLIP_SIDE = 1280;
 /**
- * Longest side of a picture copied as it is. Copying 1080p instead of re-encoding it to 720p took
- * a 90 s upload from 27.1 to 5.4 s on 2 pinned cores with the deployed ffmpeg 5.1, and its first
- * run's watching copy from 9.5 to 17.8 s; the clip and the described film are about 4× larger,
- * within the 30 MB upload limit (review, 2026-10-03). The writer and reviewer watch a 360-line copy
- * either way (proxies.ts).
+ * Copying 1080p instead of re-encoding to 720p took a 90 s upload from 27.1 to 5.4 s (2 pinned
+ * cores, ffmpeg 5.1) and its first watching copy from 9.5 to 17.8 s; files ~4× larger, within the
+ * 30 MB limit (2026-10-03). The writer and reviewer watch a 360-line copy either way (proxies.ts).
  */
 const MAX_COPIED_SIDE = 1920;
 /** Frame rate cap of the analysed clip: 60 fps phone video doubles the encode and adds nothing. */
 const MAX_CLIP_FPS = 30;
 /** ffmpeg prints rates rounded (29.97, 30.01); this much over the cap still counts as within it. */
 const FPS_SLACK = 0.5;
-/** H.264 profiles every browser plays. */
 const BROWSER_H264_PROFILES = ["Constrained Baseline", "Baseline", "Main", "High"];
 /**
- * At most 30 fps, both sides capped keeping the aspect ratio, even dimensions (libx264 with yuv420p
- * rejects odd ones, e.g. 853×480 or 1179×2556). Bilinear: on 1080p sources it scales at about twice
- * the speed of the default bicubic, and the clip is only watched at 1280 px or less.
+ * Even dimensions: libx264 with yuv420p rejects odd ones (853×480, 1179×2556). Bilinear scales
+ * 1080p about twice as fast as the default bicubic, and the clip is only watched at ≤1280 px.
  */
 const SCALE_FILTER =
   `fps=fps='min(${MAX_CLIP_FPS},source_fps)',` +
@@ -60,19 +55,11 @@ export function keyframeInEverySpan(keyframes: number[], step: number, count: nu
 }
 
 /**
- * One row of ceil(clip / step) thumbnails at the clip's own shape; the timeline's picture lane
- * places tile i at i × step. The last frame is repeated past the end of the video, so a clip that
- * ends a fraction of a step after its last tile (or whose sound outlasts its picture) still fills
- * every tile instead of ending in a black one; ffmpeg stops as soon as the row is full.
- *
- * Thumbnails 72 px high need neither every frame nor the deblocking filter. When every tile's span
- * holds a keyframe (phone and stream clips, keyframes every 1–2 s), only keyframes are decoded, and
- * each tile is the last keyframe of its span (round=down; rounding to the nearest frame put 10 of
- * 45 tiles up to 1 s before their span). A 90 s 1080p phone-style upload took 1.2 s (0.13 s to list
- * its keyframes, 1.1 s to decode them) instead of 4.2 s, on 2 cores with the deployed ffmpeg 5.1
- * (2026-10-04). Otherwise (x264's default of a keyframe every 250
- * frames, for one) frames nothing refers to are skipped: about 3× faster than decoding every frame
- * (city-45s: 4.3 → 1.3 s on 2 vCPU), within a frame or two of the same moments.
+ * The timeline places tile i at i × step; tpad repeats the last frame so a clip ending just past
+ * its last tile never ends in a black one. With a keyframe in every span only keyframes are decoded
+ * (round=down: nearest put 10 of 45 tiles up to 1 s early); a 90 s 1080p upload took 1.2 s instead
+ * of 4.2 s (2 cores, ffmpeg 5.1, 2026-10-04). Otherwise non-reference frames are skipped: city-45s
+ * 4.3 → 1.3 s on 2 vCPU.
  */
 async function writeStrip(clipFile: string, outFile: string, clipSeconds: number): Promise<number> {
   const step = Math.max(1, Math.ceil(clipSeconds / MAX_THUMBNAILS));
@@ -100,9 +87,8 @@ async function writeStrip(clipFile: string, outFile: string, clipSeconds: number
 }
 
 /**
- * True when the source's picture can go into clip.mp4 as it is: H.264 that browsers play, at most
- * 1080p and 30 fps, progressive and upright. Copying it skips a full decode and re-encode
- * (city-45s: 12.9 → 3.9 s on 2 vCPU, QA 2026-10-03); the described film copies it again.
+ * Copying skips a full decode and re-encode (city-45s: 12.9 → 3.9 s on 2 vCPU, QA 2026-10-03);
+ * the described film copies it again.
  */
 export function playsAsIs(media: MediaProbe): boolean {
   const { video, width, height } = media;
@@ -121,10 +107,8 @@ export function playsAsIs(media: MediaProbe): boolean {
 }
 
 /**
- * Normalises any input video into the project's clip.mp4 (H.264 at ≤30 fps, 48 kHz stereo AAC).
- * A picture that browsers play at up to 1080p is copied; any other is re-encoded to ≤1280 px on
- * the long side, with even dimensions. A clip without sound gets a silent track, so hearing, mixing
- * and playback always have one. maxSeconds bounds the work when a header understates the length.
+ * A clip without sound gets a silent track, so hearing, mixing and playback always have one.
+ * maxSeconds bounds the work when a header understates the length.
  */
 export async function transcodeToClip(
   input: string,
@@ -226,7 +210,6 @@ async function writeClip(
   }
 }
 
-/** The clip, its strip and its poster, made in a local folder; returns the measured length. */
 async function writeClipFiles(
   input: Parameters<typeof createProject>[0],
   local: string,
@@ -305,18 +288,13 @@ const MIN_WORD_CUT_SHARE = 0.6;
  */
 const BIDI_CONTROLS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
 /**
- * A name of only controls, format characters (zero-width space, word joiner, soft hyphen),
- * separators, default-ignorable marks (variation selectors, the combining grapheme joiner, Hangul
- * fillers, Khmer and Mongolian invisible signs) or the blank Braille pattern shows nothing, so the
- * clip gets the fallback title ("\uFE0F\uFE0F.mp4" was stored as an invisible title; review,
- * 2026-10-04). They are not removed from a visible name: a zero-width joiner or a variation selector
- * holds an emoji sequence together.
+ * A name of only these shows nothing, so it gets the fallback title ("\uFE0F\uFE0F.mp4" was stored
+ * as an invisible title, 2026-10-04). They stay in a visible name: a zero-width joiner or a
+ * variation selector holds an emoji sequence together.
  */
 const NOTHING_VISIBLE = /^[\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\u2800]*$/u;
 
 /**
- * The clip's title: its file name without the extension. A longer name is cut after the last
- * whole word that fits and ends in "…", or inside a word when that keeps too little of it.
  * Characters are counted as the reader sees them, so an emoji or an accented letter is never split.
  */
 export function uploadTitle(fileName: string): string {
@@ -349,8 +327,8 @@ export function uploadTitle(fileName: string): string {
 }
 
 /**
- * Creates a project from a source video. When the project folder is new and anything fails, the
- * folder is removed again, so a rejected upload leaves nothing behind.
+ * When the project folder is new and anything fails, the folder is removed again, so a rejected
+ * upload leaves nothing behind.
  */
 export async function createProject(input: {
   id: string;

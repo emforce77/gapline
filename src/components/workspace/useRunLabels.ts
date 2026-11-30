@@ -7,9 +7,8 @@ import type { RunListing } from "@/lib/store/projects";
 import { noteFromScript, runLabel, type RunNote } from "./labels";
 
 /**
- * Human labels for result versions. An edited result's label names the line the editor changed,
- * which only its script.json records, so those scripts are fetched once per edited run (retried
- * while the server is briefly busy; a label without its note still names the edit's depth).
+ * An edited result's label names the changed line, which only its script.json records, so those are
+ * fetched once per edited run; a label without its note still names the edit's depth.
  */
 export function useRunLabels(
   projectId: string,

@@ -1,16 +1,10 @@
-/**
- * 01. The film is the hero: Gapline's own line for this shot, set as an amber subtitle. Under it the
- * name, the tagline and what Gapline does, in one plain sentence.
- */
 import { coverLine } from "../data/city";
 import { CATEGORY, SUBMISSION, THEME } from "../facts";
 import { esc, slide } from "../html";
 import { stillUrl } from "../stills";
 
 const PICTURE_H = 728;
-/** How far above the picture's lower edge the subtitle sits, as a film sets its subtitles. */
 const SUB_ABOVE_EDGE = 56;
-/** The text block under the picture: name on the left, tagline and sentence on the right. */
 const TEXT_TOP = PICTURE_H + 42;
 
 export function coverSlide(): string {

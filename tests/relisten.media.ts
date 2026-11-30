@@ -266,8 +266,7 @@ it("places a lone untimed token by hearing its chunk again in halves", async () 
   const { run, events } = hearOnly(clipFile, seconds, ledgerFile);
   const { speech } = await withFetch(handler, () => run);
   assert.deepEqual(speech, [], "the halves heard nothing: no room is closed");
-  // The whole clip, then its two halves. The clip's one silence is the audio of that first
-  // request, so the re-listen sends nothing.
+  // The clip's one silence is the audio of that first request, so the re-listen sends nothing.
   assert.deepEqual(
     lengths.map((l) => Math.round(l * 10) / 10),
     [30, 15.5, 15.5],

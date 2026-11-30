@@ -1,10 +1,3 @@
-/**
- * Checks run in the rendered deck before anything is written: fonts actually painted, text size floors,
- * contrast, text leaving its slide, clipped labels, overlapping text, how much text each slide carries,
- * cross-references by slide number, that every endnote marker has its note, and the wording rules
- * (no defensive negatives anywhere, no audit jargon on a slide face). Each returns readable problem
- * strings; the build fails when any list is non-empty.
- */
 import type { Page } from "playwright-core";
 import { WORD_BUDGET } from "./html";
 import { COLOR, MIN_GREY_PX, MIN_SMALL_PX, MIN_TEXT_PX } from "./theme";
@@ -17,9 +10,8 @@ export const MAX_PROSE_WORDS = 35;
 export const SAFE_EDGE = 24;
 
 /**
- * Wording the deck never uses, on any page. The default is stated plainly ("one press runs every
- * step"); a line that argues no person touched the track still puts the person at the centre.
- * Narrow on purpose: "no human voice" describes a sound and stays allowed.
+ * A line that argues no person touched the track still puts the person at the centre. Narrow on
+ * purpose: "no human voice" describes a sound and stays allowed.
  */
 const DEFENSIVE_NEGATIVES: RegExp[] = [
   /\bno[- ]one\s+(?:edited|edits|stepped|touched|intervened|was in the loop)/i,
@@ -63,7 +55,6 @@ export interface PageWords {
 export interface CheckReport {
   painted: string[];
   problems: string[];
-  /** Word counts per page, for the check note. */
   words: PageWords[];
 }
 
@@ -115,7 +106,6 @@ const hexToRgb = (hex: string): string => {
   return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
 };
 
-/** A page's visible text, handed back from the page for the wording rules. */
 interface PageText {
   name: string;
   kind: string;
@@ -125,7 +115,6 @@ interface PageText {
   english: string;
 }
 
-/** Layout, size, contrast, length and reference checks, all computed in the page. */
 async function layoutProblems(page: Page): Promise<{
   problems: string[];
   words: Omit<PageWords, "edits">[];
@@ -166,7 +155,6 @@ async function layoutProblems(page: Page): Promise<{
     /** Words: whitespace-separated tokens that hold a letter or a digit (dashes and dots do not count). */
     const countWords = (text: string) =>
       text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-    /** Visible text of an element, without the text of the parts matched by `skip`. */
     const textOf = (root: Element, skip: string) => {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let text = "";
@@ -252,7 +240,6 @@ async function layoutProblems(page: Page): Promise<{
         }
       }
 
-      // How much text the slide carries: everything visible but the page number.
       const all = textOf(slide, ".folio");
       texts.push({ name, kind, all, english: textOf(slide, ".folio, [lang=ko]") });
       const count = countWords(all);
@@ -278,7 +265,6 @@ async function layoutProblems(page: Page): Promise<{
       }
     });
 
-    // Every marker points at a note, and every note is pointed at.
     const targets = new Set(
       [...document.querySelectorAll<HTMLAnchorElement>("sup.fn a")].map((a) =>
         a.getAttribute("href"),

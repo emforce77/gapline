@@ -16,10 +16,8 @@ import styles from "./LiveRunNotices.module.css";
 type Room = { gapSeconds: number; thresholdSeconds: number };
 
 /**
- * Whether to warn that the clip leaves little room. `view` is the run shown (live or finished), and
- * `shown` what the timeline draws. Before any run the saved analysis tells; during a run only its
- * little_room event does (the gaps are not known before it); a finished older run predates the
- * event, so its gaps are assessed here.
+ * `view` is the run shown, `shown` what the timeline draws. During a run only its little_room event
+ * tells (gaps are not known before it); a finished older run predates the event, so it is assessed.
  */
 export function littleRoomOf(
   view: RunView | null,
@@ -39,7 +37,6 @@ export function littleRoomOf(
 const SHORTEST_PAUSE_SECONDS = MIN_GAP_SECONDS + 2 * SPEECH_GUARD_SECONDS;
 const TICK_MS = 1_000;
 
-/** Seconds since `startedAt`, ticking once a second while it is set. */
 function useSecondsSince(startedAt: string | null): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -73,12 +70,6 @@ function useRunClock(runSeconds: number | null, startedAt: string | null): numbe
   return live ? runClockSeconds(anchor, now, startedAt) : null;
 }
 
-/**
- * What the viewer should know around a live run: that a dropped connection is being recovered (or
- * a lost start looked for), that a run or an edit they started is still going, that a new run
- * cannot start right now, or that the clip leaves little room to describe. Nothing renders when
- * there is nothing to say.
- */
 export function LiveRunNotices({
   connection,
   active,

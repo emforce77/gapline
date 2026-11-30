@@ -1,16 +1,7 @@
 /**
- * What a second recognizer (faster-whisper small) hears in the opening, on the whole clip and on
- * short slices recognized on their own (scripts/deck/probe/slice_asr.py), set against Gapline's runs.
- *
- * The launch call, before and after. Chirp 3's first pass timed "We have main engine start." two
- * seconds early, so the call itself fell in what looked like a silence. Before: the evaluation's
- * default run of this clip (22 Sep 2026) wrote a line into that silence, and it played over the call.
- * After: since 23 Sep Gapline recognizes each silence again on its own; the re-listen heard the call and
- * closed that silence, so the sample has no silence and no line there. Runs are compared by time
- * spans, never by gap ids, which each run numbers on its own.
- *
- * It also checks the claims the hook and constraint slides make: no words in the seven seconds, and no
- * line of the sample over speech either recognizer hears.
+ * Chirp 3's first pass timed the launch call two seconds early, so it fell in what looked like a
+ * silence; since 23 Sep 2026 the re-listen closes it. Runs are compared by time spans, never by gap
+ * ids, which each run numbers on its own.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -58,7 +49,6 @@ const plain = (text: string) =>
     .trim()
     .toLowerCase();
 
-/** One slice as recognized on its own: its words joined, and where they start and end. */
 function sliceText(i: number) {
   const s = sliceAsr.slices[i];
   if (!s || s.words.length === 0) throw new Error(`slice ${i} of ${SLICE_ASR} has no words`);
@@ -72,7 +62,6 @@ function sliceText(i: number) {
   };
 }
 
-// ------------------------------------------------------------------ the launch call
 const LAUNCH_CALL = "We have main engine start.";
 /** The opening's first seconds, where the three slices around the launch call lie. */
 export const OPENING_SPAN = [0, 11] as const;
@@ -83,7 +72,6 @@ const call = slices.find((s) => plain(s.text) === plain(LAUNCH_CALL));
 if (!call) throw new Error("the slices no longer hear the launch call on its own");
 const isCall = (s: { text: string }) => plain(s.text) === plain(LAUNCH_CALL);
 
-// ---------------------------------------------- before: the evaluation's default run of the clip
 const evalSummary = readJsonFile(EVAL_SUMMARY, EvalSummarySchema);
 const beforeRecords = evalSummary.runs.filter(
   (r) => r.projectId === pin.projectId && r.setting === "high" && r.status === "done",
@@ -97,7 +85,6 @@ if (before.parentRunId || before.humanEdits?.length)
   throw new Error(`${before.runId} is not an automatic run`);
 if (before.speech.some((s) => s.heard === "relisten"))
   throw new Error(`${before.runId} already re-listened; it is no longer the case before the fix`);
-// It heard what the sample's first pass heard: the re-listen's segment is the only difference.
 const firstPass = sample.speech.filter((s) => s.heard !== "relisten");
 if (!isDeepStrictEqual(firstPass, before.speech))
   throw new Error(`${before.runId}'s speech is not the sample's first pass`);
@@ -139,7 +126,6 @@ if (
 )
   throw new Error("the re-listen test's fixture no longer reproduces the measured launch call");
 
-// ---------------------------------------------- after: the sample, with the re-listen's segment
 const relistened = sample.speech.filter((s) => s.heard === "relisten");
 const relistenCall = relistened.find(isCall);
 if (relistened.length !== 1 || !relistenCall)
@@ -154,7 +140,6 @@ if (opening.lines.some((l) => overlap({ start: l.start, end: l.start + l.voiced 
 if (Math.abs(span(beforeGap) - analysis.relisten.blockedSeconds) > TOLERANCE_S)
   throw new Error("the re-listen closed another silence than the one over the launch call");
 
-/** The same recognizer on the whole clip: it hears the call where the slices do. */
 const wholeWords = secondAsr.segments.flatMap((seg) => seg.words);
 const callWords = plain(LAUNCH_CALL).split(" ");
 const wholeAt = wholeWords.findIndex((_, i) =>
@@ -182,9 +167,7 @@ export const launchCall = {
   heard: { start: call.start, end: call.end },
   early: round2(call.start - chirpCall.start),
   wholeClip: wholeCall,
-  /** Every slice around the call, as recognized on its own (from, to, words). */
   slices,
-  /** Chirp 3's first pass over the drawn span. */
   chirpSpeech: firstPass.filter((s) => s.start < OPENING_SPAN[1]),
   watchLabel,
   source: sliceAsr.source,
@@ -202,7 +185,6 @@ export const launchCall = {
       gloss: gloss(lastVersion(beforeLine).text),
     },
   },
-  /** The sample: the re-listen heard the call, closed that silence, and no line was written there. */
   after: {
     runId: sample.runId,
     relisten: { start: relistenCall.start, end: relistenCall.end, text: relistenCall.text },
@@ -212,7 +194,6 @@ export const launchCall = {
   },
 };
 
-// ------------------------------------------------------------------ the seven seconds, heard again
 /** Word-boundary differences between the two recognizers at the ends of the silence (0.10 s here). */
 const BOUNDARY_S = 0.2;
 if (
@@ -232,7 +213,6 @@ if (sevenSlice.words.length > 0)
     "the seven seconds, recognized on their own, hold words; the hook slide says none",
   );
 
-// ------------------------------------------------------------------ no line of the sample over speech
 const heardByEither = unionOf([
   ...sample.speech,
   ...secondAsr.segments,

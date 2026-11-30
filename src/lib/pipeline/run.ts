@@ -33,10 +33,9 @@ import { reviseLines, writeScript, type RevisionRequest } from "./write";
 const MAX_REVIEW_ROUNDS = 3;
 
 /**
- * Events written to the log before the run goes on (the rest are written in batches, at most a
- * second later): a reader polling the log sees each stage start and the end of the run at once. A
- * stage's end is not among them: the next stage's start or the run's end follows it at once and
- * writes it too, so awaiting both wrote twice within a second (review, 2026-10-03).
+ * Events written before the run goes on (the rest are batched, at most a second later), so a reader
+ * polling the log sees each stage start and the run's end at once. A stage's end is left out: the
+ * next start follows it at once, and awaiting both wrote twice within a second (review, 2026-10-03).
  */
 function durable(event: RunEvent): boolean {
   return (
@@ -69,8 +68,8 @@ function round(value: number): number {
 }
 
 /**
- * One description run. The model decides what to say; this code decides where it may be said, whether a
- * line is accepted, how long it really is, and when to stop trying.
+ * The model decides what to say; this code decides where it may be said, whether a line is
+ * accepted, how long it really is, and when to stop trying.
  */
 export async function runDescription(
   options: RunOptions,
@@ -108,8 +107,7 @@ export async function runDescription(
   });
 
   try {
-    // The small watching copy is needed by watch, write and review: kept beside the clip, encoded
-    // in the background when this is the clip's first run.
+    // Needed by watch, write and review; encoded in the background on the clip's first run.
     const videoDataUrlPromise = watchingVideoFor(options.clipFile).then(
       (video) => `data:video/mp4;base64,${video.toString("base64")}`,
     );
@@ -286,8 +284,6 @@ export async function runDescription(
       return added.filter((c) => c.status !== "dropped");
     };
 
-    // A rewrite request names the wordings this line already failed with, so the writer does not
-    // offer one of them again (rewrites kept returning to them; see triedBefore).
     const rewriteRequest = (cue: Cue, verdict: Verdict): RevisionRequest => ({
       cue,
       text: latest(cue).text,
@@ -296,10 +292,8 @@ export async function runDescription(
       maxUnits: unitBudget(cue.windowEnd - cue.start, options.language),
     });
 
-    // 4. Review until every line passes or runs out of rounds. The first pass over the whole script
-    //    also judges coverage; missing items come back as new lines that are reviewed in turn. Later
-    //    rounds look again at a few rewritten, added or shortened lines, at a lower thinking level;
-    //    the final check below sees every voiced line at the full level.
+    // 4. Review. Only the first pass judges coverage; later rounds look again at a few lines at a
+    //    lower thinking level, and the final check below sees every voiced line at the full level.
     const review = async (initial: Cue[], firstRound: number, wholeScript: boolean) => {
       let pending = initial;
       let reviewRound = firstRound;
@@ -400,12 +394,9 @@ export async function runDescription(
       }),
     );
 
-    // 6. Audit exactly what will be heard, once. What the audit finds is fixed without asking anyone:
-    //    a failing line is rewritten from its fix, and a missing moment gets a new line where its gap
-    //    still has free room. Both are reviewed and voiced like any other line. The track is not
-    //    audited a second time: on the sample that took over three minutes and only listed new items it
-    //    could no longer act on. The audit's findings are brought up to date with the fixes instead, so
-    //    what still stands (a fix that failed, a moment with no free room) stays in the summary.
+    // 6. Audit exactly what will be heard, once, and fix what it finds without asking anyone. A
+    //    second audit took over three minutes on the sample and only listed items it could no longer
+    //    act on, so the findings are brought up to date with the fixes instead.
     let finalReview = await stage("verify", () =>
       reviewLines({
         context,
@@ -439,7 +430,10 @@ export async function runDescription(
     for (const item of finalReview.missing) {
       const free = roomForMoment(item, gaps, taken);
       // One new line per stretch of free room: the first item found there claims it.
-      if (typeof free !== "string" && !addable.some((a) => a.gapId === item.gapId && a.end === free.end))
+      if (
+        typeof free !== "string" &&
+        !addable.some((a) => a.gapId === item.gapId && a.end === free.end)
+      )
         addable.push({ ...item, at: free.start, end: free.end });
     }
     let finalFix: RunSummary["finalFix"];

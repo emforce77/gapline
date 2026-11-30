@@ -1,11 +1,6 @@
 /**
- * Runs only the hearing stage on a stored project's clip, to check the re-listen on real audio:
- * Chirp 3 over the whole clip, then each usable silence recognized again on its own
- * (src/lib/pipeline/relisten.ts). Prints both speech lists, the gaps before and after, and what
- * Speech-to-Text billed. The project, its saved analysis and its runs are not changed.
- * Usage: npm run relisten -- <projectId> [languageCode]   (default: the project's film language)
- * Needs: GCP_PROJECT_ID and Google Cloud credentials (Speech-to-Text is called; about $0.02 a clip).
- * Out:   the printed report; the call ledger in a new temporary directory (its path is printed).
+ * Runs only the hearing stage to check the re-listen on real audio; the project, its saved analysis
+ * and its runs are not changed. Needs GCP_PROJECT_ID and Google Cloud credentials (about $0.02 a clip).
  */
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";

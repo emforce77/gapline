@@ -7,7 +7,6 @@ import { relistenGaps } from "./relisten";
 import type { SceneMap, SpeechSegment } from "./schemas";
 import { watchClip } from "./watch";
 
-/** The re-listen of a clip with nothing to hear: no silence was recognized again. */
 const SOUNDLESS_REPORT: RelistenReport = {
   gapsChecked: 0,
   wordsFound: 0,
@@ -19,12 +18,9 @@ const SOUNDLESS_REPORT: RelistenReport = {
 export type StageRunner = <T>(name: StageId, work: () => Promise<T>) => Promise<T>;
 
 /**
- * Hearing and watching, side by side. Hearing first measures where the soundtrack can be heard at
- * all (audible.ts), then runs the first recognition pass and recognizes every usable silence again
- * on its own (relisten.ts); speech is then kept to audible audio. A clip whose soundtrack is silent
- * or missing is never sent to the recognizer: its speech is empty, as recognizing and trimming it
- * would make it, and the re-listen report says why. Each part is validated and saved as soon as it
- * is complete, so a later failure does not lose it; a saved part is reused instead of paid for again.
+ * A clip whose soundtrack is silent or missing is never sent to the recognizer: its speech is empty,
+ * as recognizing and trimming it would make it. Each part is saved as soon as it is complete, so a
+ * later failure does not lose it, and a saved part is reused instead of paid for again.
  */
 export async function analyzeClip(input: {
   clipFile: string;

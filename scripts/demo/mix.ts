@@ -1,12 +1,7 @@
 /**
- * The film's sound, which is only the film's own (captions carry the story): the bare film under the
- * dark hook, the described film under the reveal, and the described film again exactly where the
- * recording plays it. Every excerpt gets one shared gain, so the original and described passes of the
- * hook stay comparable; the gain brings all the excerpts together to -16 LUFS, which is then the
- * film's loudness (the silent stretches between them do not count toward it).
- *
- * Each excerpt is also written alone (film-ref-<k>.wav): check.ts finds it in the finished film by
- * cross-correlation, so the check note reports where each one is heard, not where it was planned.
+ * Only the film's own sound. One shared gain (so the original and described hook stay comparable)
+ * brings all excerpts together to -16 LUFS, silences not counted. Each is also written alone
+ * (film-ref-<k>.wav) for check.ts to locate by cross-correlation.
  */
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -95,11 +90,8 @@ async function excerptLufs(s: FilmSound): Promise<number> {
 }
 
 /**
- * The FFmpeg graph that lays every excerpt at its place. adelay pads each excerpt with silence up
- * to its start, but with a file input cut by atrim that silence leaves adelay without timestamps
- * (FFmpeg 7.0.2), and amix drops it: without the aresample after amix the whole track started at
- * the first excerpt, 2.70 s early (measured 2026-09-23). aresample=async=1 fills the track from
- * zero by its timestamps, so each excerpt is heard where it was laid.
+ * adelay's padding before an atrim-cut file input has no timestamps (FFmpeg 7.0.2) and amix drops
+ * it: without aresample=async=1 after amix the track started 2.70 s early (measured 2026-09-23).
  */
 export function mixGraph(sounds: FilmSound[], filmGainDb: number, total: number): string {
   const chains = sounds.map((s, k) => {

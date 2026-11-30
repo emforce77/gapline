@@ -175,7 +175,6 @@ export async function reviewLines(input: {
   }
 }
 
-/** Why a review answer cannot be used as it is: a verdict per given line, missing items in their gap. */
 function reviewProblem(
   data: { verdicts: Verdict[]; missing: MissingItem[] },
   input: {

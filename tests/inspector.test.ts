@@ -21,9 +21,8 @@ const fail: Verdict = {
 };
 
 /**
- * Lines 5 to 7 of the pinned automatic sample (20260923t065852164-ko-standard-350b05, script.json).
- * Line 5's draft passed review and was voiced, then the final check sent it back; line 7's trimmed
- * audio is 2.746 s long and its version records 2.75 s.
+ * Lines 5 to 7 of the pinned automatic sample (20260923t065852164-ko-standard-350b05, script.json);
+ * line 7's trimmed audio is 2.746 s long and its version records 2.75 s.
  */
 const G4: Gap = { id: "g4", start: 53.97, end: 60.63 };
 const line5: Cue = {
@@ -111,7 +110,6 @@ function render(cue: Cue, t: Dictionary, lang: UiLang, editor: React.ReactNode =
   return renderToStaticMarkup(createElement(I18nProvider, { lang, t, children }));
 }
 
-/** The text of the first element with this class, tags stripped. */
 function textOf(html: string, className: string): string {
   const start = html.indexOf(`class="${className}`);
   assert.ok(start >= 0, `${className} missing from ${html}`);
@@ -179,7 +177,6 @@ describe("line inspector", () => {
     const input = /<input[^>]*name="start"[^>]*>/.exec(html)![0];
     assert.match(input, /min="56.218"/);
     assert.match(input, /max="60.62"/);
-    // The range under it describes the field.
     const range = /<p class="label" id="([^"]+)">Start between 56.22 and 60.62 s/.exec(html)!;
     assert.ok(input.includes(`aria-describedby="${range[1]}"`), input);
   });

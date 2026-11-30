@@ -1,9 +1,4 @@
-/**
- * The film has no presenter voice: the story is told in captions, and each scene is timed by how long
- * its captions take to read. A caption (one or two lines) stays up READ_BASE_S plus its characters at
- * the language's reading pace, never less than MIN_CAPTION_S; a sentence of several captions shows
- * them back to back. Pauses (app actions, film sound) come from the storyboard as they are.
- */
+/** No presenter voice: each scene is timed by how long its captions take to read. */
 import type { Language } from "../../src/lib/pipeline/schemas";
 import { captionGroups } from "./ass";
 import type { Part, Scene } from "./storyboard";

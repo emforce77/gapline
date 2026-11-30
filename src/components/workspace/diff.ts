@@ -8,10 +8,7 @@ function tokens(text: string): string[] {
   return text.match(/\S+\s*/g) ?? [];
 }
 
-/**
- * Word-level difference between two versions of a line (longest common subsequence). Lines are one
- * sentence long, so the quadratic table stays tiny.
- */
+/** Longest common subsequence: lines are one sentence long, so the quadratic table stays tiny. */
 export function diffWords(before: string, after: string): DiffPart[] {
   const a = tokens(before);
   const b = tokens(after);

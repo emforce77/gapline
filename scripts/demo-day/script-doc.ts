@@ -1,15 +1,3 @@
-/**
- * Writes the presenter's script for the ten-minute demo from talk.ts:
- * `npm run demo-day -- script [--timeline runtime/demo-day/film/<stamp>/timeline.json]`.
- *
- * Outputs: docs/DEMO-DAY.md (committed), and runtime/demo-day/script/ (gitignored): script.json, the
- * same content as data, and gapline-demo-day-script.docx, the printable copy script_docx.py draws
- * from that data.
- *
- * Each beat shows what the film shows as it starts, the English line to say (to memorize), its
- * Korean meaning and the film sound to stay quiet over. With the timeline build.ts writes, every
- * chapter and beat carries its time in the film the presenter plays and talks over.
- */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
@@ -26,7 +14,6 @@ import {
 
 const OUT = resolve("docs/DEMO-DAY.md");
 const MODEL_FILE = resolve("runtime/demo-day/script/script.json");
-/** The printable copy, for memorizing on paper. */
 const DOCX_FILE = resolve("runtime/demo-day/script/gapline-demo-day-script.docx");
 const DOCX_SCRIPT = resolve("scripts/demo-day/script_docx.py");
 const LIVE_URL = "https://scene-ad-117546381357.asia-northeast3.run.app";

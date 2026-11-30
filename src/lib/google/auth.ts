@@ -21,11 +21,7 @@ export function gcpProjectId(): string {
   return id;
 }
 
-/**
- * OAuth token for Google Cloud REST APIs.
- * On Cloud Run (K_SERVICE is set) it comes from the metadata server as the service account;
- * locally it comes from the gcloud CLI configuration named in GCLOUD_CONFIGURATION.
- */
+/** K_SERVICE is set on Cloud Run: the token comes from the metadata server there, gcloud locally. */
 export async function googleAccessToken(): Promise<string> {
   if (cached && cached.expires > Date.now()) return cached.token;
   if (process.env.K_SERVICE) {
@@ -53,7 +49,6 @@ export async function googleAccessToken(): Promise<string> {
   return cached.token;
 }
 
-/** Forgets the cached token, so the next request asks for a new one. */
 export function dropGoogleToken(): void {
   cached = null;
 }
@@ -67,11 +62,8 @@ async function googleHeaders(): Promise<Record<string, string>> {
 }
 
 /**
- * A Google Cloud REST request with googleHeaders. An HTTP 401 means the service refused a token the
- * cache still held as live (revoked, or expired early): the cache is dropped and the request sent
- * once more with a new token, and that second answer is returned whatever it is. When the request
- * cannot be sent at all, `unreachable` (if given) turns the failure into the caller's own error; a
- * token that cannot be had fails as it is.
+ * An HTTP 401 means the service refused a token the cache still held as live (revoked, or expired
+ * early): the request is sent once more with a new token, and that second answer is returned as is.
  */
 export async function googleFetch(
   url: string,

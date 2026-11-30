@@ -1,26 +1,21 @@
 /**
- * Direction A, "Screening room": a near-black room where the film is the only light. One accent, the
- * product's amber (src/styles/tokens.css), and it only ever means "words Gapline adds to the film".
- * Rejections are ink: a strike and a labelled mark, never a second hue.
+ * One accent, the product's amber (src/styles/tokens.css): it only ever means "words Gapline adds to
+ * the film". Rejections are ink: a strike and a labelled mark, never a second hue.
  */
 
 export const W = 1920;
 export const H = 1080;
 export const MARGIN = 96;
 /**
- * The type scale. A 1920 px slide is printed on a 1440 pt PDF page and often read in a viewer ~1000 px
- * wide, so a 26 px label shows at about 13.5 px there: the smallest size a judge still reads at a skim.
+ * A 1920 px slide is printed on a 1440 pt PDF page and often read in a viewer ~1000 px wide, so a
+ * 26 px label shows at about 13.5 px there: the smallest size a judge still reads at a skim.
  */
 export const TYPE_PX = {
   headline: 72,
-  /** Running prose (`.body`). */
   body: 30,
-  /** Labels, tags, verdicts, page numbers: the smallest text on a slide face. */
   label: 26,
-  /** Film credits, endnote markers and the notes pages. */
   fine: 20,
 } as const;
-/** No text on any slide is set smaller than this (checked by the build). */
 export const MIN_TEXT_PX = TYPE_PX.label;
 /** Grey text (the two lighter inks): the same floor, kept separate so the build can name it. */
 export const MIN_GREY_PX = TYPE_PX.label;

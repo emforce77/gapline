@@ -48,7 +48,6 @@ const SILENCE_NOTE_MIN_SECONDS = 1;
  */
 const SOUND_TIMING_TOLERANCE_SECONDS = 0.5;
 
-/** Where the soundtrack is silent: the clip outside its audible spans, in stretches of a second or more. */
 export function silentSpans(audible: Span[], clipSeconds: number): Span[] {
   const silent: Span[] = [];
   let from = 0;
@@ -61,10 +60,10 @@ export function silentSpans(audible: Span[], clipSeconds: number): Span[] {
 }
 
 /**
- * The measured silence, said in words. Over a silent soundtrack the model invented sounds in 5 of 5
- * QA runs ("synth drone", an "orchestral chord" marked protect that took 3.25 s of narration room).
- * Measured 2026-10-03 on the silent Big Buck Bunny cut: 2 watches with this note listed no sound;
- * 2 with the prompt rule alone listed 1 and 9.
+ * Over a silent soundtrack the model invented sounds in 5 of 5 QA runs ("synth drone", an
+ * "orchestral chord" marked protect that took 3.25 s of narration room). Measured 2026-10-03 on the
+ * silent Big Buck Bunny cut: 2 watches with this note listed no sound; 2 with the prompt rule alone
+ * listed 1 and 9.
  */
 export function silenceNote(silent: Span[]): string {
   if (silent.length === 0) return "";
@@ -76,9 +75,8 @@ export function silenceNote(silent: Span[]): string {
 }
 
 /**
- * The listed sounds the soundtrack can have made. This measures the model's answer against the
- * audio instead of trusting it: a sound with no audible audio near its span is dropped, so an
- * invented "protect" cue cannot take narration room.
+ * A sound with no audible audio near its span is dropped, so an invented "protect" cue cannot take
+ * narration room.
  */
 export function heardSounds(
   sounds: SoundEvent[],

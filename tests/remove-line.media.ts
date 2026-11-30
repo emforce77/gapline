@@ -188,7 +188,6 @@ it("removes one line: other WAVs reused byte-for-byte, track and audit rebuilt, 
     await writeFile(join(baseDir, "events.jsonl"), JSON.stringify(started) + "\n");
     const parentScript = await readFile(join(baseDir, "script.json"));
 
-    // Remove L2.
     const removal = { cueId: "L2", action: "remove" as const, requestId: "remove-l2-0001" };
     const removed = await editRun(project.id, "base-run", removal, OWNER);
     assert.deepEqual(counts, { review: 1, tts: 0 }, "a removal re-audits once and voices nothing");
@@ -260,7 +259,6 @@ it("removes one line: other WAVs reused byte-for-byte, track and audit rebuilt, 
     assert.ok(peak(0.3, 0.7) > 1000, "L1 still speaks");
     assert.equal(peak(1.8, 2.6), 0, "L2's span is silent");
     assert.ok(await exists(join(dir, "described.mp4")));
-    // The note carries when the edit was saved (the edit record's `at`).
     assert.deepEqual(noteFromScript(script), {
       line: 2,
       kind: "removed",

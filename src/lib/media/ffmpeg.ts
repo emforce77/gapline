@@ -18,7 +18,6 @@ export interface FfmpegResult {
 /** ffmpeg exited non-zero; the message carries the tail of its stderr (for logs, not for viewers). */
 export class FfmpegError extends Error {}
 
-/** Runs ffmpeg and throws with the tail of stderr when it exits non-zero. */
 export function runFfmpeg(args: string[]): Promise<FfmpegResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(ffmpegPath(), ["-hide_banner", "-nostdin", ...args]);
@@ -40,9 +39,9 @@ export function runFfmpeg(args: string[]): Promise<FfmpegResult> {
 }
 
 /**
- * Runs work in a fresh local folder and removes it afterwards. ffmpeg writes its outputs there, not
- * on the data volume: the MP4 and WAV muxers seek back to patch their headers, and the GCS FUSE
- * mount accepts only appends (it logs OutOfOrderError and stages the whole file again).
+ * ffmpeg writes its outputs in a local folder, not on the data volume: the MP4 and WAV muxers seek
+ * back to patch their headers, and the GCS FUSE mount accepts only appends (it logs
+ * OutOfOrderError and stages the whole file again).
  */
 export async function withScratchDir<T>(work: (dir: string) => Promise<T>): Promise<T> {
   const dir = await mkdtemp(join(tmpdir(), "scene-ff-"));
@@ -125,7 +124,6 @@ export interface MediaProbe {
   };
 }
 
-/** Splits a stream description at the commas between its fields, not those inside parentheses. */
 function streamFields(description: string): string[] {
   const fields: string[] = [];
   let depth = 0;
@@ -142,13 +140,11 @@ function streamFields(description: string): string[] {
   return fields;
 }
 
-/** Streams and duration of an input file, from ffmpeg's own header dump (throws if unreadable). */
 export async function probeMedia(file: string): Promise<MediaProbe> {
   const { stderr } = await runFfmpeg(["-i", file, "-f", "null", "-t", "0", "-"]);
   return readMediaProbe(stderr);
 }
 
-/** Reads streams and duration from what `ffmpeg -i` prints. */
 export function readMediaProbe(stderr: string): MediaProbe {
   // Only the input section describes the file; the output section lists ffmpeg's own streams.
   const lines = stderr.split(/^Output #0/m)[0].split("\n");

@@ -1,19 +1,6 @@
 /**
- * The demo-day film narrated in the presenter's own voice (owner, 2026-11-28: "put my voice on the
- * script, all the way to the finished recording"). Two steps:
- *
- * - `npm run demo-day -- voice <sample> [--redo key.i,…]`: the presenter's sample becomes a
- *   reference WAV, and every talk.ts line is voiced from it, sentence by sentence, by
- *   voice_lines.py (Chatterbox, local CPU) in parallel processes, each sentence checked by speech
- *   recognition. Out: runtime/demo-day/voice/lines/ (manifest.json, one WAV per beat).
- * - `npm run demo-day -- voice-film <film dir>`: the built film (build.ts) again with each beat's
- *   line placed where the beat starts. A line longer than its beat holds the beat's last frame
- *   until the line and a breath are done, so no line runs into the next beat or over film sound
- *   the talk stays quiet for; on a deck page the silence after a line is cut short. Labels move
- *   with both. Out, in the film folder:
- *   gapline-demo-day-voiced.mp4 and gapline-demo-day-voiced_check.md.
- *
- * The sample and the generated voice stay in runtime/ (gitignored) and on this machine.
+ * A line longer than its beat holds the beat's last frame, so no line runs into the next beat or
+ * over film sound the talk stays quiet for. The sample and voice stay in runtime/ (gitignored).
  */
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -86,7 +73,6 @@ const SPOKEN: [RegExp, string][] = [
 const spoken = (text: string) =>
   SPOKEN.reduce((said, [written, form]) => said.replace(written, form), text);
 
-/** A beat's text in the pieces the voice says at once: its sentences, short ones joined. */
 function voicedUnits(say: string): string[] {
   const units: string[] = [];
   let carry = "";
@@ -224,7 +210,6 @@ export async function voiceFilm(argv: string[]): Promise<void> {
   if (!timeline.pieces) throw new Error(`${dir}: timeline.json predates voice-film; build again`);
   const manifest = JSON.parse(readFileSync(join(LINES, "manifest.json"), "utf8")) as VoiceManifest;
 
-  // Each spoken beat's line, and how its beat's length changes to fit it.
   const fits: Fit[] = [];
   const placed: { key: string; line: VoiceLine; at: number; slotEnd: number }[] = [];
   for (const [i, b] of timeline.beats.entries()) {
@@ -317,7 +302,6 @@ export async function voiceFilm(argv: string[]): Promise<void> {
   writeCheck(dir, mp4, timeline, fits, placed, manifest, gain);
 }
 
-/** Integrated loudness of the lines played one after another. */
 function voiceLoudness(files: string[]): number {
   const { stderr } = ffmpeg(
     // prettier-ignore

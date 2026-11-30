@@ -5,16 +5,9 @@ import { dirname } from "node:path";
 const BATCH_DELAY_MS = 1000;
 
 /**
- * Appends lines to one file in batches. On Cloud Run, DATA_DIR is a Cloud Storage bucket mounted with
- * gcsfuse: every append re-uploads the object as a new generation (about 0.1 s), and Cloud Storage
- * takes about one write per second per object. Appending each run event and each paid call on its own
- * made the pipeline wait on every one and ran into 429 retries during bursts (QA, 2026-10-03).
- *
- * `add` queues a line and returns at once; queued lines are written together at most BATCH_DELAY_MS
- * later, in order. `flush` writes them now and resolves once everything queued so far is on disk.
- * A failed write keeps its lines at the head of the queue, and the next flush writes them with
- * whatever came after: a refused write delays lines instead of losing them, and does not fail the
- * writes after it (review, 2026-10-03). A failed timed write is logged; a failed `flush` rejects.
+ * On Cloud Run DATA_DIR is gcsfuse: each append re-uploads the object (~0.1 s) and Cloud Storage
+ * takes about one write per second per object, so per-line appends waited and hit 429s (QA,
+ * 2026-10-03). A failed write keeps its lines at the head of the queue: delayed, not lost.
  */
 export class BufferedAppend {
   private pending: string[] = [];
@@ -55,7 +48,6 @@ export class BufferedAppend {
     }
   }
 
-  /** Nothing queued and no batch waiting. */
   get idle(): boolean {
     return this.pending.length === 0 && this.timer === undefined;
   }

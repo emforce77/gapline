@@ -1,10 +1,6 @@
 /**
- * One H.264 segment per scene, all encoded alike so they join without re-encoding:
- *   page   — a motion page rendered frame by frame (motion.ts);
- *   film   — the described film itself, centred in the picture area, with Gapline's lines in the band;
- *   beat   — the app recording, retimed through its warps, with the camera and overlays. Where the
- *            recording plays the film, the film itself is laid over the player's picture.
- * The caption band under the picture carries the film's captions in every scene.
+ * One H.264 segment per scene, all encoded alike so they join without re-encoding. Where a
+ * recording plays the film, the film itself is laid over the player's picture.
  */
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -86,10 +82,8 @@ export interface Excerpt {
 }
 
 /**
- * The film an app scene plays, from the page's media log: where the page's first frame is in the
- * scene, the media second it shows, and how long until the planned listen ends (LISTEN.to), never
- * the length of a page that stalled. beatSegment lays the picture from this excerpt; its sound
- * (heardExcerpt) is the same file on the same clock, so the two cannot drift apart.
+ * The film an app scene plays, up to LISTEN.to (never a stalled page's length). The picture and its
+ * sound (heardExcerpt) come from the same file on this one clock, so they cannot drift apart.
  */
 export function playbackExcerpt(rec: BeatRecord, sceneSeconds: number): Excerpt | null {
   const pb = rec.playback;
@@ -313,11 +307,9 @@ export function overlayEvents(rec: BeatRecord): AssEvent[] {
 const even = (n: number) => 2 * Math.round(n / 2);
 
 /**
- * The FFmpeg graph that lays the film over the player's picture in the recording (2880-wide
- * frames, before the camera): the described film from media second `media`, scaled into the
- * picture's box with its rounded corners, from scene second `at` for `seconds`, then held on its
- * last frame like a paused player. Input 0 is the recording, input 1 the film already cut with
- * -ss/-t, so its timestamps start at the cut.
+ * The film over the player's picture in the 2880-wide recording, before the camera, held on its
+ * last frame like a paused player. Input 1 is already cut with -ss/-t, so its timestamps start at
+ * the cut.
  */
 export function playbackOverlay(
   pb: { rect: { x: number; y: number; w: number; h: number }; radius: number },

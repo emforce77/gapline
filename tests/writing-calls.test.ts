@@ -7,10 +7,7 @@ import type { ClipContext } from "../src/lib/pipeline/context";
 import { watchClip } from "../src/lib/pipeline/watch";
 import { reviseLines } from "../src/lib/pipeline/write";
 
-/**
- * Runs `fn` against a stubbed Gemini API that answers every call with `answer`, and returns the
- * request bodies it was sent. No network, no cost: the stages' own code runs on a known answer.
- */
+/** A stubbed Gemini API answering every call with `answer`; returns what it was sent. No cost. */
 async function withGemini(answer: unknown, fn: () => Promise<void>): Promise<RequestBody[]> {
   const original = globalThis.fetch;
   const keys = { gemini: process.env.GEMINI_API_KEY, google: process.env.GOOGLE_API_KEY };

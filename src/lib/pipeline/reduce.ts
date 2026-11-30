@@ -203,10 +203,8 @@ export function reduceRun(view: RunView, event: TimedRunEvent): RunView {
 }
 
 /**
- * The run applies the final check ("fix") only when the check failed a line or found a moment it can
- * still place, and emits nothing for it otherwise. So the mix starting after a finished final check,
- * with "fix" never started, means the check found nothing to fix: the row says so instead of waiting
- * under a ticked "Final check" and then vanishing. Runs from before the final check never finish
+ * The run emits nothing for "fix" when the final check found nothing to fix, so the row says so
+ * instead of waiting under a ticked "Final check". Runs from before the final check never finish
  * "verify", so this never marks theirs.
  */
 function skippedFix(stages: RunView["stages"]): RunView["stages"] {
@@ -216,11 +214,8 @@ function skippedFix(stages: RunView["stages"]): RunView["stages"] {
 }
 
 /**
- * Where a run that ended without finishing (or that the page lost) ends, as `to`, so the stage list
- * never reads as a success beside the alert: the stages still running. When none was (it failed
- * between two stages, e.g. encoding the watching copy after "gaps", or saving the result after
- * "mix"), the stage after the last one it reached, or that last one when none follows; with none
- * reached, the first. The rest keep their state, and a view that already ended stays as it is.
+ * So the stage list never reads as a success beside the alert. A run can fail between two stages
+ * (e.g. encoding the watching copy after "gaps", or saving the result after "mix").
  */
 function endRunning(stages: RunView["stages"], to: "stopped" | "lost"): RunView["stages"] {
   const states = STAGES.map((s) => stages[s].state);
@@ -247,9 +242,7 @@ export function interruptRun(view: RunView): RunView {
 }
 
 /**
- * A followed run the page stopped checking on because the server could not be reached: where it was
- * reads "lost", and no error is set, since the run may still finish on the server. Checking again
- * keeps the lost view, so one that is lost a second time stays as it was.
+ * The server could not be reached: no error is set, since the run may still finish on the server.
  */
 export function loseRun(view: RunView): RunView {
   return { ...view, stages: endRunning(view.stages, "lost") };

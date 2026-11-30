@@ -1,7 +1,4 @@
-/**
- * Browser side of an upload: check the file against the API limits before sending it, then send it
- * with progress. The server checks everything again; these checks only spare a pointless wait.
- */
+/** The server checks everything again; these browser checks only spare a pointless wait. */
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_SECONDS } from "@/lib/api-contract";
 import type { UploadFailure } from "./api-errors";
 
@@ -25,7 +22,6 @@ export function checkClipFile(
   return null;
 }
 
-/** The clip length as this browser reads it from the file's metadata, or null when it cannot. */
 export function readVideoSeconds(file: File): Promise<number | null> {
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
@@ -64,9 +60,8 @@ export class UploadNetworkError extends Error {}
 export class UploadCancelledError extends Error {}
 
 /**
- * POSTs the file as multipart `video` and reports sending progress (0 to 1). XMLHttpRequest is used
- * because fetch cannot report upload progress. Resolves with the raw answer, whatever its status.
- * Aborting `signal` stops the request and rejects with UploadCancelledError.
+ * XMLHttpRequest because fetch cannot report upload progress. Resolves with the raw answer,
+ * whatever its status.
  */
 export function sendClip(
   file: File,

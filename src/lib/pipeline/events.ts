@@ -31,11 +31,10 @@ export interface RunSummary {
   qualityStatus?: "review_needed" | "model_checked";
   finalReview?: { verdicts: Verdict[]; missing: MissingItem[] };
   /**
-   * What the final check found (failing lines, missing moments) and how many of them the fix stage
-   * turned into voiced lines; `finalReview` is that check brought up to date with the fixes. Absent
-   * when the check found nothing that could be fixed, and in runs before 2026-09-23. `added` counts
-   * only new lines that still have the words written for their moment. `kept`: failing lines that
-   * stay as voiced because no rewrite of them passed and fit (absent before 2026-10-03).
+   * What the final check found and how many the fix stage turned into voiced lines; `finalReview`
+   * is that check brought up to date. Absent when nothing could be fixed, and before 2026-09-23.
+   * `added` counts only new lines still worded for their moment; `kept`: failing lines left voiced
+   * because no rewrite passed and fit (absent before 2026-10-03).
    */
   finalFix?: { failing: number; missing: number; rewritten: number; added: number; kept?: number };
   costStatus?: "known" | "unresolved";

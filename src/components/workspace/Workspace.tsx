@@ -53,11 +53,8 @@ const REPLAY_TARGET_SECONDS = 24;
 const MIN_REPLAY_SPEED = 4;
 /** "Play from here" starts this long before the line, so its lead-in is heard. */
 const PLAY_LEAD_IN_SECONDS = 1;
-/**
- * Waits before each new read of a listed result that came back unfinished: about a minute in all,
- * as long as another instance's storage view can lag (its 60 s metadata cache). A busy answer is
- * retried for about seven seconds (READ_RETRY_DELAYS_MS) before the page says so.
- */
+/** Re-reads of a result listed but read unfinished: about a minute in all, as long as another
+ * instance's storage view can lag (its 60 s metadata cache). */
 const STALE_RUN_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000, 4_000, 8_000, 15_000, 30_000];
 
 type Mode = "idle" | "live" | "replay";
@@ -108,7 +105,6 @@ export function Workspace({
   const [chosen, setChosen] = useState<Record<string, string>>(
     pinned ? { [settingKey(pinned)]: pinned.runId } : {},
   );
-  // The result opened on, when its events came with the page (first render: the initial setting).
   const [events, setEvents] = useState<TimedRunEvent[] | null>(() =>
     initialResult &&
     shownRun(initialRuns, { language: narration, density }, chosen, pins)?.runId ===
@@ -159,7 +155,6 @@ export function Workspace({
   // The result being fetched, or fetched, to play while a run is made (held), when none was loaded.
   const holding = useRef<string | null>(null);
 
-  /** Shows `run` for its narration language and density from now on. */
   const choose = useCallback((run: { runId: string; language: string; density: string }) => {
     setChosen((c) => ({ ...c, [settingKey(run)]: run.runId }));
   }, []);
@@ -188,10 +183,8 @@ export function Workspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The address names the result on screen, or the setting chosen when it has none, so a reload, a
-  // bookmark or a shared link comes back to it. A live run names itself (use-live-run); a run that
-  // stopped keeps its name until another result or setting is shown, so reloading shows why it
-  // stopped.
+  // A live run names itself in the address (use-live-run); a run that stopped keeps its name until
+  // another result or setting is shown, so reloading shows why it stopped.
   useEffect(() => {
     if (mode === "live" || shownKey === pinnedInUrl.current) return;
     pinnedInUrl.current = shownKey;
@@ -400,10 +393,9 @@ export function Workspace({
   });
 
   /**
-   * Opens the result an edit saved, as `listed` (the save's own answer) has it, or as a new read
-   * of the list once it does: never another version in its place. Until then the version it was
-   * made from stays on screen. Whether another run or edit could start is asked again: the one
-   * just saved held this visitor busy (after a reload) and may have spent what was left today.
+   * Opens the result an edit saved as `listed` or a new read of the list has it, never another
+   * version. Status is asked again: the edit held this visitor busy and may have spent what was
+   * left today.
    */
   async function showSaved(runId: string, cueId: string, listed?: RunListing[]) {
     live.recheckStatus();

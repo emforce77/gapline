@@ -1,11 +1,6 @@
 /**
- * The sentence for an edit the server refused or could not finish (POST .../edits). Failures that
- * are not the editor's to fix (allowance, model, voice, media) are said in edit terms where the run
- * catalog's sentence would describe a run (editor.errors.stopped), and otherwise through
- * runErrorMessage; the ones the editor can act on (too long, a broken rule, a start out of range)
- * get their own sentence. The server's English `message` is never shown, with one exception: for a
- * rejected edit from a server that does not send `reasons` it is the reviewer's own reasons, written
- * in the line's language, and those are the point of the answer.
+ * The sentence for an edit the server refused or could not finish (POST .../edits). The server's
+ * English `message` is shown only as the reviewer's reasons when an old server sends no `reasons`.
  */
 import { fill, type UiLang } from "@/i18n";
 import type { Dictionary } from "@/i18n/en";
@@ -80,9 +75,8 @@ function hundredths(seconds: number): number {
 }
 
 /**
- * The line's room in the two decimals the form prints: the first start at or after `min`, the last
- * start before `max` (the server refuses a start at the end of the room, which leaves no time to
- * speak), and the end of the room, which the spoken line must not pass, rounded down.
+ * The room in the form's two decimals: first start at or after `min`, last start before `max` (the
+ * server refuses a start at the room's end: no time to speak), and the room's end, rounded down.
  */
 export function shownStartRange(
   min: number,
@@ -96,9 +90,8 @@ export function shownStartRange(
 }
 
 /**
- * True when the server would refuse this edit as "unchanged" (edit-run.ts checkTextEdit): the same
- * words by its rule (spacing and compatibility forms aside) at the same start. Putting a removed line
- * back with its own words is a change.
+ * True when the server would refuse this edit as "unchanged" (edit-run.ts checkTextEdit). Putting a
+ * removed line back with its own words is a change.
  */
 export function changesNothing(cue: Cue, text: string, start: number): boolean {
   return (

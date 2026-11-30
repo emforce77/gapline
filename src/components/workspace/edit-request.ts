@@ -9,19 +9,15 @@ import type { EditFailureBody } from "./edit-errors";
  */
 export const STILL_RUNNING = "running";
 
-/** A line edit the edits route accepts: new words and start, or the line's removal. */
 export type EditRequestBody =
   | { cueId: string; text: string; start: number; requestId: string }
   | { action: "add"; missingIndex: number; text: string; start: number; requestId: string }
   | { cueId: string; action: "remove"; requestId: string };
 
 /**
- * The edits route's answer: the new result's id with the runs listed after it was saved (EditSaved;
- * absent from older servers), a refusal with its JSON body, no answer, or "busy": the platform in
- * front of the app answered for it ("not now" without the app's JSON, such as Cloud Run's 429
- * "Rate exceeded." or a gateway's 502 page), so whether the edit was made is not known yet. Like no
- * answer, a busy one keeps the request's id: asking again answers the saved edit, says it is still
- * running, or makes a failed attempt again, but never makes a second edit.
+ * "busy": the platform in front of the app answered without the app's JSON (Cloud Run's 429 "Rate
+ * exceeded.", a gateway's 502 page), so whether the edit was made is not known. Like no answer, it
+ * keeps the request's id: asking again never makes a second edit. Older servers send no `runs`.
  */
 export type EditAnswer =
   | { kind: "saved"; runId: string; runs?: RunListing[] }

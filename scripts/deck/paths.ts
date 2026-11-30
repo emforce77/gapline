@@ -1,11 +1,9 @@
-/** Every file the deck reads or writes, in one place. Paths resolve from this file, not the cwd. */
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DECK_SRC = dirname(fileURLToPath(import.meta.url));
 export const REPO = resolve(DECK_SRC, "../..");
 
-/** Build output: the PDF, one PNG per slide, the contact sheet and the check note. */
 export const OUT = join(REPO, "runtime/deck");
 export const OUT_SLIDES = join(OUT, "slides");
 export const ASSETS = join(OUT, "assets");
@@ -44,7 +42,6 @@ export const OPENING_SECOND_ASR = join(
 export const SLICE_ASR = join(OUT, "evidence/slice-asr.json");
 /** The re-listen regression test's fixture: the launch-call case, as the recognizer would answer. */
 export const RELISTEN_FIXTURE = join(REPO, "tests/fixtures/tos-opening-relisten.json");
-/** Spectrograms the build renders from the clip's soundtrack. */
 export const SPECTROGRAMS = join(ASSETS, "spectrograms");
 
 /** The repo's own clips, used only to prove the frame offsets of the 1080p master. */

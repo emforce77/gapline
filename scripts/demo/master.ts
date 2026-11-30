@@ -1,8 +1,7 @@
 /**
- * The hook's picture from Blender's 1080p master (1920×800) instead of the repo's 1280 px clip, so the
- * reveal is sharp. The master is fetched once (the same zip and SHA-256 the deck checks in
- * scripts/deck/film.ts), the hook's seconds are cut from it, the cut is proven to be the same frames
- * as the clip at the same time, and the 584 MB master is deleted again. Only the cut is kept.
+ * The hook from Blender's 1080p master (1920×800), not the 1280 px clip, so the reveal is sharp.
+ * Same zip and SHA-256 as scripts/deck/film.ts; the cut is proven frame-equal, then the 584 MB
+ * master is deleted.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";

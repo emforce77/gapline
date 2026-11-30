@@ -12,9 +12,8 @@ export interface AnnouncerTimers {
 }
 
 /**
- * Says texts through `say`. `announce(text)` says it now; with `settle`, it waits until no other
- * update has come for SETTLE_MS, so a burst of stage changes (one stage ends as the next starts, a
- * few milliseconds apart) is said once, as where the run is now. Any newer text replaces a waiting one.
+ * With `settle`, a text waits until no other update has come for SETTLE_MS, so a burst of stage
+ * changes (a few milliseconds apart) is said once. Any newer text replaces a waiting one.
  */
 export function createAnnouncer(say: (text: string) => void, timers: AnnouncerTimers) {
   let waiting: number | null = null;
@@ -36,7 +35,6 @@ export function createAnnouncer(say: (text: string) => void, timers: AnnouncerTi
   return { announce, cancel };
 }
 
-/** The text of the page's polite live region, and `announce` (createAnnouncer) to change it. */
 export function useAnnouncer(): {
   announcement: string;
   announce: (text: string, settle?: boolean) => void;

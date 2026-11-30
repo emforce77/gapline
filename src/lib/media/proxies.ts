@@ -8,11 +8,9 @@ import { runFfmpeg } from "./ffmpeg";
 const WATCHING_COPY_VERSION = "watch-v1";
 
 /**
- * Where the watching copy of a clip is kept: beside it, named after the clip's size and modification
- * time. A sample prepared again rewrites its clip.mp4 in place (ingest.ts), and a copy named only
- * after the version then went on showing writer and reviewer the old picture while hearing and the
- * mix used the new clip (review, 2026-10-03). A stat is enough to tell: hashing the clip would read
- * all of it from Cloud Storage before every run and edit.
+ * Named after the clip's size and mtime: a sample prepared again rewrites its clip.mp4 in place
+ * (ingest.ts), and a copy named only after the version kept showing the old picture (review,
+ * 2026-10-03). Hashing instead would read the whole clip from Cloud Storage before every run.
  */
 export async function watchingCopyFile(clipFile: string): Promise<string> {
   const { size, mtimeMs } = await stat(clipFile);
@@ -20,11 +18,9 @@ export async function watchingCopyFile(clipFile: string): Promise<string> {
 }
 
 /**
- * The watching copy of a project's clip: read from beside the clip, or encoded once and kept there.
- * Re-encoding it took 5–22 s before every run and edit on Cloud Run (QA, 2026-10-03). The encode is
- * deterministic, so two first runs that both write it write the same bytes; each writes a file of
- * its own and renames it into place, so no reader sees half of one. Copies of an earlier clip, or
- * from earlier encode settings, are removed once the new one is in place.
+ * Encoded once and kept: re-encoding took 5–22 s before every run and edit on Cloud Run (QA,
+ * 2026-10-03). The encode is deterministic, so two racing first runs write the same bytes, each
+ * renaming its own file into place.
  */
 export async function watchingVideoFor(clipFile: string): Promise<Buffer> {
   const file = await watchingCopyFile(clipFile);
@@ -45,11 +41,10 @@ export async function watchingVideoFor(clipFile: string): Promise<Buffer> {
 }
 
 /**
- * Small H.264 copy for watching. Gemini samples about one frame per second at reduced
- * resolution, so a 360-line proxy keeps the request small without changing what it sees.
- * Written to a real file (not a pipe): a piped, fragmented MP4 has no duration in its header,
- * and on the sample clip Gemini then stretched a 65 s timeline to 105 s. "ultrafast": on Cloud Run's 2 vCPU
- * the "veryfast" preset took 13 s for 65 s of video, all before the first stage could start.
+ * Gemini samples about one frame per second at reduced resolution, so a 360-line proxy keeps the
+ * request small without changing what it sees. A real file, not a pipe: a piped, fragmented MP4 has
+ * no duration in its header, and Gemini then stretched the sample's 65 s timeline to 105 s.
+ * "ultrafast": on Cloud Run's 2 vCPU "veryfast" took 13 s for 65 s of video, before any stage.
  */
 export async function encodeWatchingVideo(file: string): Promise<Buffer> {
   const dir = await mkdtemp(join(tmpdir(), "scene-watch-"));

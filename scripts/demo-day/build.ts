@@ -1,21 +1,6 @@
 /**
- * Builds the demo-day film, the backup and rehearsal copy of the ten-minute live demo:
- * `npm run demo-day -- build <rec dir> [<rec dir> …]` (each app chapter comes from the latest
- * take that finished it, so one chapter can be recorded again on its own).
- *
- * In: the takes record.ts wrote (picture, sound and a wall-clock log per beat), the deck pages in
- * runtime/demo-day/slides, and talk.ts. Out, in runtime/demo-day/film/<stamp>/:
- * - gapline-demo-day.mp4, the film the presenter plays and talks over: app takes and slide stills
- *   in talk order, with the app's own sound only (no voice) and small chapter labels;
- * - gapline-demo-day-rehearsal.mp4, the same with the presenter's English line and its Korean
- *   meaning on screen, for memorizing; gapline-demo-day.en.srt / .ko.srt as files;
- * - timeline.json, where each chapter and beat starts in the film (script-doc.ts prints it);
- * - gapline-demo-day_check.md, the measured length, sync, loudness and cuts.
- *
- * Sync: each take starts with the marker (marker.ts). The sound is moved so the beep lands on the
- * flash, measured per take, and the wall-clock log is placed on the picture by the flash.
- * Waits the live service took are fast-forwarded, not cut, so the film stays one continuous run:
- * each wait plays at the speed that fits its beat's planned speech, labelled with that speed.
+ * Sync: the sound is moved so the marker's beep lands on its flash, measured per take. Waits are
+ * fast-forwarded, not cut, so the film stays one continuous run.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -57,9 +42,7 @@ const TARGET_LUFS = -16;
 // prettier-ignore
 const FINAL_VIDEO = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"];
 const MAX_FILM_SECONDS = 600;
-/** A piece's picture and sound may differ by this much at most. */
 const MAX_PIECE_DRIFT_SECONDS = 0.1;
-/** Sync after correction should be within a frame. */
 const MAX_RESIDUAL_SECONDS = 1 / 30;
 
 interface FastForward extends Segment {
@@ -78,9 +61,8 @@ interface TakePlan {
 }
 
 /**
- * Which take shows each app chapter: the latest one (in argument order) that logged every beat of
- * it. A take that stopped with an error still gives the chapters it finished, so one chapter can be
- * recorded again on its own (`record --only <id>`).
+ * The latest take (in argument order) that logged every beat of a chapter shows it; a take that
+ * stopped with an error still gives the chapters it finished (`record --only <id>` redoes one).
  */
 function chapterTakes(dirs: string[]): Map<string, TakeLog> {
   const found = new Map<string, TakeLog>();
@@ -102,9 +84,8 @@ function chapterTakes(dirs: string[]): Map<string, TakeLog> {
 }
 
 /**
- * Each long wait inside the piece's beats, at the speed that brings its beat back to the beat's
- * planned length (its speech or film sound, and a breath), and never shorter than
- * FAST_SHORTEST_SECONDS.
+ * Each long wait plays at the speed that brings its beat back to the beat's planned length (its
+ * speech or film sound, and a breath).
  */
 function fastForwardsOf(
   log: TakeLog,
@@ -294,7 +275,7 @@ export async function buildFilm(dirs: string[]): Promise<void> {
       "-movflags", "+faststart", mp4],
     "Encoding the film",
   );
-  // The film has no subtitle track: MP4 turns the first one on, and the presenter talks over it. The rehearsal copy carries the words on screen, English with the Korean below.
+  // The film has no subtitle track: MP4 turns the first one on, and the presenter talks over it.
   const rehearsal = join(out, `${FILM}-rehearsal.mp4`);
   const rehearsalAss = join(work, "rehearsal.ass");
   writeFileSync(rehearsalAss, assRehearsal(cues));

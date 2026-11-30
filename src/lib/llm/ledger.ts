@@ -56,7 +56,6 @@ export async function appendCallRecord(file: string, record: CallRecord): Promis
   ledger.add(`${JSON.stringify(record)}\n`);
 }
 
-/** Every record of a ledger, including those still queued in this process. */
 export async function readCallRecords(file: string): Promise<CallRecord[]> {
   const ledger = ledgers.get(file);
   if (ledger) {

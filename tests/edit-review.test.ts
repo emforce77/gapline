@@ -106,7 +106,6 @@ describe("reviewing an editor's line", () => {
     assert.match(prompt, /- L3 at 23\.800 s: Winged creatures/);
     assert.match(prompt, /- L5 at 31\.500 s: She reaches out/);
     assert.doesNotMatch(prompt, /FINAL OUTPUT AUDIT/);
-    // The editor's words are judged against the picture, not against the line's old words.
     assert.match(prompt, /L4 is an editor's own wording\. Judge it against the picture/);
   });
 
@@ -327,7 +326,11 @@ describe("what an edit reviews before it writes its result", () => {
       line: { pcm: silence(2.2), sampleRate: SAMPLE_RATE, seconds: 2.2 },
     });
     run.base.cues = structuredClone(PARENT);
-    Object.assign(run.base.cues[1], { status: "removed", audioFile: undefined, seconds: undefined });
+    Object.assign(run.base.cues[1], {
+      status: "removed",
+      audioFile: undefined,
+      seconds: undefined,
+    });
     const verdicts = PARENT.map(({ id }) => ({ cueId: id, pass: true, violations: [], fix: "" }));
     const bodies = await withGemini({ verdicts, missing: [] }, async () => {
       await assert.rejects(

@@ -1,8 +1,3 @@
-/**
- * 03. Why now: the Supreme Court ruling in plain words, on the dated track of the ten-year cinema
- * lawsuit and the streaming duty; then what one accessible film costs by hand. Case numbers and
- * sources are endnotes.
- */
 import { HAND_MADE, LAWSUIT, STREAMING_DUTY } from "../facts";
 import { dayMonthYear, intro, monthYear, px, slide } from "../html";
 import { notesFor } from "../notes";
@@ -27,7 +22,6 @@ const x = (iso: string) =>
   MARGIN + ((yearFraction(iso) - YEAR0) / (YEAR1 - YEAR0)) * (W - 2 * MARGIN);
 const xYear = (year: number) => MARGIN + ((year - YEAR0) / (YEAR1 - YEAR0)) * (W - 2 * MARGIN);
 
-/** Short labels for the slide; the full wording, the case numbers and the sources go to the notes. */
 const EVENT_TEXT = [
   "First ruling: only films supplied with a description file",
   LAWSUIT.events[CAP_EVENT].label,

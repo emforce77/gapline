@@ -1,8 +1,3 @@
-/**
- * 14. What we will test next: each claim not proven yet beside the test that would prove it, then
- * today's limits stated plainly (from the app's own contract and the deploy script) and the path for
- * long films, framed as a plan.
- */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_UPLOAD_SECONDS } from "../../../src/lib/api-contract";
@@ -15,7 +10,6 @@ const MAX_INSTANCES = readFileSync(join(REPO, "deploy/cloud-run.sh"), "utf8").ma
 )?.[1];
 if (!MAX_INSTANCES) throw new Error("deploy/cloud-run.sh has no --max-instances");
 
-/** The table starts under the two-line headline; the band of today's limits under the table. */
 const TABLE_TOP = 282;
 const BAND_TOP = 710;
 

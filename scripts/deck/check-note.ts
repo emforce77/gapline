@@ -1,4 +1,3 @@
-/** Writes runtime/deck/gapline-deck_check.md: what the build checked and what it found. */
 import { writeFileSync } from "node:fs";
 import {
   MAX_HEADLINE_WORDS,
@@ -23,7 +22,6 @@ export interface CheckNoteInput {
   open: string[];
 }
 
-/** "02 seven 83/100 · headline 9/14 · prose 31/35", or the words alone on a notes page. */
 function wordLine(w: CheckReport["words"][number], position: number): string {
   const at = `${String(position).padStart(2, "0")} ${w.name}`;
   if (w.budget === null) return `  - ${at}: ${w.words} words (notes, no cap)`;

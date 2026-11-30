@@ -1,7 +1,6 @@
 /**
- * Rebuilds an edited result from its changed cues. Changes, additions, and removals share this path: every
- * line's WAV (the exact bytes of the parent unless the edit re-voiced that line), the narration stem,
- * the mix, the WebVTT track, and the run's records. A text edit reviews the editor's line in context. Adding or removing a line also audits coverage.
+ * Changes, additions and removals share this path; every line's WAV is the parent's exact bytes
+ * unless the edit re-voiced that line.
  */
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -41,7 +40,6 @@ export interface EditedRun {
   projectId: string;
   project: Project;
   base: EditBase;
-  /** The parent run's id, as the edits route named it. */
   baseRunId: string;
   first: Extract<TimedRunEvent, { type: "run_started" }>;
   runId: string;
@@ -81,11 +79,9 @@ function wavLine(wav: Buffer): TrimmedLine {
 }
 
 /**
- * Each shipped line may speak until LINE_SPACING_SECONDS before the next shipped line in its gap
- * starts, or until the gap ends: the room placeCues gives a generated line. A removed line gives its
- * room back to the line before it. An editor may place a line closer to the next one (the editor's
- * placement bounds end at the next line's start), and its room then ends where its voice does: the
- * result never reports an editor's own line as overrunning.
+ * The room placeCues gives a generated line. An editor may place a line closer to the next one (its
+ * bounds end at the next line's start), and its room then ends where its voice does: the result
+ * never reports an editor's own line as overrunning.
  */
 export function shipLines(cues: Cue[], gaps: Gap[]): Cue[] {
   const shipped = cues.filter((c) => c.status === "fits");
@@ -101,10 +97,8 @@ export function shipLines(cues: Cue[], gaps: Gap[]): Cue[] {
 }
 
 /**
- * Told to the reviewer with an editor's line. The editor chose the words while watching the clip, so
- * they are judged against the picture and the rules, never against the words the line had before or
- * a vaguer word another line used: a reviewer once failed "a small dragon" after "winged creatures"
- * and suggested the old noun back (QA round 3), though the clip's own notes say "the small dragon".
+ * A reviewer once failed an editor's "a small dragon" after "winged creatures" and suggested the
+ * old noun back, though the clip's own notes say "the small dragon" (QA round 3).
  */
 function editorLineNote(cueId: string): string {
   return (
@@ -117,10 +111,9 @@ function editorLineNote(cueId: string): string {
 }
 
 /**
- * Reviews an editor's line on its own: the clip in view, every other line in the track as already
- * approved (so naming and who has been introduced are judged as a listener hears them), at the effort
- * of a re-review (about 10 s; the whole-track final check at high effort took 70 s to refuse one
- * line, QA round 3). The whole-track final check is generation's; an edit changes one line.
+ * Every other line counts as approved, so naming and introductions are judged as a listener hears
+ * them. Re-review effort: about 10 s, where the whole-track final check at high effort took 70 s to
+ * refuse one line (QA round 3).
  */
 export async function reviewEditorLine(input: {
   context: ClipContext;
@@ -167,9 +160,8 @@ export function withLineVerdict(parent: FinalReview | undefined, verdict: Verdic
 }
 
 /**
- * Reviews the edit and writes the result. A text edit reviews the editor's line (reviewEditorLine),
- * which the caller may refuse (`acceptLine` throws to stop the edit before any file is written). An addition or removal audits the whole track for what it now misses. An addition must pass
- * its own line verdict before it can be published.
+ * `acceptLine` throws to stop the edit before any file is written. An addition or removal audits
+ * the whole track; an addition must pass its own line verdict before it can be published.
  */
 export async function writeEditedRun(
   run: EditedRun,

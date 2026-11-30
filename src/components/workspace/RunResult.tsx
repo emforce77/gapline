@@ -40,15 +40,9 @@ export function Metrics({ summary }: { summary: RunSummary }) {
 const SHORTEST_PAUSE_SECONDS = MIN_GAP_SECONDS + 2 * SPEECH_GUARD_SECONDS;
 
 /**
- * What the result amounts to, then the final check's outcome. The heading says plainly when no
- * line or only part of the clip is described, and the sentence under it says how much and why
- * (narration only goes where nobody speaks). Then what Gapline fixed on its own after the check, and
- * what it still notes, each list under its own lead so a note reads as a note: moments with no line
- * (one with no free silence left says so), heard lines it still flags with the reviewer's fix
- * labelled as such, lines it took out instead of fixing, and lines it wrote but dropped before the
- * check, each with why. A static block, not a live region: it is the same result every time it is
- * shown again. Older results have no final check; unless they describe little, they get no block
- * rather than a sentence that sounds like a failure.
+ * A static block, not a live region: it is the same result each time it is shown. Older results
+ * have no final check; unless they describe little, they get no block rather than a sentence that
+ * sounds like a failure.
  */
 export function QualityNote({
   summary,
@@ -147,10 +141,14 @@ export function QualityNote({
                     <span className="label">
                       {" · "}
                       {slot === "tooFar"
-                        ? fill(t.editor.tooFar, { s: formatSeconds(MAX_MOMENT_DISTANCE_SECONDS, lang) })
+                        ? fill(t.editor.tooFar, {
+                            s: formatSeconds(MAX_MOMENT_DISTANCE_SECONDS, lang),
+                          })
                         : t.editor[slot]}
                     </span>
-                  ) : renderAdd(i, slot)}
+                  ) : (
+                    renderAdd(i, slot)
+                  )}
                 </li>
               );
             })}
@@ -203,11 +201,8 @@ const DOWNLOADS: [
 const DESCRIBED_FILES = new Set<keyof RunFiles>(["described", "narration", "vtt"]);
 
 /**
- * Result files. Older results list files they never wrote, so each one is probed with a one-byte
- * range request and a missing one is shown as unavailable instead of as a link that 404s. Only a
- * 404 counts as missing (probeRunFile); a file with no clear answer stays a link and is probed again
- * the next time. A result with no voiced line offers its script; its film, stem and text track say
- * they hold no description.
+ * Older results list files they never wrote, so each is probed with a one-byte range request; only
+ * a 404 counts as missing (probeRunFile), and a file with no clear answer stays a link.
  */
 export function Downloads({
   base,
@@ -269,7 +264,6 @@ export function Downloads({
   );
 }
 
-/** An edited result: the result it came from, and what the edit did to which line. */
 export function EditSummary({ parent, note }: { parent: string; note: RunNote }) {
   const { t } = useI18n();
   const sentence =

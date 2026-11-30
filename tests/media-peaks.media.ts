@@ -26,7 +26,6 @@ async function truePeak(file: string): Promise<number> {
   return Number(summary.match(/True peak:\s+Peak:\s+(-?\d+(?:\.\d+)?)/)![1]);
 }
 
-/** The stream lines ffmpeg prints for a file. */
 async function streamLines(file: string): Promise<string[]> {
   const { stderr } = await runFfmpeg(["-i", file, "-f", "null", "-t", "0", "-"]);
   return stderr

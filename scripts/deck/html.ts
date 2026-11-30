@@ -1,5 +1,3 @@
-/** Small HTML helpers shared by the slides. */
-
 export const esc = (s: string | number): string =>
   String(s)
     .replace(/&/g, "&amp;")
@@ -9,31 +7,24 @@ export const esc = (s: string | number): string =>
 
 export const px = (n: number): string => `${Math.round(n * 100) / 100}px`;
 
-/** A space that never breaks a number from its unit. */
 export const NBSP = "\u00a0";
 
-/** Seconds as the deck prints them: two decimals, the unit kept on the number's line. */
 export const secs = (x: number, digits = 2): string => `${x.toFixed(digits)}${NBSP}s`;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "2026-09-23" → "Sep 2026" */
 export function monthYear(iso: string): string {
   const d = new Date(`${iso}T00:00:00Z`);
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-/** "2026-09-23" → "23 Sep 2026", the way the notes write dates. */
 export function dayMonthYear(iso: string): string {
   return `${new Date(`${iso}T00:00:00Z`).getUTCDate()} ${monthYear(iso)}`;
 }
 
 export const usd = (x: number, digits = 2): string => `$${x.toFixed(digits)}`;
 
-/**
- * How much text a slide may carry (checked by the build over all visible text but the page number):
- * "prose" slides 75 words, "exhibit" slides (a table, a chart, a diagram) 100, the notes pages no cap.
- */
+/** Words a slide may carry, checked by the build over all visible text but the page number. */
 export type SlideKind = "prose" | "exhibit" | "notes";
 export const WORD_BUDGET: Record<SlideKind, number | null> = {
   prose: 75,
@@ -41,7 +32,6 @@ export const WORD_BUDGET: Record<SlideKind, number | null> = {
   notes: null,
 };
 
-/** Where the page being built sits in the deck. `slides/index.ts` sets it before each builder runs. */
 export interface Place {
   /** 1-based position in the deck, in the order of `slides/index.ts`. */
   position: number;
@@ -56,7 +46,6 @@ export function placePage(place: Place | null): void {
   building = place;
 }
 
-/** The place of the page being built; a slide built outside the deck order has none. */
 export function currentPlace(): Place {
   if (!building)
     throw new Error("a slide was built without a place: build it through slides/index.ts");
@@ -90,7 +79,6 @@ ${credit}
 </section>`;
 }
 
-/** Headline, with an optional body column on the right (the "split" intro). */
 export function intro(headline: string, body?: string, width?: number): string {
   if (!body)
     return `<div class="intro"><h1 class="headline"${width ? ` style="max-width:${width}px"` : ""}>${headline}</h1></div>`;

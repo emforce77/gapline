@@ -1,7 +1,4 @@
-/**
- * Runs `fn` over `items` with at most `limit` calls in flight, keeping input order in the result.
- * Every started call is allowed to finish; the first failure is then thrown.
- */
+/** Every started call is allowed to finish; the first failure is then thrown. */
 export async function mapLimit<T, R>(
   items: T[],
   limit: number,

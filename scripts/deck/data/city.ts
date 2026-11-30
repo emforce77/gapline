@@ -19,9 +19,8 @@ function cueOf(id: string): RunCue {
   return found;
 }
 
-// ------------------------------------------------------------------ cover line
 const COVER_ID = "L2";
-/** Film second of the cover still: inside the line's window, on the widest city frame. */
+/** Clip second of the cover still: inside the line's window, on the widest city frame. */
 const COVER_STILL_CLIP_S = 7.5;
 const cover = cueOf(COVER_ID);
 if (cover.status !== "fits" || cover.seconds === undefined)
@@ -39,7 +38,6 @@ export const coverLine = {
   filmTime: CITY_FILM_OFFSET_S + COVER_STILL_CLIP_S,
 };
 
-// ------------------------------------------------------------------ the newspaper headline
 const NEWS_ID = "L4";
 /** A frame inside the line's window where the headline is legible (checked by eye on the master). */
 const NEWS_STILL_CLIP_S = 15.8;
@@ -84,11 +82,9 @@ if (nextLine.start < newsShot.end)
 const WORDS_PER_SECOND = UNITS_PER_SECOND.en;
 
 /**
- * The speed-up rule of the voice stage (src/lib/pipeline/fit-voice.ts): a take longer than its room
- * is played at rate = round2(min(1.15, take / room × 1.03)). Runs before 2026-10-03, which the deck
- * reads, voiced it once more at that rate and stored only that second take; since then the take is
- * sped up in place. So the first take of a sped-up version is recovered from its rate, as the range
- * of takes that round to it. The build stops if the rule in fit-voice.ts changes.
+ * fit-voice.ts plays a take longer than its room at rate = round2(min(1.15, take / room × 1.03)).
+ * Runs before 2026-10-03, which the deck reads, stored only the re-voiced take, so the first take is
+ * recovered as the range of takes that round to its rate.
  */
 const RATE_ROUNDING = 0.005;
 const fitSource = readFileSync(FIT_SOURCE, "utf8");

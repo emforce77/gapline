@@ -13,12 +13,8 @@ import { runClockSeconds } from "./run-choice";
 import { VersionHistory } from "./VersionHistory";
 
 /**
- * Stage list with elapsed time for the running stage; where a failed or interrupted run stopped
- * reads "Stopped", and where the page lost touch with it "Connection lost". clockRate is 1 while
- * live, the replay speed during a replay, and 0 for a finished run. trace is the whole saved run
- * during a replay, null otherwise; which stages are listed is decided by listedStages. `ref` lets
- * the page move focus here when the control that had it goes away. A "Progress" heading names the
- * list, so focus landing on it, or a move by heading, says what it is.
+ * clockRate is 1 while live, the replay speed during a replay, 0 for a finished run; trace is the
+ * whole saved run during a replay, else null.
  */
 export function StageList({
   view,
@@ -216,10 +212,6 @@ function Verdict({ cue }: { cue: Cue }) {
   );
 }
 
-/**
- * One line: its words, one sentence on how it got here, whether it fits, every version with the
- * reviewer's findings, and only then the form to edit it.
- */
 export function LineDetail({
   cue,
   lineNumber,
@@ -239,10 +231,8 @@ export function LineDetail({
   const latest = cue.versions[cue.versions.length - 1];
   const outOfTrack = cue.status === "dropped" || cue.status === "removed";
   const heading = useRef<HTMLHeadingElement>(null);
-  // Moving focus to the heading tells keyboard and screen-reader users where the details went; the
-  // view follows it on purpose. On a wide screen the inspector scrolls on its own and starts each
-  // line at its top. Where it is stacked under the player and the timeline (phones, tablets, 200%
-  // zoom), the page scrolls to it, so "Back to the run" stays in view above the heading.
+  // Focusing the heading tells keyboard and screen-reader users where the details went. Stacked
+  // (phones, tablets, 200% zoom), the page scrolls to it so "Back to the run" stays in view above.
   useEffect(() => {
     const h = heading.current;
     if (!h) return;

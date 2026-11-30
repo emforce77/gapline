@@ -1,8 +1,4 @@
-/**
- * "close": Gapline's name set between the two lines of dialogue from the hook (the caption says the
- * tagline, so the card does not repeat it), and where to try it: the live URL, and the code once it
- * is public.
- */
+/** "close": the caption says the tagline, so the card does not repeat it. */
 import { SUBMISSION } from "../../deck/facts";
 import { film } from "../facts";
 import { labels } from "../labels";

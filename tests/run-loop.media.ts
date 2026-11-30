@@ -185,7 +185,6 @@ it("keeps a voiced line when the final check's rewrite fails, and lists only add
     summary.finalReview!.verdicts.filter((v) => !v.pass).map((v) => v.cueId),
     ["L1"],
   );
-  // The shortening was told which wording had already failed, and why.
   assert.match(
     shortenPrompts[0],
     /already tried and failed, do not offer again: "A blue shape moves\." \(unseen: It is a square\.\)/,
@@ -203,8 +202,7 @@ it("keeps a voiced line when the final check's rewrite fails, and lists only add
   assert.equal(summary.qualityStatus, "review_needed");
   assert.equal(summary.cuesShipped, 3);
 
-  // Thinking: the first pass over the whole script and the final check at high, every re-review
-  // of a few rewritten or added lines at medium.
+  // Thinking: high for the first pass and the final check, medium for re-reviews of a few lines.
   assert.deepEqual(
     reviews.map((r) => [r.level, r.final, r.lines.join(",")]),
     [

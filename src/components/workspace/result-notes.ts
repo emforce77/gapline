@@ -34,11 +34,8 @@ export interface ResultReading {
 }
 
 /**
- * Reads a finished result for the panel under the player. Built from what every saved result has,
- * so older results read right without being made again. The final check's verdicts are split by
- * what became of their line: a verdict on a line that is no longer heard is not a flag on the track.
- * Lines dropped before the check are noted too, so a roomy clip that voiced 1 of 8 lines does not
- * read as a clean pass.
+ * Built from what every saved result has, so older results read right. A verdict on a line that
+ * is no longer heard is not a flag on the track; lines dropped before the check are noted too.
  */
 export function readResult(summary: RunSummary, cues: Cue[], gaps: Gap[]): ResultReading {
   const byId = new Map(cues.map((c) => [c.id, c]));

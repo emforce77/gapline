@@ -1,10 +1,6 @@
 /**
- * Every word the film draws over the recorded app and the reveal, in the film's language: honest
- * labels for time shown shortened, the tags that name what is on screen, the service chips (and the
- * one saying where the stages the sample reused came from), and the Korean subtitles of the film's
- * own English dialogue (Korean copy only). Numbers come from facts.ts
- * and the app's own dictionary; product names (Cloud Run, Gemini, Speech-to-Text, Chirp 3,
- * Text-to-Speech) stay in English in both copies.
+ * Every word the film draws over the recorded app and the reveal. Numbers come from facts.ts and
+ * the app's dictionary; product names (Cloud Run, Gemini, Chirp 3, …) stay English in both copies.
  */
 import { readFileSync } from "node:fs";
 import { dictionary, fill } from "../../src/i18n";
@@ -61,7 +57,6 @@ export interface FilmLabels {
   generate: string;
   /** The line heard in the result scene: its number as the app shows it, and its words. */
   resultLine: string;
-  /** What the edit scene typed. */
   editAdded: string;
   /** Korean subtitles under the film's English dialogue; null in the English film. */
   dialogueKo: { locked: string; freaky: string } | null;

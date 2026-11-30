@@ -1,9 +1,8 @@
 import { googleAccessToken } from "../src/lib/google/auth";
 
 /**
- * Replaces fetch for one test; every request must be one the test expects. The Google token is
- * fetched once up front; GCLOUD_CONFIGURATION is unset meanwhile, so a dropped token (googleFetch
- * after an HTTP 401) fails instead of asking the gcloud CLI for a real one.
+ * Every request must be one the test expects. GCLOUD_CONFIGURATION stays unset, so a token dropped
+ * after an HTTP 401 (googleFetch) fails instead of asking the gcloud CLI for a real one.
  */
 export async function withFetch<T>(
   handler: (url: string, init?: RequestInit) => Promise<Response>,

@@ -7,10 +7,6 @@ import { accessibleRun } from "@/lib/store/access";
 
 export const runtime = "nodejs";
 
-/**
- * Every event of a run so far, with its status, so the workspace can show a finished run, replay
- * it, or keep polling one that is still running ("running" | "done" | "failed" | "interrupted").
- */
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string; runId: string }> },

@@ -5,7 +5,6 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { dataDir } from "./projects";
 
-/** Reads what updateJson writes (the bucket object on Cloud Run, the local file otherwise). */
 export async function readJson<T>(key: string, initial: () => T): Promise<T> {
   const bucketName = process.env.DATA_BUCKET;
   if (bucketName) {
@@ -48,12 +47,9 @@ const COMMIT_ATTEMPTS = 8;
 const errorCode = (e: unknown) => Number((e as { code?: number }).code);
 
 /**
- * updateJson against a bucket: read the object at one generation, change it, and save it only if
- * that generation is still current. A 404 from the metadata lookup means there is no object yet. A
- * 404 from the download pinned to that generation means another writer replaced it in between (the
- * bucket keeps no old generations), which is a lost race like a 412, so both are tried again with
- * a fresh read. Treating that 404 as "no object" ran `change` on an empty state: settling a run
- * then failed with "Reservation not found" after the run had finished (live QA, 2026-10-03).
+ * A 404 from the generation-pinned download means another writer replaced the object (the bucket
+ * keeps no old generations): a lost race like a 412, so retried. Treating it as "no object" made
+ * settling a finished run fail with "Reservation not found" (live QA, 2026-10-03).
  */
 export async function updateObjectJson<T, R>(
   bucket: JsonBucket,
@@ -91,7 +87,6 @@ export async function updateObjectJson<T, R>(
   throw new Error("Concurrent update could not be committed");
 }
 
-/** Conditional object writes on Cloud Run; a filesystem lock + atomic rename locally. */
 export async function updateJson<T, R>(
   key: string,
   initial: () => T,

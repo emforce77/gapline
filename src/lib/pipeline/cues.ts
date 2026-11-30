@@ -1,6 +1,5 @@
 import type { Cue, DraftCue, Gap, MissingItem } from "./schemas";
 
-/** A line needs at least this much room. */
 export const MIN_ROOM_SECONDS = 1.0;
 
 /**
@@ -11,9 +10,8 @@ export const MIN_ROOM_SECONDS = 1.0;
 export const LINE_SPACING_SECONDS = 0.3;
 
 /**
- * Where a line's room ends: LINE_SPACING_SECONDS before the next line in its gap starts, or the gap's
- * end for its last line. Never before the line's own start, so a line added less than that after
- * another leaves it no room rather than a negative one, and never past the gap.
+ * Never before the line's own start, so a line added less than LINE_SPACING_SECONDS after another
+ * leaves it no room rather than a negative one.
  */
 export function roomEndBefore(
   start: number,
@@ -25,10 +23,8 @@ export function roomEndBefore(
 }
 
 /**
- * Turns the writer's lines into placed cues: inside a gap, in order, each with its room computed. A
- * line's room ends LINE_SPACING_SECONDS before the next line in its gap starts, so the writer's word
- * budget, the fit test and the reviewer all count the same room; a line with less than
- * MIN_ROOM_SECONDS of it is dropped.
+ * A line's room ends LINE_SPACING_SECONDS before the next line in its gap starts, so the writer's
+ * word budget, the fit test and the reviewer all count the same room.
  */
 export function placeCues(drafts: DraftCue[], gaps: Gap[]): { placed: Cue[]; dropped: Cue[] } {
   const placed: Cue[] = [];
@@ -75,11 +71,8 @@ export function placeCues(drafts: DraftCue[], gaps: Gap[]): { placed: Cue[]; dro
 }
 
 /**
- * Where a line can still be added to a voiced track near second `at` without moving or cutting any
- * voiced line: inside the gap, from the end of the last line spoken before `at` to the next line's
- * start or the gap end, keeping LINE_SPACING_SECONDS from each line. The line starts at `at`, or earlier when `at` is within a second of
- * the room's end (a moment at the end of a silence, or just after it), never before the line in front.
- * Null when that leaves less than MIN_ROOM_SECONDS.
+ * Room near `at` that moves or cuts no voiced line. It starts earlier than `at` when `at` is within
+ * a second of the room's end (a moment at the end of a silence), never before the line in front.
  */
 export function freeRoom(
   at: number,
@@ -104,10 +97,7 @@ export function freeRoom(
  */
 export const MAX_MOMENT_DISTANCE_SECONDS = 3;
 
-/**
- * The free room a line about a missing moment can use (freeRoom), with the moment clamped into the
- * silence it names. A refusal identifies the reason shown beside this omission.
- */
+/** A refusal identifies the reason shown beside this omission. */
 export function roomForMoment(
   item: { gapId: string; at: number },
   gaps: Gap[],
@@ -150,15 +140,13 @@ export function missingLineSlot(item: MissingItem, cues: Cue[], gaps: Gap[]) {
   return { id: `L${lastId + 1}`, gapId: item.gapId, start: room.start, windowEnd: room.end };
 }
 
-/** The version a line currently stands on. */
 export function latest(cue: Cue) {
   return cue.versions[cue.versions.length - 1];
 }
 
 /**
- * True when `text` has the words of one of the line's earlier versions. Every earlier version was
- * rejected, too long, or is the one that stands now, so going back to one gains nothing: it counts
- * as no rewrite (reason "unchanged").
+ * Every earlier version was rejected, too long, or is the one that stands now, so going back to one
+ * counts as no rewrite (reason "unchanged").
  */
 export function triedBefore(cue: Cue, text: string): boolean {
   return cue.versions.some((v) => sameWords(v.text, text));

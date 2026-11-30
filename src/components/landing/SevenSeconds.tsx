@@ -26,10 +26,6 @@ type TrackLanguage = NarrationTrack["language"];
 /** Screen readers hear "Loading" only for a wait a listener would notice, not a seek in buffered media. */
 const ANNOUNCE_LOADING_AFTER_MS = 1_000;
 
-/**
- * The landing's proof: one short window of the sample, played as the film's own soundtrack or with
- * Gapline's description, from the same media the workspace uses. Playback stops at the window's end.
- */
 export function SevenSeconds({
   originalUrl,
   tracks,

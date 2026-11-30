@@ -1,7 +1,4 @@
-/**
- * Where the demo film reads and writes, which runs it shows, and the fixed sizes of the picture.
- * Paths resolve from this file, not the working directory.
- */
+/** Paths resolve from this file, not the working directory. */
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pin, SAMPLE_LANGUAGE } from "../deck/data/runs";

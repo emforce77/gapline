@@ -149,8 +149,7 @@ it("reuses failed-run analysis, blocks unchanged reapproval, and edits only one 
     await assert.rejects(
       runDescription({ ...common, runId: "failed-run", runDir: runDir(project.id, "failed-run") }),
     );
-    // Hearing is the whole clip once: its one silence (0–5 s) is that same audio, so the re-listen
-    // does not send it again (relistenGaps).
+    // Its one silence (0–5 s) is the whole clip, heard once already, so relistenGaps sends nothing.
     assert.deepEqual(counts, { hear: 1, watch: 1, voice: 0 });
     const cached = await readAnalysisParts(project, key);
     assert.ok(cached.speech && cached.scene);

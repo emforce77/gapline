@@ -1,12 +1,6 @@
 /**
- * Snapshots of the deployed prototype for the deck's "Snapshots of the prototype" page: the landing
- * page, and the workspace on the pinned English sample with the reviewer's example line open (its
- * rejected draft and the rewrite that passed). Taken from the live Cloud Run service by default, so
- * the deck shows what a judge opening the link sees. Read-only: every request other than GET or
- * HEAD is aborted, so nothing can start a paid run or an edit.
- *
- * Out: runtime/pitch/snapshots/{landing,workspace}.png (1440x900 CSS px at device scale 2) and
- * manifest.json (URL, run, time, and any aborted request).
+ * Snapshots of the live prototype for the deck. Read-only: every request other than GET or HEAD is
+ * aborted, so nothing can start a paid run or an edit.
  * Run: node --import tsx scripts/pitch/snapshots.ts   (PITCH_APP_URL overrides the service URL)
  */
 import { mkdirSync, writeFileSync } from "node:fs";

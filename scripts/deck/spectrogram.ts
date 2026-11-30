@@ -1,8 +1,6 @@
 /**
- * Spectrograms of the sample clip's soundtrack, rendered by ffmpeg (showspectrumpic) in grey, so the
- * deck can show where a voice is. The first seconds of the opening, voice band only: harmonics that
- * stack up in fans are speech, level bands are hum or music. Rendered on every build (under a second)
- * into assets/spectrograms at twice the size the slide shows.
+ * Grey spectrograms of the sample clip's voice band: harmonics that stack up in fans are speech,
+ * level bands are hum or music. Rendered on every build (under a second).
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -68,7 +66,6 @@ async function render(spec: SpectrogramSpec, dir: string): Promise<void> {
   ]);
 }
 
-/** Renders every spectrogram the slides use; returns a line for the check note. */
 export async function renderSpectrograms(): Promise<string[]> {
   mkdirSync(SPECTROGRAMS, { recursive: true });
   mkdirSync(EVIDENCE, { recursive: true });

@@ -365,7 +365,6 @@ describe("placeLongSpans", () => {
     assert.deepEqual(placed, { words, billedSeconds: 0, requests: 0 });
   });
 
-  /** Blocked seconds, and every span short enough or one the last level left. */
   const blockedSeconds = (words: Word[]) => words.reduce((sum, w) => sum + w.end - w.start, 0);
 
   it("ends when every request answers with a token it cannot time", async () => {

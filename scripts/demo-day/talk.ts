@@ -1,15 +1,8 @@
 /**
- * The demo-day talk: ten minutes at the jury table or on stage. The presenter plays the film and
- * speaks over it; the film is one live run, recorded as it happened, with every wait the service
- * took fast-forwarded and marked as such (owner, 2026-11-28: "we're making this live now; time is
- * short, so we'll speed it up"). One source for three outputs: the presenter's script
- * (`script-doc.ts`), the film's subtitles and the recorder's timing (`record.ts` runs each beat's
- * action as the beat starts). Change words here and rebuild; never edit the generated script.
- *
- * Facts on slides and in lines come from the app, the screening page and the deck's sources
- * (README "The problem", deck pages 3, 7, 12, 13). The live run's own totals are on screen but
- * not recited: one run's counts read as a benchmark they are not (owner, 2026-09-28). Lines about
- * the live run name what any run shows (a rejected draft, its rule, its fix), never its words.
+ * Change words here and rebuild; never edit the generated script. Facts come from the app, the
+ * screening page and the deck's sources (README "The problem", deck pages 3, 7, 12, 13). The live
+ * run's totals are not recited: one run's counts read as a benchmark they are not (owner,
+ * 2026-09-28). Lines about the live run name what any run shows, never its words.
  */
 
 /** What record.ts does on screen when a beat starts. */
@@ -45,11 +38,9 @@ export type Act =
   | "playLaunch";
 
 export interface Beat {
-  /** The presenter's words, in English. */
   say?: string;
   /** The meaning in Korean, for memorizing; not read aloud. */
   ko?: string;
-  /** Run on screen as the beat starts. */
   act?: Act;
   /** Seconds of film sound to stay quiet over. */
   listen?: number;

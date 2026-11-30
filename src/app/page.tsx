@@ -22,7 +22,6 @@ export const dynamic = "force-dynamic";
 const SEVEN_START_SECONDS = 49.5;
 const SEVEN_END_SECONDS = 56.5;
 
-/** Where the footer's citations lead; the link text comes from the catalog. */
 const FOOTER_URLS = {
   repo: "https://github.com/emforce77/gapline",
   site: "https://mango.blender.org/",
@@ -40,7 +39,6 @@ function emphasize(template: string, values: Record<string, string | number>): R
     .map((part, i) => (i % 2 === 1 ? <strong key={i}>{String(values[part])}</strong> : part));
 }
 
-/** A citation that opens its source; every claim on the page is one click from where it came from. */
 function Source({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
@@ -49,7 +47,6 @@ function Source({ href, children }: { href: string; children: React.ReactNode })
   );
 }
 
-/** Like fill(), but each {name} becomes a link to FOOTER_URLS[name], labelled from the catalog. */
 function linked(
   template: string,
   labels: Record<keyof typeof FOOTER_URLS, string>,

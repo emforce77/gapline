@@ -1,4 +1,3 @@
-/** The motion scenes by id: each returns the page HTML for a scene's timing. */
 import type { PageId } from "../storyboard";
 import { darkPage, sevenPage } from "./hook";
 import { cloudPage } from "./cloud";

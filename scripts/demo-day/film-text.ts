@@ -1,7 +1,4 @@
 /**
- * The film's text: subtitles (SRT, one file per language, the presenter's words for rehearsal) and
- * the small burned-in labels (ASS: chapter names, and the speed of each fast-forwarded wait).
- *
  * A beat's sentences share its spoken time in proportion to their length, so a long beat reads as
  * a few short subtitles rather than one block.
  */
@@ -97,7 +94,6 @@ export function assLabels(labels: Label[]): string {
   return [...head, ...events, ""].join("\n");
 }
 
-/** The rehearsal copy's words: the English line, and its Korean meaning under it. */
 export function assRehearsal(cues: Cue[]): string {
   const head = [
     "[Script Info]",

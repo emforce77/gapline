@@ -3,10 +3,8 @@ import type { Dictionary } from "@/i18n/en";
 import { STAGES, type RunView } from "@/lib/pipeline/reduce";
 
 /**
- * What the page's polite live region says about a live run's stages, as where the run is now, or
- * null when there is nothing new to say. Stages working at once are named together. `settle`: say
- * it only once updates stop for a moment (useAnnouncer), so a burst of stage changes is said once;
- * where a run stops is said at once. Its end is said with its result (runFinishedAnnouncement).
+ * `settle`: said only once updates stop for a moment (useAnnouncer), so a burst of stage changes
+ * is said once; where a run stops is said at once. Its end is said with its result.
  */
 export function stageAnnouncement(
   view: RunView,
@@ -45,7 +43,6 @@ export function stageAnnouncement(
   };
 }
 
-/** One sentence for a run that finished on this page: how many lines its film carries. */
 export function runFinishedAnnouncement(finished: RunView, t: Dictionary): string {
   const shipped = finished.summary?.cuesShipped ?? 0;
   return shipped === 0
@@ -56,9 +53,8 @@ export function runFinishedAnnouncement(finished: RunView, t: Dictionary): strin
 }
 
 /**
- * The text to put in a live region so that saying the same words again is still said: a region
- * whose text does not change says nothing, so a repeat gets a trailing no-break space, which
- * screen readers do not speak.
+ * A live region whose text does not change says nothing, so a repeat gets a trailing no-break
+ * space, which screen readers do not speak.
  */
 export function restated(previous: string, text: string): string {
   return previous === text ? `${text}\u00a0` : text;

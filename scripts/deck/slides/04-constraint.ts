@@ -1,9 +1,3 @@
-/**
- * 04. The constraint, drawn from the sample track on a plain seconds axis: picture, dialogue (every
- * segment Gapline heard, overlaps drawn once) with the usable silences outlined and labelled, and
- * Gapline's lines as measured voice inside each line's slot. The launch call that only the second listen
- * heard is drawn as dialogue, where it closed a silence; the listens-twice slide tells that story.
- */
 import { launchCall } from "../data/recognizers";
 import { unionOf } from "../data/runs";
 import { opening, seven } from "../data/sample";
@@ -34,7 +28,6 @@ const AXIS_STEP_S = 10;
 const AXIS_LABEL_STEP_S = 20;
 /** A round tick label closer than this to the end label is left out, so "60" and "65 s" do not touch. */
 const END_LABEL_CLEAR_PX = 120;
-/** Gap to leave between a callout's text and the top of its leader. */
 const LEADER_TOP = 38;
 const KMCC_P10 =
   "화면해설이 침범할 수 없는 영역은 대사와 중요한 음향 효과로 지정하는 것이 바람직함";
@@ -113,7 +106,6 @@ export function constraintSlide(): string {
   const sum = opening.speechTotal + opening.gapTotal + opening.remainder;
   if (Math.abs(sum - opening.clip) > 0.011)
     throw new Error("the three parts do not add up to the clip");
-  // The launch call as the second listen heard it: it must be part of the dialogue drawn here.
   const second = launchCall.after.relisten;
   if (!heard.some((s) => s.start <= second.start && s.end >= second.end))
     throw new Error("the second listen's segment is not inside the drawn dialogue");

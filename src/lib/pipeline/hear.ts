@@ -18,14 +18,11 @@ const STT_MODEL = "chirp_3";
 export const STT_USD_PER_MINUTE = 0.016;
 /** Audio kept on each side of a slice recognized on its own, so a word at its edge is heard whole. */
 export const SLICE_PADDING_SECONDS = 0.5;
-/** Slices sent to the recognizer at once. */
 export const SLICES_IN_FLIGHT = 3;
 /**
- * The most narration room one word the recognizer could not place may block. Words without usable
- * timing stand for the whole span to their timed neighbours or to the edge of the audio, and a
- * "word" can come back stretched over many seconds (Sintel trailer, 2026-10-03: "What" at
- * 12.1–36.9 s). A longer span is recognized again in halves, up to PLACE_MAX_LEVELS times, until
- * each piece is placed or this short (placeLongSpans), so one stray token cannot close a whole chunk.
+ * The most narration room one word the recognizer could not place may block. A "word" can come back
+ * stretched over many seconds (Sintel trailer, 2026-10-03: "What" at 12.1–36.9 s); a longer span is
+ * recognized again in halves, so one stray token cannot close a whole chunk.
  */
 export const UNPLACED_MAX_SECONDS = 4;
 /**
@@ -64,12 +61,10 @@ function seconds(offset: string | undefined): number {
 const SPOKEN = /[\p{L}\p{N}]/u;
 
 /**
- * The recognizer's annotations taken out of one result's words: a run of tokens from one opening
- * with "[" to one closing with "]" within ANNOTATION_MAX_TOKENS, and any token with no letter or
- * digit. Chirp 3 answers audio without clear speech with "[BACKGROUND]" and marks other sounds the
- * same way ("[ SCREAM]", "[ ]"), split into tokens that may or may not carry times; none of them is
- * speech. It also leaves a lone "[" that never closes ("prison. I'm [", "[ 1.7 x 6Y", measured
- * 2026-10-03): only that token goes, since the words after it may be real speech.
+ * Chirp 3 answers audio without clear speech with "[BACKGROUND]" and marks other sounds the same way
+ * ("[ SCREAM]", "[ ]"), split into tokens that may or may not carry times. It also leaves a lone "["
+ * that never closes ("prison. I'm [", "[ 1.7 x 6Y", measured 2026-10-03): only that token goes,
+ * since the words after it may be real speech.
  */
 function dropAnnotations<T extends { word: string }>(
   tokens: T[],
@@ -99,13 +94,9 @@ function dropAnnotations<T extends { word: string }>(
 }
 
 /**
- * Words of one recognized chunk, in the recognizer's order, with clip-relative times, and the
- * annotations taken out of each result's words (dropAnnotations).
  * Chirp 3 sometimes returns words without usable timing (start = end, often both 0 at a clip
- * boundary). Such words are never dropped and never given invented times: each run of them becomes
- * one span from the previous timed word's end (or the chunk start) to the next timed word's start
- * (or the chunk end). That only removes narration room; a span longer than UNPLACED_MAX_SECONDS is
- * recognized again in halves (placeLongSpans).
+ * boundary). They are never dropped and never given invented times: each run of them becomes one
+ * span between its timed neighbours (or the chunk edges), which only removes narration room.
  */
 export function timeChunkWords(
   body: RecognizeResponse,
@@ -165,7 +156,6 @@ export type SpanRecognizer = (from: number, length: number) => Promise<Recognize
 /** How recognition requests ended, kept so a batch that failed is charged what it can have cost. */
 export type SpeechOutcomes = PromiseSettledResult<RecognizedChunk>[];
 
-/** `recognize`, adding how each request ends to `outcomes`. */
 export function noteOutcomes(recognize: SpanRecognizer, outcomes: SpeechOutcomes): SpanRecognizer {
   return async (from, length) => {
     try {
@@ -180,10 +170,8 @@ export function noteOutcomes(recognize: SpanRecognizer, outcomes: SpeechOutcomes
 }
 
 /**
- * What settled recognition requests cost, in USD: list price for the seconds billed to those that
- * answered, nothing for refusals that are not billed (refusedUnbilled). Null (unknown, so the
- * whole bound counts) when another failure may have been billed, or when answers came back without
- * billed seconds.
+ * Null (unknown, so the whole bound counts) when a failure other than an unbilled refusal may have
+ * been billed, or when answers came back without billed seconds.
  */
 export function settledSpeechCost(outcomes: SpeechOutcomes): number | null {
   let billedSeconds = 0;
@@ -200,10 +188,7 @@ export function settledSpeechCost(outcomes: SpeechOutcomes): number | null {
   return speechCostUsd(billedSeconds);
 }
 
-/**
- * Consecutive words closer than the pause threshold form one utterance, in one language: a
- * change of the recognized language starts a new segment, so each caption can carry its own.
- */
+/** A change of the recognized language starts a new segment, so each caption can carry its own. */
 export function groupSegments(words: Word[]): SpeechSegment[] {
   const segments: SpeechSegment[] = [];
   for (const w of [...words].sort((a, b) => a.start - b.start)) {
@@ -253,12 +238,10 @@ function unplaced(w: Word): boolean {
 }
 
 /**
- * Words a slice's recognition puts in its part, in clip time. A timed word counts when it overlaps
- * the part at all (when it starts in it, at a cut from the part before: Slice.continues) and keeps
- * its whole span, cut only at the edges of the audio sent; words in the padding that stay outside
- * the part belong to speech heard elsewhere. An unplaced span (words without timing, or one word
- * longer than UNPLACED_MAX_SECONDS) is cut to the part: the padding on either side is answered for
- * by a neighbouring slice or by speech already heard.
+ * A timed word counts when it overlaps the part at all and keeps its whole span within the audio
+ * sent; words in the padding that stay outside the part belong to speech heard elsewhere. An
+ * unplaced span is cut to the part: the padding on either side is answered for by a neighbouring
+ * slice or by speech already heard.
  */
 export function wordsInSlice(slice: Slice, words: Word[]): Word[] {
   return words.flatMap((w) => {
@@ -273,7 +256,6 @@ export function wordsInSlice(slice: Slice, words: Word[]): Word[] {
   });
 }
 
-/** Unplaced words that overlap or touch, joined into one span standing for all of them. */
 function joinUnplaced(words: Word[]): Word[] {
   const joined: Word[] = [];
   for (const w of [...words].sort((a, b) => a.start - b.start)) {
@@ -291,20 +273,10 @@ function joinUnplaced(words: Word[]): Word[] {
 }
 
 /**
- * Words with every span longer than UNPLACED_MAX_SECONDS recognized again: overlapping such spans
- * are joined, each is cut into two padded halves, both heard on their own, and what they place
- * replaces it; a half that still returns an unplaced span longer than the limit is halved again. A
- * half that hears nothing frees its room. A word already placed inside a re-heard span gives way
- * where the halves place words over it, so the same speech is not kept twice; where they hear
- * nothing it stays.
- * Only the given spans and the leftovers of one half are joined, never two halves: halves touch at
- * their cut and the padding answers for both, so joining them would rebuild the span and ask the
- * same two questions forever. A leftover is cut to its half's part (wordsInSlice), so spans halve
- * every level and PLACE_MAX_LEVELS bounds the work: a 55 s span costs at most 2 + 4 + 8 + 16 = 30
- * requests and 4 × 55 s of audio plus 1 s of padding per request (about $0.07). What is still
- * unplaced after the last level (only a span joined across chunks of a clip over 64 s) stays
- * blocked as it is. Uploads are at most 90 s, so every half fits one request. Each level reserves
- * its own budget; the caller writes the billed seconds into its ledger row.
+ * Two halves are never joined: they touch at their cut and the padding answers for both, so joining
+ * them would rebuild the span and ask the same two questions forever. A 55 s span costs at most
+ * 2 + 4 + 8 + 16 = 30 requests and 4 × 55 s of audio plus 1 s of padding per request (about $0.07).
+ * Uploads are at most 90 s, so every half fits one request.
  */
 export async function placeLongSpans(
   words: Word[],
@@ -424,10 +396,7 @@ export function speechCostUsd(billedSeconds: number): number {
   return (billedSeconds / 60) * STT_USD_PER_MINUTE;
 }
 
-/**
- * One ledger row per recognition pass. A failed pass is charged what its requests can have cost
- * (settledSpeechCost): nothing when the service refused them unbilled, else usually unknown.
- */
+/** One ledger row per recognition pass; a failed pass is charged what its requests can have cost. */
 export async function recordSpeechCall(
   ledgerFile: string,
   call: { label: string; started: number } & (
@@ -456,12 +425,7 @@ export async function recordSpeechCall(
   });
 }
 
-/**
- * Word-timed speech from Google Speech-to-Text (Chirp 3), grouped into utterances.
- * Word offsets are provider measurements, not independent proof of dialogue boundaries.
- * Untimed words block the span around them rather than inventing silence (timeChunkWords); a span
- * too long to block is recognized again in halves (placeLongSpans).
- */
+/** Word offsets are provider measurements, not independent proof of dialogue boundaries. */
 export async function hearSpeech(input: {
   clipFile: string;
   clipSeconds: number;

@@ -1,10 +1,6 @@
 /**
- * 16. Sources and notes: every endnote the slides filed, grouped by slide in reading order (the slide's
- * position in slides/index.ts, whatever its file is called), in two columns of the deck's fine type.
- * Built last, after every slide has filed its notes. Pages are split by the notes' estimated length,
- * so rewriting a slide's notes never needs a hand-picked split. The column box has a fixed height: if
- * the estimate runs short, notes spill sideways and the build's clipping check fails instead of
- * printing a page that drops them; lower PAGE_FILL if that happens.
+ * Pages are split by the notes' estimated length. The column box has a fixed height: if the estimate
+ * runs short, notes spill sideways and the build's clipping check fails; lower PAGE_FILL then.
  */
 import { slide } from "../html";
 import { allNotes, type Note } from "../notes";
@@ -43,7 +39,6 @@ const noteLine = TYPE_PX.fine * NOTE_LEADING;
 const headHeight = TYPE_PX.fine * HEAD_LEADING + HEAD_PAD + HEAD_GAP + 1;
 const pageCapacity = COLUMNS * BOX_H * PAGE_FILL;
 
-/** A note's text as the reader sees it, without its markup. */
 const plainText = (html: string) =>
   html
     .replace(/<[^>]+>/g, "")
@@ -60,7 +55,6 @@ function noteHeight(n: Note): number {
   return lines * noteLine + NOTE_GAP;
 }
 
-/** Notes in groups, one per slide, in the order they were filed. */
 function groupsOf(notes: readonly Note[]): Note[][] {
   const groups: Note[][] = [];
   for (const n of notes) {
@@ -71,10 +65,6 @@ function groupsOf(notes: readonly Note[]): Note[][] {
   return groups;
 }
 
-/**
- * Pages of notes, filled in order. A note that does not fit in what is left of the page starts the
- * next one; a slide's group may run on across pages, and its heading repeats at the top of the next.
- */
 function paginate(notes: readonly Note[]): Note[][] {
   const pages: Note[][] = [[]];
   let used = 0;

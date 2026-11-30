@@ -3,7 +3,6 @@
  * written for the described lines. No server imports, so the browser can build the same text.
  */
 
-/** Subtitle cues parsed from an .srt file. */
 export interface SubtitleCue {
   start: number;
   end: number;

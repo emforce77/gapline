@@ -1,13 +1,6 @@
 /**
- * Fresh screenshots of the product, taken at device scale 2 from a running Gapline server on the pinned
- * sample run (runtime/showcase.json), so the deck shows the current UI sharply. The product slide
- * shows four crops of the workspace at 1:1 of the capture, so the app's own text stays legible: the
- * Generate button, the player's switches (Eyes closed), the timeline around the chosen line, and
- * the panel of the line sent back and rewritten (`line` in data/sample.ts). The Generate button is taken
- * last, on the Brief density, which has no track of the clip: there it reads "Generate", not
- * "Generate again" (the capture stops otherwise). The density button is only clicked; any request
- * that could start a paid run or an edit is aborted. Run with `npm run deck -- --screens` while the
- * dev server is up.
+ * Run with `npm run deck -- --screens` while the dev server is up. Any request that could start a
+ * paid run or an edit is aborted.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,10 +24,8 @@ const HISTORY_VERSIONS = 2;
 const CROP_PAD = 8;
 /** CSS px of timeline kept before a chosen line when the timeline crop slides left to hold it. */
 const TIMELINE_LEAD_CSS = 120;
-/** The English interface's words the capture looks for (the page is opened in English). */
 const UI = dictionary("en");
 
-/** Screenshot files the slides use. */
 export const SCREEN_FILES = {
   generate: "workspace-generate.png",
   controls: "workspace-controls.png",
@@ -51,7 +42,6 @@ export interface Box {
   width: number;
   height: number;
 }
-/** What the product slide's callouts ring: the button, the switch and the line's verdict. */
 export type CalloutKey = "generate" | "eyesClosed" | "fixed";
 export interface WorkspaceCapture {
   /** Local date of the capture, YYYY-MM-DD. */
@@ -65,7 +55,6 @@ export interface WorkspaceCapture {
   callouts: Record<CalloutKey, { crop: ScreenKey; box: Box }>;
 }
 
-/** Relative URL of a captured screenshot; stops the build when it has not been captured yet. */
 export function screenUrl(key: ScreenKey): string {
   const file = SCREEN_FILES[key];
   if (!existsSync(join(SCREENS, file)))
@@ -81,7 +70,6 @@ export function screenSize(key: ScreenKey): { width: number; height: number } {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
 }
 
-/** The capture's boxes; stops the build when the screenshots show another run than the pin. */
 export function workspaceCapture(): WorkspaceCapture {
   const file = join(SCREENS, WORKSPACE_BOXES);
   if (!existsSync(file))
@@ -127,7 +115,6 @@ async function boxOf(el: Locator): Promise<Box> {
   return box;
 }
 
-/** The smallest box around all of `boxes`, with CROP_PAD on every side. */
 function around(...boxes: Box[]): Box {
   const x = Math.min(...boxes.map((b) => b.x)) - CROP_PAD;
   const y = Math.min(...boxes.map((b) => b.y)) - CROP_PAD;
@@ -136,7 +123,6 @@ function around(...boxes: Box[]): Box {
   return { x, y, width: right - x, height: bottom - y };
 }
 
-/** `box` in the coordinates of `crop`; stops when it is not wholly inside it. */
 function inside(box: Box, crop: Box, name: string): Box {
   const rel = { x: box.x - crop.x, y: box.y - crop.y, width: box.width, height: box.height };
   if (rel.x < 0 || rel.y < 0 || rel.x + rel.width > crop.width || rel.y + rel.height > crop.height)
@@ -144,19 +130,16 @@ function inside(box: Box, crop: Box, name: string): Box {
   return rel;
 }
 
-/** Shoots one crop and returns its size for the capture file. */
 async function shoot(page: Page, key: ScreenKey, clip: Box) {
   await page.screenshot({ path: join(SCREENS, SCREEN_FILES[key]), clip });
   return { width: clip.width, height: clip.height };
 }
 
-/** Captures every file in SCREEN_FILES and the callout boxes. Returns notes for the check report. */
 export async function captureScreens(browser: Browser): Promise<string[]> {
   mkdirSync(SCREENS, { recursive: true });
   const { page, blocked } = await openSample(browser);
   const panel = page.locator(".ws-inspector");
 
-  // 1. The line sent back and rewritten, chosen in the line picker under the timeline.
   await page.locator("main select").first().selectOption(line.cueId);
   await page.waitForTimeout(SETTLE_MS);
   const heading = (await page.locator(".line-heading").first().innerText())
@@ -180,14 +163,12 @@ export async function captureScreens(browser: Browser): Promise<string[]> {
   });
   await page.waitForTimeout(SETTLE_MS);
 
-  // Its heading, its words and the one-sentence verdict on how it got there.
   const detail = panel.locator(".line-detail");
   const verdict = await boxOf(detail.locator(".verdict-chip"));
   const lineCrop = around(await boxOf(detail.locator(".line-head")), verdict);
   const fixed = inside(verdict, lineCrop, "the verdict");
   const lineSize = await shoot(page, "line", lineCrop);
 
-  // 2. The player's two switches, and the timeline under them from the same left edge to its end.
   const controls = page.locator(".player-controls");
   const switches = controls.locator(".segmented");
   const left = (await boxOf(switches.first())).x - CROP_PAD;
@@ -208,9 +189,8 @@ export async function captureScreens(browser: Browser): Promise<string[]> {
   inside(chosen, timelineCrop, "the chosen line on the timeline");
   const timelineSize = await shoot(page, "timeline", timelineCrop);
 
-  // 3. Last, the Generate button as a first press meets it: back from the line to the run panel, then
-  // the Brief density, which has no track of this clip, so the button reads "Generate". Only these
-  // two buttons are clicked; neither sends a request.
+  // Last, the Brief density, which has no track of this clip, so the button reads "Generate". Only
+  // these two buttons are clicked; neither sends a request.
   await panel.getByRole("button", { name: UI.line.close }).click();
   await panel
     .locator(".run-options")

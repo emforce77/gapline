@@ -27,12 +27,10 @@ export const RELISTEN_MAX_PART_SECONDS = CHUNK_SECONDS - 2 * SLICE_PADDING_SECON
 /** Ledger label: the cost is counted under "hear", like the first pass. */
 export const RELISTEN_LEDGER_LABEL = "hear:relisten";
 
-/** One short piece of audio recognized on its own, and the part of a silence it answers for. */
 export interface RelistenSlice extends Slice {
   gapId: string;
 }
 
-/** Every silence long enough to hold a line, cut into parts that fit one request, then padded. */
 export function planRelisten(gaps: Gap[], clipSeconds: number): RelistenSlice[] {
   const slices: RelistenSlice[] = [];
   for (const gap of gaps) {
@@ -58,13 +56,10 @@ function countWords(words: Word[]): number {
 }
 
 /**
- * Recognizes each usable silence again as its own short slice and blocks whatever is heard there.
  * Over a long chunk a recognizer can attach an utterance to the wrong time (measured 2026-09-23 on
  * the Tears of Steel opening: Chirp 3 put "We have main engine start." about 2 s early, leaving a
- * talked-over "silence"); a short isolated slice places it where it is spoken. Words a slice cannot
- * place within UNPLACED_MAX_SECONDS are heard again in halves (placeLongSpans), so a stray untimed
- * token blocks a few seconds, not a whole part. Gaps are computed from speech alone, so hearing stays
- * independent of watching; protected sounds only shrink them.
+ * talked-over "silence"); a short isolated slice places it where it is spoken. Gaps are computed
+ * from speech alone, so hearing stays independent of watching; protected sounds only shrink them.
  */
 export async function relistenGaps(input: {
   speech: SpeechSegment[];

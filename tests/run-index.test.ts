@@ -45,8 +45,7 @@ const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).
 const ids = (runs: { runId: string }[]) => runs.map((r) => r.runId).sort();
 
 /**
- * A run's files as the web writes them: owner.json (a generate run) or editor.json (an edit) when
- * someone made it, its events, and for a finished run its script, dated `minute` minutes into
+ * A run's files as the web writes them; a finished run's script is dated `minute` minutes into
  * 2026-10-03 (the listing's createdAt).
  */
 async function writeRunFiles(

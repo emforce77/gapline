@@ -1,18 +1,12 @@
 /**
- * A real screen with real sound for the demo-day recording: a virtual X display (Xvfb), a private
- * PulseAudio null sink, a headed Chrome in kiosk mode on that display playing into the sink, and an
- * FFmpeg capture of both (x11grab for the picture, `parec` piped in for the sound).
- *
- * Nothing is composited afterwards: what the video shows and plays is what the browser did. The two
- * capture clocks start a few tens of milliseconds apart, so every take begins with a sync marker
- * (`marker.ts`) whose flash and beep `build.ts` finds in the picture and the sound.
+ * Nothing is composited afterwards. The two capture clocks start a few tens of milliseconds apart,
+ * so every take begins with a sync marker (`marker.ts`).
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { rmSync } from "node:fs";
 import { chromium, type BrowserContext } from "playwright-core";
 
-/** Picture size of the virtual display and the film. */
 export const SCREEN = { width: 1920, height: 1080 } as const;
 /** Chrome renders at 1.5×, so the app sees a 1280×720 CSS viewport: text stays legible in 1080p. */
 export const DEVICE_SCALE = 1.5;
@@ -70,8 +64,8 @@ function loadSink(): string {
 }
 
 /**
- * Opens the display, the sink and Chrome with the profile in `profile` (its cookies are the app's
- * visitor identity). `locale` sets the browser language the app reads.
+ * `profile`'s cookies are the app's visitor identity; `locale` sets the browser language the app
+ * reads.
  */
 export async function openScreen(profile: string, locale = "en-US"): Promise<Screen> {
   if (existsSync(`/tmp/.X11-unix/X${DISPLAY.slice(1)}`))

@@ -1,9 +1,6 @@
 /**
- * Assembles the film: places every scene on the timeline (app scenes take the length they were
- * recorded at), renders one segment per scene, joins them without re-encoding, mixes the sound and
- * writes the check note, the contact sheet and an SRT of the film's captions.
- *
- * Output: runtime/demo-v3/<lang>/gapline-demo-<lang>.mp4, _check.md, _contact.jpg, .srt
+ * One segment per scene (app scenes at their recorded length), joined without re-encoding, then
+ * mixed. Output: runtime/demo-v3/<lang>/gapline-demo-<lang>.mp4, _check.md, _contact.jpg, .srt
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";

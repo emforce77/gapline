@@ -6,7 +6,6 @@ import { emptyRun, foldRun, interruptRun, loseRun, STAGES } from "../src/lib/pip
 
 const CLIP_SECONDS = 65;
 
-/** A started and a done event for each stage, from its [stage, start, end] span. */
 function staged(spans: [StageId, number, number][]): TimedRunEvent[] {
   return spans.flatMap(([stage, start, end]): TimedRunEvent[] => [
     { type: "stage", stage, state: "started", t: start },
@@ -85,8 +84,7 @@ describe("listedStages", () => {
 });
 
 describe("a final check that finds nothing to fix", () => {
-  // The stages of runs/…-3d7cbe (events.jsonl): the final check passed every line, so the run went
-  // from "verify" straight to "mix" and emitted nothing for "fix".
+  // runs/…-3d7cbe (events.jsonl): the final check passed every line, so "fix" emitted nothing.
   const clean: TimedRunEvent[] = [
     started,
     ...staged([

@@ -1,9 +1,3 @@
-/**
- * 12. Where Gapline is different: a fair table with named alternatives, terse cells, a dash wherever a
- * vendor does not document something, and the column Gapline loses (pausing the film) kept in. The
- * headline names what Gapline adds: the others either fit the voice or check it by hand; Gapline fits
- * every line and checks it against a guideline on its own.
- */
 import {
   COMPARE_COLUMNS,
   COMPETITORS,

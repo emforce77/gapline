@@ -13,11 +13,9 @@ import { projectDir, type Project } from "./projects";
 /** 3: speech includes the per-gap re-listen (relisten.ts). Part of both parts' keys. */
 export const ANALYSIS_VERSION = "3";
 /**
- * Versions the speech part alone, so a change to hearing leaves saved scene maps reused (partKey).
- * 4: recognizer annotations such as "[ BACKGROUND]" are not speech, long unplaced spans are heard
- * again in halves, speech is trimmed to audible audio, and segments carry the recognized language
- * (hear.ts, audible.ts). Older saved speech of uploads is heard again; a sample's is kept
- * (readAnalysisParts).
+ * Versions the speech part alone, so a change to hearing leaves saved scene maps reused. 4: no
+ * "[ BACKGROUND]" annotations, long unplaced spans re-heard in halves, audible trim, language per
+ * segment (hear.ts, audible.ts).
  */
 const SPEECH_VERSION = "4";
 export interface AnalysisParts {
@@ -35,7 +33,6 @@ export async function analysisKey(project: Project, model: string): Promise<stri
   return hash.digest("hex");
 }
 
-/** The key a part is saved under: the analysis key, and for speech its own version too. */
 function partKey(kind: keyof AnalysisParts, key: string): string {
   return kind === "speech" ? `${key}:speech-${SPEECH_VERSION}` : key;
 }
@@ -49,7 +46,6 @@ export const CLIP_END_TOLERANCE_SECONDS = 0.5;
 /** Stored analysis is already clamped; this only absorbs float noise in older cached results. */
 const STORED_END_SLACK_SECONDS = 0.05;
 
-/** Spans ending past the clip are cut at its end; spans starting at or after the end are dropped. */
 export function clampToClip<T extends { start: number; end: number }>(
   spans: T[],
   clipSeconds: number,
@@ -101,7 +97,7 @@ export async function readAnalysisParts(project: Project, key: string): Promise<
   return Object.fromEntries(Object.entries(parts).filter(([, v]) => v !== undefined));
 }
 
-/** Saves each given part under `key`. A sample's stored part is never replaced (readAnalysisParts). */
+/** A sample's stored part is never replaced (readAnalysisParts). */
 export async function saveAnalysisPart(
   project: Project,
   key: string,

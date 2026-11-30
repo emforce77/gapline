@@ -1,8 +1,6 @@
 /**
- * Where the sample's hearing and watching came from. Gapline keeps
- * the last analysis of a clip and reuses it: the sample (data/sample.ts) took its speech, re-listen
- * and scene map from an earlier run of the same clip on the same day. That run's hear and watch calls
- * are the only record of what the analysis cost, so the build fails if its folder is gone.
+ * The sample reused the speech, re-listen and scene map of an earlier run of the same clip. That run's
+ * hear and watch calls are the only record of what the analysis cost, so the build fails if it is gone.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -34,7 +32,6 @@ if (
 if (!sampleSummary.analysisReused)
   throw new Error(`${sampleRunId} heard or watched the clip itself; it reused nothing`);
 
-// What the sample heard and saw must be exactly what this run heard and saw, field for field.
 const rawOf = (id: string) =>
   JSON.parse(readFileSync(join(runDir(id), "script.json"), "utf8")) as Record<string, unknown>;
 const sampleRaw = rawOf(sampleRunId);
@@ -56,7 +53,6 @@ const seconds = Math.max(
     .map((s) => s.t),
 );
 
-// Their cost, from the run's summary, recomputed from its ledger.
 const ledger = readLedger(ANALYSIS_RUN);
 const ledgerUsd = (match: (label: string) => boolean) =>
   ledger.filter((e) => match(e.label)).reduce((sum, e) => sum + e.costUsd, 0);
@@ -70,7 +66,6 @@ if (
 )
   throw new Error(`${ANALYSIS_RUN}: hear and watch costs disagree with its ledger`);
 
-// ------------------------------------------------------------------ the re-listen, on real audio
 const [report, ...more] = events.relisten;
 const relistenCall = ledger.filter((e) => e.label === RELISTEN_LABEL);
 const relistenStage = stages.find((s) => s.id === "relisten");
@@ -82,12 +77,10 @@ if (relistenCall[0].billedSeconds === undefined)
 export const analysis = {
   runId: ANALYSIS_RUN,
   day,
-  /** Hearing (first pass and re-listen) plus watching. */
   costUsd: hearCostUsd + watchCostUsd,
   seconds,
   hearCostUsd,
   watchCostUsd,
-  /** hear, relisten, watch: each with its own seconds. */
   stages,
   /** Chirp 3 recognizing each usable silence again on its own, 23 Sep 2026. */
   relisten: {

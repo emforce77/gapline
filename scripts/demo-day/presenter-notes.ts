@@ -1,8 +1,6 @@
 /**
- * The parts of the presenter's script that are not spoken in order: what to do when the talk and
- * the film drift apart, the day's preparation, and the Q&A answers added for the demo-day
- * criteria. script-doc.ts writes them after the talk. The thirteen earlier answers stay in
- * docs/FINALIST.md and are linked, not copied, so one answer has one home.
+ * The thirteen earlier Q&A answers stay in docs/FINALIST.md and are linked, not copied, so one
+ * answer has one home.
  */
 
 export const FALLBACKS: { when: string; doKo: string; say?: string }[] = [

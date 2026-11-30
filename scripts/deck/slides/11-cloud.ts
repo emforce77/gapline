@@ -1,11 +1,4 @@
-/**
- * 11. Built on Google Cloud, drawn as an architecture diagram: the project's region with the deploy
- * path (Cloud Build into Artifact Registry), the Cloud Run service and its container with the stages
- * in the order the pipeline runs them (src/lib/pipeline/run.ts: the final check, then Fix, then Mix)
- * and the Google AI API each one calls, Cloud Storage with what it keeps, and Secret Manager; the
- * browser outside, fed by server-sent events. Service settings are read from deploy/cloud-run.sh and
- * the Gemini access wording from GEMINI_ACCESS_LABEL (src/lib/models.ts), the one place it may change.
- */
+/** The Gemini access wording comes only from GEMINI_ACCESS_LABEL (src/lib/models.ts). */
 import { GEMINI_ACCESS_LABEL, MODELS } from "../../../src/lib/models";
 import { SPEC } from "../data/deploy";
 import { esc, slide } from "../html";
@@ -35,11 +28,7 @@ const TTS: Rect = { x: API_X, y: 672, w: API_W, h: 88 };
 const STORAGE: Rect = { x: 462, y: 780, w: 560, h: 150 };
 const SECRET: Rect = { x: 1042, y: 780, w: 286, h: 150 };
 const BROWSER: Rect = { x: MARGIN, y: 480, w: 150, h: 110 };
-/**
- * The stages inside the container, named as the how-it-works slide names them. Hear and Watch run
- * side by side (the pipeline starts both at once), then Write, Review and Voice run right, and
- * Measure, Final check, Fix and Mix run back left under them: Mix is last.
- */
+/** Hear and Watch run side by side: the pipeline starts both at once. */
 const PARALLEL = ["Hear", "Watch"];
 const TOP_ROW = ["Write", "Review", "Voice"];
 const BACK_ROW = ["Measure", "Final check", "Fix", "Mix"];

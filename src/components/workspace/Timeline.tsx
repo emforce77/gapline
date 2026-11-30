@@ -24,7 +24,6 @@ const LANE_PITCH_TOUCH_PX = 44;
 
 type CueState = "fits" | "approved" | "rejected" | "dropped" | "removed" | "pending";
 
-/** The element's width in CSS pixels, 0 until it has been laid out. */
 function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(0);
@@ -38,7 +37,6 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] 
   return [ref, width];
 }
 
-/** Whether the main pointer is a finger; false until the browser says so. */
 function useCoarsePointer(): boolean {
   const [coarse, setCoarse] = useState(false);
   useEffect(() => {
@@ -61,12 +59,7 @@ function cueState(cue: Cue): CueState {
   return "pending";
 }
 
-/**
- * Picture, dialogue and narration on one time axis; click anywhere to seek. Each room to speak is drawn
- * as an outlined box with its narration inside, so "fits between the lines" is literally visible. The
- * speech row is labelled as recognized: its words are the recognizer's, slips included. On a touch
- * screen the line boxes are larger and their lanes further apart; a mouse keeps the dense layout.
- */
+/** The speech row is labelled as recognized: its words are the recognizer's, slips included. */
 export function Timeline({
   clipSeconds,
   stripUrl,

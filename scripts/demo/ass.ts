@@ -1,9 +1,4 @@
-/**
- * Subtitle (ASS) documents for each scene: the film's captions in the band under the picture,
- * Gapline's own lines as amber subtitles over the film, and the overlays drawn over recorded UI
- * (labels, service chips, and a spotlight that dims everything but one element). The palette is the
- * deck's: ink on near-black, amber only for Gapline's words.
- */
+/** ASS per scene: captions in the band, Gapline's lines in amber (only those), UI overlays. */
 import { COLOR } from "../deck/theme";
 import { CONTENT_HEIGHT, HEIGHT, WIDTH } from "./config";
 
@@ -21,9 +16,8 @@ export interface AssEvent {
   text: string;
   layer?: number;
   /**
-   * A caption's lines as whole Dialogue texts, written one Dialogue line each in place of `text`
-   * (which then holds the caption's words, for reading): the pitch between them is set here, not by
-   * the font's line height.
+   * One Dialogue per line in place of `text` (kept for reading), so the pitch between lines is set
+   * here, not by the font's line height.
    */
   rows?: string[];
 }
@@ -47,11 +41,7 @@ const CLAUSE_END = /[,.:;?!]$/;
 /** A number stays on the line of the word it counts (3 months, two lines, 14 million won). */
 const NUMBER =
   /^([$₩]?[\d.,]+|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion)$/i;
-/**
- * Words that lead into the next one, so a line never ends with them: an English article, determiner,
- * preposition or conjunction (the, those, about, and), an English possessive (reviewer's), a Korean
- * determiner (이, 모든, 한) or a Korean genitive (갭라인의).
- */
+/** Words that lead into the next one, so a line never ends with them. */
 const LEADS = [
   /^(a|an|the|this|that|these|those|its|our|your|their|each|every|of|to|in|on|at|by|for|from|with|into|about|against|and|or|when|if|because|while)$/i,
   /['’]s$/,
@@ -69,12 +59,8 @@ const KO_BOUND =
 /** Two capitalised words in a row are one name (Supreme Court, Cloud Run). */
 const CAPITALISED = /^\p{Lu}/u;
 /**
- * The captions carry the story, so they are set larger than a subtitle, in Pretendard SemiBold, and
- * fade rather than cut. libass sizes Pretendard by ascent plus descent, so 50 px gives a cap height
- * of about 28 px (measured). Each line is its own event, 60 px apart (1.2 of the size), and the
- * last line sits on the title-safe line: libass puts the ink's foot 2 px above an \an2 position
- * (measured), so descenders end 56 px above the frame's foot. Two lines use 920–1024 of the band
- * (880–1080); a one-line caption takes the lower line, where the eye already is.
+ * libass sizes Pretendard by ascent plus descent: 50 px gives a ~28 px cap height, and the ink's
+ * foot sits 2 px above an \an2 position (both measured). A one-line caption takes the lower line.
  */
 const CAPTION_PX = 50;
 const CAPTION_WEIGHT = 600;
@@ -149,11 +135,7 @@ function breakable(before: string, after: string): boolean {
   return !KO_COUNTED.test(after) && !(CAPITALISED.test(before) && CAPITALISED.test(after));
 }
 
-/**
- * A sentence as the pieces a line may break between: words, with a name, a counted number or a
- * Korean bound word kept on the word it belongs to. Only a plain space separates words, so a
- * no-break space in the storyboard holds too.
- */
+/** Breakable pieces; only a plain space splits, so a storyboard no-break space holds. */
 function chunksOf(text: string): string[] {
   const words = text.split(/ +/);
   const chunks = [words[0]];
@@ -176,7 +158,6 @@ export function captionLines(text: string, limit: number): string[] {
       continue;
     }
     line = next;
-    // Close a line early at a clause end once it is reasonably full.
     if (CLAUSE_END.test(chunk) && line.length >= limit * 0.55) {
       lines.push(line);
       line = "";
@@ -220,10 +201,8 @@ function balance(text: string, limit: number): string[] {
 }
 
 /**
- * Words split into `count` runs of about equal length, closing a run early at a clause end, so a
- * sentence of three lines becomes two captions of a line and a half instead of two lines and one.
- * A clause end that still fits on two lines closes the run even past its even share: the caption
- * changes after "silences," rather than before it.
+ * `count` runs of about equal length (three lines become two captions of a line and a half); a
+ * clause end that still fits on two lines closes the run even past its even share.
  */
 function evenRuns(text: string, count: number, limit: number): string[] {
   const target = text.length / count;
@@ -269,7 +248,6 @@ function givenGroups(text: string, limit: number, groups: string[][]): string[][
 export function captionGroups(text: string, lang: CaptionLanguage, given?: string[][]): string[][] {
   const limit = CAPTION_CHARS[lang];
   if (given) return givenGroups(text, limit, given);
-  // One caption when the sentence splits into two lines that both fit.
   if (text.length <= limit) return [[text]];
   const pair = balance(text, limit);
   if (pair.length === CAPTION_LINES) return [pair];
@@ -285,7 +263,6 @@ export function captionGroups(text: string, lang: CaptionLanguage, given?: strin
   return fallback;
 }
 
-/** A caption in the band: its lines stacked up from the title-safe line, fading together. */
 export const sayEvent = (c: Caption): AssEvent => ({
   start: c.start,
   end: c.end,
@@ -297,10 +274,7 @@ export const sayEvent = (c: Caption): AssEvent => ({
   }),
 });
 
-/**
- * Gapline's line over the film: Korean in amber, our English gloss under it in ink. An empty gloss
- * (the Korean film) writes no second line, so the line sits on `y` itself.
- */
+/** Korean in amber, English gloss under it; an empty gloss (Korean film) writes no second line. */
 export const subEvent = (
   start: number,
   end: number,

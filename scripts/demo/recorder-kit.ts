@@ -1,11 +1,7 @@
 /**
- * What the recorder writes for each app scene, and the clock it keeps while recording. Picture time
- * ("output" seconds) runs with the wall clock except inside warps: waits the builder shortens to
- * their allotted length (an upload being prepared) or cuts out, and a saved run's replay paced so
- * each stage lands on the sentence that names it — both under an honest label.
- * Camera moves and overlays are logged in output seconds with the element's box in CSS pixels, read
- * once the page has stopped moving; every spotlight is read again when it lights up and must still
- * cover its element, so the builder never frames the wrong thing.
+ * Picture ("output") time runs with the wall clock except inside warps (waits shortened or cut
+ * out, a replay paced to its sentences), always under an honest label. Boxes are CSS px read once
+ * the page is still; each spotlight is read again as it lights and must still cover its element.
  */
 import type { Locator, Page } from "playwright-core";
 import type { Rect } from "./ass";
@@ -30,7 +26,6 @@ export interface Warp {
 export interface Shot {
   at: number;
   rect: Rect | null;
-  /** Largest zoom allowed for this shot. */
   maxZoom?: number;
   /** Legacy transition duration; new recordings always write 0 for a clean cut. */
   move?: number;
@@ -71,16 +66,13 @@ export interface BeatRecord {
   shots: Shot[];
   overlays: Overlay[];
   /**
-   * Film playback shown in the scene, from its presented frames: the wall time media time `media`
-   * reached the screen, and the wall time the last frame before the pause did. `rect` is the film's
-   * picture inside the player (CSS px) and `radius` the rounding of its corners: the builder lays
-   * the film itself over it (segments.ts), so the picture keeps time with the sound even when the
-   * page's own playback stutters.
+   * From presented frames: the wall time media time `media` reached the screen, and when the last
+   * frame before the pause did. The builder lays the film over `rect` (segments.ts) so the picture
+   * keeps time with the sound even when the page's own playback stutters.
    */
   playback?: { wall: number; media: number; until: number } & PlayerPicture;
   /** Stretches the page's own playback stalled (presented frames over 0.15 s apart), wall seconds. */
   stalls?: { wall: number; seconds: number }[];
-  /** The page's media log during the scene, as it was recorded. */
   media?: MediaEvent[];
   /** Each spotlight read again as it lit up: the share of its element it still covered. */
   spotChecks?: { what: string; at: number; share: number }[];
@@ -99,7 +91,6 @@ export function toOutput(rec: Pick<BeatRecord, "wallStart" | "warps">, wall: num
   return out;
 }
 
-/** The area two rects share. */
 export function sharedArea(a: Rect, b: Rect): number {
   const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
   const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
@@ -211,10 +202,8 @@ export class BeatClock {
   }
 
   /**
-   * Runs waits that the film shows squeezed, each one ending by picture time `by` (a wait that is
-   * already shorter plays at its real length); a step without `by` is cut out of the picture. The
-   * whole stretch carries one label saying what was shortened, kept on screen `tail` seconds past it
-   * so it can be read.
+   * Waits squeezed to end by picture time `by` (shorter ones play at real length; no `by` cuts the
+   * step out), under one label kept up `tail` seconds past the stretch so it can be read.
    */
   async squeeze(
     steps: { by?: number; wait: () => Promise<void> }[],
@@ -238,11 +227,9 @@ export class BeatClock {
   }
 
   /**
-   * Lands moments of a replay on picture times. Each step waits for a moment of the page and shows
-   * the wall time since the previous one (the first since `from`, the wall time the replay was
-   * pressed) in exactly the picture time up to its `by`: shortened when the page took longer,
-   * slowed when it was quicker, never slowed more than MAX_STRETCH (a quicker moment lands early).
-   * The label is up from `from` until `tail` seconds past the last step.
+   * Each step shows the wall time since the previous one (the first since `from`, when the replay
+   * was pressed) in exactly the picture time up to its `by`, slowed at most MAX_STRETCH (a quicker
+   * moment then lands early). The label is up from `from` until `tail` seconds past the last step.
    */
   async pace(
     steps: { by: number; wait: () => Promise<void> }[],
@@ -313,19 +300,12 @@ export class BeatClock {
 }
 
 /**
- * Page style for the recording: the model's scene memo in the line inspector is left out (it is the
- * model's working notes, in English whatever the page's language), and the page keeps the scroll
- * position the recorder set. With scroll anchoring on, the end of the replay (the line picker and
- * the run's figures coming back under the timeline) scrolled the page to its foot, 645 px down
- * (measured on the dev server, 2026-09-23).
+ * Hides the model's scene memo (English working notes whatever the page's language). With scroll
+ * anchoring on, the end of the replay scrolled the page 645 px down (dev server, 2026-09-23).
  */
 const RECORDING_CSS = ".scene-evidence{display:none!important}html,body{overflow-anchor:none}";
 
-/**
- * A drawn cursor (headless Chrome paints none) that glides to its target and pulses on click, the
- * recording's page style, and the page's media log: every video's playing, pause, waiting, stalled,
- * seeking and seeked events, and each frame as it reaches the screen.
- */
+/** A drawn cursor (headless Chrome paints none), the recording's page style, and the media log. */
 export const CURSOR_SCRIPT = `
 (() => {
   const install = () => {
@@ -452,16 +432,9 @@ const crosses = (from: number, length: number, edge: number) =>
 const inRows = (line: Rect, view: Rect) => line.y < view.y + view.h && line.y + line.h > view.y;
 
 /**
- * The box to frame for a shot of `rect`, so that no line of text shows cut at the picture's edges,
- * with the element whole and FRAME_ROOM above and below it: the view is moved up or down, least
- * first, and failing that shown a little wider and taller (up to FRAME_GROW). It asks, in turn:
- *   1. no line cut at any edge;
- *   2. no line cut at the sides (the column beside the element, whose labels a close-up at the
- *      page's edge would otherwise cut mid-word), and none of the element's column at top or foot;
- *   3. none of the element's column cut at top or foot (the rule before 2026-09-23).
- * `rect` itself when its own view passes, or when no view passes even 3. `lines` are the page's
- * lines of text (textLines), with the lines of any other layout the shot must also suit (the upload
- * section before and after its status line pushes the page under it down).
+ * The box to frame for `rect` so no line of text shows cut at the picture's edges: the view is
+ * moved (least first), then grown up to FRAME_GROW, for the strictest of `tests` it can pass; else
+ * `rect`. `lines` may add another layout's lines the shot must also suit (the upload status line).
  */
 export function frameAround(rect: Rect, maxZoom: number, lines: Rect[]): Rect {
   const view = shotView(rect, maxZoom);
@@ -508,12 +481,10 @@ export async function frameWhole(
 }
 
 /**
- * The furthest push-in on the shot of `rect` (at most DRIFT_PUSH, at least MIN_PUSH) that keeps
- * whole every line of text the shot shows whole, in any column, and the element at least
- * DRIFT_PAD_CSS inside the picture; with the page point it pushes in about. That is the camera's
- * own centre, or an edge or corner of the view when that goes further: a close-up held against the
- * page's right edge pushes its left edge into the column beside it, and anchored on that edge it
- * pushes in from the right and the foot instead. Null when no push is possible.
+ * The furthest push-in on `rect`'s shot (MIN_PUSH..DRIFT_PUSH) keeping whole every line it shows
+ * whole and the element DRIFT_PAD_CSS inside, about the camera's centre or a view edge or corner
+ * when that goes further (a close-up against the page's right edge then pushes in from the right).
+ * Null if none.
  */
 export function driftFor(
   rect: Rect,

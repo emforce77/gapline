@@ -20,7 +20,7 @@ const RUN_WAIT = {
   range: "1\u00a0to\u00a09\u00a0minutes, depending on the clip",
 } as const;
 
-/** English UI strings. The Korean catalog must provide every key (checked by the Dictionary type). */
+/** The Korean catalog must provide every key (checked by the Dictionary type). */
 export const en = {
   meta: {
     title: "Gapline — audio description that fits between the lines",
@@ -205,7 +205,6 @@ export const en = {
     dropHint: "Drop a video here or choose one.",
     checking: "Checking the file…",
     uploading: "Uploading, {percent}",
-    /** The progress bar's accessible name. */
     progressLabel: "Upload progress",
     /** The Choose button's accessible name while sending: fixed, so a screen reader does not read
      *  every percent the button shows; the polite region announces the progress in quarters. */

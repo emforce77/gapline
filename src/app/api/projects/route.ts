@@ -33,7 +33,6 @@ function tooLarge(): Response {
   return fail(413, { error: "too_large", maxBytes: MAX_UPLOAD_BYTES });
 }
 
-/** Accepts one short video, normalises it into a new project and returns the project id. */
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail(403, { error: "forbidden" });
   // Reject before reading the body when the declared size already says no.

@@ -1,9 +1,6 @@
 /**
- * The sample every artifact shows: one automatic Korean run of the Tears of Steel opening (65 s),
- * pinned in runtime/showcase.json for the app, the film and the deck. It was started from the CLI
- * through the same startRun path as the Generate button. Every number here is computed from its
- * records and cross-checked against the run's own summary and events; the build stops when one
- * disagrees. Its hearing and watching came from an earlier run of the clip: see data/analysis.ts.
+ * The pinned sample run, started from the CLI through the same startRun path as the Generate button.
+ * Its hearing and watching came from an earlier run of the clip: see data/analysis.ts.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -44,7 +41,6 @@ const events = readRunEvents(runId);
 const clip = run.summary.clipSeconds;
 const shipped = run.cues.filter((c) => c.status === "fits");
 
-// ------------------------------------------------------------------ the whole clip (constraint)
 /** Dialogue as heard, overlapping segments counted once (the re-listen overlaps the first pass). */
 const speechUnion = unionOf(run.speech);
 const speechTotal = round2(speechUnion.reduce((sum, s) => sum + span(s), 0));
@@ -131,7 +127,6 @@ export const opening = {
   shortestId: shortest.id,
   shortest: round2(span(shortest)),
   narrationTotal,
-  /** Lines in the track, in time order. */
   lines: shipped
     .map((c) => ({
       id: c.id,
@@ -149,7 +144,6 @@ export const opening = {
   sounds: run.scene.sounds,
 };
 
-// ------------------------------------------------------------------ the seven seconds (hook)
 const lockedIdx = run.speech.findIndex((s) => s.text.trim() === "locked.");
 if (lockedIdx < 1) throw new Error("'locked.' not found in the opening speech");
 const locked = run.speech[lockedIdx];
@@ -190,7 +184,6 @@ if (seven.lines.length !== 2)
 if (seven.lines.some((l) => l.start + l.voiced > freaky.start))
   throw new Error("a line in the seven seconds runs into 'This is pretty freaky.'");
 
-// ------------------------------------------------------------------ stages, in the order they ran
 /** The sample's own stages; hearing and watching were reused, so they are not among them. */
 const SAMPLE_STAGES = ["gaps", "write", "review", "voice", "verify", "fix", "mix"];
 export const stages = stagesOf(events);
@@ -200,11 +193,6 @@ const mixDone = events.stages.find((s) => s.stage === "mix" && s.state === "done
 if (!mixDone) throw new Error("the sample was never mixed");
 agree("run time", mixDone.t, run.summary.wallSeconds);
 
-// ------------------------------------------------------------------ one line sent back and rewritten
-/**
- * A rejection: the words it quotes, every rule it cites for them (the first with the reviewer's reason),
- * the reviewer's fix, and our English glosses.
- */
 function rejectionOf(v: RunCue["versions"][number]) {
   const hit = v.review?.violations[0];
   if (!v.review || v.review.pass || !hit) throw new Error(`"${v.text}" was not rejected`);
@@ -272,10 +260,8 @@ export const line = {
   rejectedBy,
 };
 
-// ------------------------------------------------------------------ lines the pipeline dropped
 const droppedCues = run.cues.filter((c) => c.status === "dropped");
 
-// ------------------------------------------------------------------ what the final check fixed and listed
 const inDialogue = (t: number) => speechUnion.some((s) => t >= s.start && t < s.end);
 const voicedSpans = shipped.map((c) => ({ start: c.start, end: c.start + (c.seconds ?? 0) }));
 /** Moments the final check found missing, and the free room left for each (the fix stage's rule). */
@@ -316,7 +302,6 @@ if (recordedFix.missing !== missing.length)
 if (rejectedBy === "final check" && !finalRejections.some((r) => r.cueId === line.cueId))
   throw new Error(`the final check's rejection is not ${line.cueId}'s`);
 
-/** What the final check still lists: moments, how many have no silence left, and dropped lines. */
 export const notes = {
   listed: missing.length,
   /** Listed moments where no silence is left to speak in (the same rule the fix stage uses). */
@@ -332,6 +317,5 @@ export const summary = {
   qualityStatus: run.summary.qualityStatus,
   /** Hearing and watching came from an earlier run of the clip: their time and cost are not in it. */
   analysisReused: analysisReused.speech && analysisReused.scene,
-  /** When the run started, from its own call ledger. */
   day: runDay(runId),
 };

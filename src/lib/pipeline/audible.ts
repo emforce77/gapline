@@ -18,7 +18,6 @@ export interface Span {
   end: number;
 }
 
-/** Spans of consecutive audible frames, in seconds from the start of the samples. */
 export function audibleSpans(pcm: Float32Array, sampleRate: number): Span[] {
   const frame = Math.round(sampleRate * LOUDNESS_FRAME_SECONDS);
   const floor = frame * 10 ** (SILENT_FRAME_DBFS / 10);
@@ -43,10 +42,9 @@ export async function measureAudible(clipFile: string): Promise<Span[]> {
 }
 
 /**
- * Speech kept to the audio it can have come from. A recognizer sometimes attaches a word to
- * digital silence (measured on a 90 s Tears of Steel cut: "What?" at 0–1.64 s, where every sample
- * is zero). A segment with no audible frame is dropped; any other is shortened to its first and
- * last audible frame. Segments are never extended, and audible speech is never removed.
+ * A recognizer sometimes attaches a word to digital silence (measured on a 90 s Tears of Steel cut:
+ * "What?" at 0–1.64 s, where every sample is zero). Segments are never extended, and audible speech
+ * is never removed.
  */
 export function trimToAudible(
   speech: SpeechSegment[],

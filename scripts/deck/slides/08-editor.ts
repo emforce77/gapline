@@ -1,10 +1,5 @@
 /**
- * 08. The product: one press of Generate makes the whole track.
- * Four crops of the workspace on the pinned sample run, each shown at 1:1 of the 2x capture so the
- * app's own text reads at slide size: the Generate button, the player's switches (Eyes closed), the
- * timeline around the chosen line, and the panel of the line the reviewer (or the final check) sent
- * back and Gapline rewrote. Each crop has its caption above it, and a ring marks what the caption
- * names. The prose tells the optional edit once.
+ * Workspace crops, each shown at 1:1 of the 2x capture so the app's own text reads at slide size.
  */
 import { line } from "../data/sample";
 import { intro, px, slide } from "../html";
@@ -18,17 +13,12 @@ import {
 } from "../screens";
 import { MARGIN, W } from "../theme";
 
-/** The headline column: it ends before the Generate button, which spans the right column. */
 const HEADLINE_W = 1000;
 const INTRO_TOP = 76;
-/** Where the two columns of crops start, under the headline. */
 const ROW_TOP = 282;
-/** A caption line above each crop, and the space under a crop before the next caption. */
 const CAPTION_H = 40;
 const STACK_GAP = 22;
-/** How far a ring stands off the element it marks. */
 const RING_PAD = 6;
-/** How wide the fade is where the timeline crop cuts into the clip. */
 const FADE_PX = 64;
 
 interface Placed {
@@ -41,7 +31,6 @@ interface Placed {
 /** The timeline crop starts mid-clip, so its left edge fades out instead of ending hard. */
 const CUT_LEFT: ScreenKey = "timeline";
 
-/** A crop at 1:1 of its PNG. */
 function crop(p: Placed): string {
   return `<div class="pd-shot${p.key === CUT_LEFT ? " cut-left" : ""}" style="left:${px(p.left)};top:${px(p.top)};width:${px(p.width)};height:${px(p.height)}"><img src="${screenUrl(p.key)}" alt="" style="width:${px(p.width)};height:${px(p.height)}"></div>`;
 }
@@ -66,7 +55,6 @@ export function editorSlide(): string {
       `the captured line is "${capture.lineHeading}", not the line at ${line.start} s`,
     );
 
-  // Right column: the line panel, then the prose. Left column: the switches, then the timeline.
   const lineSize = size("line");
   const rightX = W - MARGIN - lineSize.width;
   const lineShot: Placed = { key: "line", left: rightX, top: ROW_TOP + CAPTION_H, ...lineSize };
@@ -82,7 +70,6 @@ export function editorSlide(): string {
   if (timeline.width !== controls.width)
     throw new Error("the switches and the timeline no longer line up");
   if (MARGIN + timeline.width > rightX) throw new Error("the timeline runs into the line panel");
-  // Top right, beside the headline: the button the headline is about.
   const generateSize = size("generate");
   const generate: Placed = {
     key: "generate",
@@ -93,7 +80,6 @@ export function editorSlide(): string {
   if (MARGIN + HEADLINE_W > generate.left)
     throw new Error("the headline runs into the Generate button");
 
-  // Under the line panel: the prose.
   const bodyTop = lineShot.top + lineShot.height + STACK_GAP;
 
   const caption = (text: string, left: number, top: number, width: number, align = "left") =>

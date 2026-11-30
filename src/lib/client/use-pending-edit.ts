@@ -21,16 +21,14 @@ export interface PendingEditHandlers {
   onEnded: (edit: ActiveEdit, code: RunErrorCode | null) => void;
 }
 
-/** What follows a check on a pending edit's run: check again later, open its result, or stop. */
 export type PendingEditStep =
   | { next: "check"; failures: number }
   | { next: "saved" }
   | { next: "ended"; code: RunErrorCode | null };
 
 /**
- * The step after one check on a pending edit's run: its saved events and status, or the error the
- * read threw. `failures`: checks in a row that failed before this one. A run the server no longer
- * knows (404), or one that cannot be reached for about a minute, ends it with no code.
+ * `failures`: checks in a row that failed before this one. A run the server no longer knows (404),
+ * or one that cannot be reached for about a minute, ends it with no code.
  */
 export function pendingEditStep(
   answer: { events: TimedRunEvent[]; status: RunStatus } | { error: unknown },

@@ -23,18 +23,13 @@ const RATE_HEADROOM = 1.03;
 const TTS_CONCURRENCY = 4;
 
 /**
- * Voices approved lines and measures each against its window. A line that overruns is sped up
- * slightly, or shortened by the writer, reviewed again and re-voiced; one that still overruns is
- * dropped. Returns the audio of every line that fits, by cue id.
- *
- * Speeding up stretches the take in hand (FFmpeg atempo, pitch kept) instead of asking Text-to-Speech
- * for a faster one: takes of one text vary by about 10%, so in the QA runs of 2026-10-03 a new take at
- * the higher rate still overran in 12 of 32 tries, and each miss went through a shortening and two
- * reviews (21–90 s). A stretched take is exactly as long as the rate makes it.
+ * Speeding up stretches the take in hand (FFmpeg atempo) instead of asking Text-to-Speech for a
+ * faster one: takes of one text vary by about 10%, so in the QA runs of 2026-10-03 a new take at
+ * the higher rate still overran in 12 of 32 tries, each miss costing a shortening and two reviews
+ * (21–90 s).
  */
 export async function voiceToFit(input: {
   active: () => Cue[];
-  /** Lines to voice; every active line when unset. */
   pending?: Cue[];
   context: ClipContext;
   language: Language;

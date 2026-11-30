@@ -21,20 +21,11 @@ import {
 } from "./projects";
 
 /**
- * projects/<id>/runs-index.json: what the listings need of each run, so that a listing reads the
- * runs folder's names and this one file however many runs the project holds. On Cloud Run each file
- * call is a Cloud Storage round trip; reading several files of every run made each page wait on
- * hundreds of them (TTFB ~4.5 s with 75 runs on the sample, 2026-10-03).
- *
- * A run's own code adds it when it starts (`active`) and records how it ended (`finished` with its
- * listing, or `ended`). A listing reads the run itself only when the index cannot answer for it:
- * a folder the index does not know yet (runs from before the index, or whose start or end was not
- * recorded), a run past the time limit still marked as going, and the viewer's own runs still
- * marked as going, whose result can be written a moment before the index hears of it. A run it
- * finds finished or ended is written back, so it is read once; one still going is read again next
- * time. A run that only lacks files (inspectRun's `stalled`: a run that died before writing them,
- * or one being copied in) is noted with when it was first seen so, read again on every listing,
- * and recorded as ended only when it still lacks them a whole run time limit later: a copy that
+ * projects/<id>/runs-index.json, so a listing reads the runs folder's names and this one file: on
+ * Cloud Run each file call is a Cloud Storage round trip (TTFB ~4.5 s with 75 runs, 2026-10-03).
+ * A listing reads a run itself only for a folder the index does not know, a run past the time limit
+ * still marked going, or the viewer's own going runs (their result can land a moment before the
+ * index hears of it). A `stalled` run is ended only after a whole run time limit, so a copy that
  * completes in that time is listed. The media route never serves the file.
  */
 const RUN_INDEX_VERSION = 1;
@@ -99,7 +90,6 @@ const RunIndexSchema = z.object({
   stalled: z.record(z.string(), z.string()),
 });
 
-/** The index's key under DATA_DIR, as readJson and updateJson take it. */
 export function runIndexKey(projectId: string): string {
   return `projects/${assertSafeId(projectId)}/runs-index.json`;
 }
@@ -122,7 +112,6 @@ function asRunIndex(state: object, projectId: string): RunIndex {
   return Object.assign(state, emptyIndex());
 }
 
-/** The stored index; an empty one when there is none yet. */
 export async function readRunIndex(projectId: string): Promise<RunIndex> {
   const stored = await readJson<object | null>(runIndexKey(projectId), () => null);
   return stored === null ? emptyIndex() : asRunIndex(stored, projectId);
@@ -136,17 +125,12 @@ type IndexChange = { runId: string } & (
   { finished: IndexedRun } | { ended: true } | { stalledSince: string | null }
 );
 
-/** Finished and ended runs are settled; a run still going, stalled or not yet set up is not. */
 function settlementOf(runId: string, seen: RunInspection): IndexChange | null {
   if (seen.state === "finished") return { runId, finished: { ...seen.listing, owner: seen.owner } };
   if (seen.state === "ended") return { runId, ended: true };
   return null;
 }
 
-/**
- * For a listing: a run first seen stalled is noted; one stalled for a whole run time limit since
- * is ended; one no longer stalled is unmarked.
- */
 function changeOf(
   runId: string,
   seen: RunInspection,
@@ -229,7 +213,6 @@ export async function indexRunEnded(
   await saveChanges(projectId, [settlement]);
 }
 
-/** What the listings read for one viewer. */
 interface RunView {
   /** Finished runs whose folder is there, in the order the runs folder lists them. */
   finished: IndexedRun[];

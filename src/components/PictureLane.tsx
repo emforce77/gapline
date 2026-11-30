@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { pictureSlots } from "./picture-lane";
 
-/**
- * The timeline's picture row: whole frames from the clip's thumbnail strip at their own shape, a
- * portrait clip as much as a widescreen one (see pictureSlots). Decorative: the frames repeat what
- * the player shows, so the lane is hidden from screen readers.
- */
+/** Decorative: the frames repeat what the player shows, so screen readers skip the lane. */
 export function PictureLane({
   className,
   stripUrl,

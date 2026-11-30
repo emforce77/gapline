@@ -84,10 +84,9 @@ export function publicProject(project: Project): Omit<Project, "ownerHash"> {
   return visible;
 }
 /**
- * The origin a browser on this site sends, from Host and X-Forwarded-Proto. Cloud Run's front end
- * routes by Host and sets X-Forwarded-Proto itself (a forged one is replaced), but it passes a
- * client's X-Forwarded-Host through unchanged, so that header names nothing (live QA, 2026-10-03).
- * Next's own request URL can say localhost behind the proxy. Locally, Next sets the proto to http.
+ * Cloud Run routes by Host and replaces a forged X-Forwarded-Proto, but passes a client's
+ * X-Forwarded-Host through unchanged (live QA, 2026-10-03). Next's own request URL can say
+ * localhost behind the proxy; locally Next sets the proto to http.
  */
 export function requestOrigin(request: Request): string | null {
   const host = request.headers.get("host");

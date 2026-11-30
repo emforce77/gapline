@@ -34,13 +34,8 @@ const STATUS_ID = "upload-status";
 const ANNOUNCED_STEPS = 4;
 
 /**
- * Picks or receives (drag and drop) a short video, checks it against the upload limits, uploads it
- * with progress and opens its workspace. Warns up front when a live run could not start right now.
- *
- * While the bytes are on their way the upload can be cancelled, and leaving the page asks first.
- * Once they have arrived the server is converting the clip and will answer with the cookie that
- * makes the visitor its owner, so the request is never cut then: a card that unmounts lets it
- * finish and only skips opening the workspace.
+ * Once the bytes have arrived the server answers with the cookie that makes the visitor the clip's
+ * owner, so the request is never cut then: a card that unmounts only skips opening the workspace.
  */
 export function UploadCard({
   lang,

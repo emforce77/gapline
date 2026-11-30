@@ -31,11 +31,7 @@ const cue = (
 /** Text as renderToStaticMarkup writes it: apostrophes are escaped. */
 const markup = (text: string) => text.replaceAll("'", "&#x27;");
 
-/**
- * Line 5 of the pinned automatic sample (20260923t065852164-ko-standard-350b05, script.json): the
- * draft passed review and was voiced (2.32 s), the final check failed it, and Gapline's rewrite passed
- * and was voiced in 1.74 s of 2.63 s.
- */
+/** Line 5 of the pinned automatic sample (20260923t065852164-ko-standard-350b05, script.json). */
 const line5 = cue("L5", 47.2, [
   {
     text: "홀로그램 재생창이 뜬다.",
@@ -139,10 +135,8 @@ describe("landing rejection story", () => {
     assert.ok(!html.includes('class="story-fit"'), html);
   });
 
-  /**
-   * Line 2 of the pinned English sample (20260928t064307205-en-standard-221ceb): one phrase failed
-   * under two rules, with one fix. The landing printed that fix once per rule.
-   */
+  // Line 2 of the pinned English sample (20260928t064307205-en-standard-221ceb): the landing
+  // printed its one fix once per rule.
   const skyline = cue("L2", 15, [
     {
       text: "The rocket launches above a futuristic city skyline.",

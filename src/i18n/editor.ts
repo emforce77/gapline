@@ -1,9 +1,6 @@
 import type { Dictionary } from "./en";
 
-/**
- * The line editor's strings (edit, restore, remove, and why an edit was refused), kept apart so each
- * catalog file stays short. en.ts and ko.ts place them under `editor`.
- */
+/** Kept apart so each catalog file stays short; en.ts and ko.ts place them under `editor`. */
 export const enEditor = {
   chooseLine: "Choose a line",
   title: "Edit this line",

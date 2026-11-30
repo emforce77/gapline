@@ -13,7 +13,6 @@ export function lineNumbers(cues: Cue[]): Map<string, number> {
   return new Map([...cues].sort((a, b) => a.start - b.start).map((c, i) => [c.id, i + 1]));
 }
 
-/** "Korean" / "한국어", for a language named inside a sentence. */
 export function languageName(code: string, lang: UiLang): string {
   return new Intl.DisplayNames([lang], { type: "language" }).of(code) ?? code;
 }
@@ -38,11 +37,8 @@ interface EditedScript {
 }
 
 /**
- * A line counts as restored when the version the editor replaced never made it into the track: it
- * failed review, was never voiced (a removal is never voiced), or was voiced longer than its room.
- * A line that keeps its words and only starts elsewhere was moved, not rewritten (the edit route
- * compares words the same way: trimmed). Lines keep their number after a removal, so "Line 1
- * removed" names the box the timeline still shows.
+ * Restored: the replaced version never made it into the track. Words compare trimmed, as in the
+ * edit route. Lines keep their number after a removal, so "Line 1 removed" names a box still shown.
  */
 export function noteFromScript(script: EditedScript): RunNote | null {
   const edit = script.humanEdits?.at(-1);
@@ -82,9 +78,8 @@ export function startedAt(run: RunListing): string {
 }
 
 /**
- * Results newest first, each original followed by the results edited from it, so the version list
- * reads the same however the files were copied: an edit of an edit is newer than what it was made
- * from, so deeper edits come first, and edits at one depth go by their file time.
+ * Newest first, each original followed by its edits, deeper edits first, so the version list reads
+ * the same however the files were copied (edits at one depth go by their file time).
  */
 export function orderRuns(runs: RunListing[]): RunListing[] {
   const newestFirst = (a: RunListing, b: RunListing) => startedAt(b).localeCompare(startedAt(a));
@@ -104,7 +99,6 @@ export function orderRuns(runs: RunListing[]): RunListing[] {
     ]);
 }
 
-/** Depth of an edited result: 1 for an edit of the original, 2 for an edit of that edit … */
 function editDepth(run: RunListing, runs: RunListing[]): number {
   let depth = 0;
   let parent = run.summary?.parentRunId;
@@ -116,12 +110,8 @@ function editDepth(run: RunListing, runs: RunListing[]): number {
 }
 
 /**
- * "Generated · 22 Sep" / "Edit 2 · Line 5 restored" / "Edit 3 · Line 1 removed". Two versions that
- * would read the same also get their time: originals from one day, or edits at one depth that
- * changed the same line the same way (`notes` holds every edited run's note). Dates use UTC until
- * the component has mounted so the server and the first client render agree, then the viewer's
- * own time zone. A time of day waits for the mount too: its wording comes from the runtime's locale
- * data (Node's ICU wrote "AM 2:44" in Korean where browsers write "오전 2:44").
+ * Dates use UTC until mount so the server and first client render agree; a time of day waits for
+ * the mount too (Node's ICU wrote "AM 2:44" in Korean where browsers write "오전 2:44").
  */
 export function runLabel(
   run: RunListing,
@@ -156,7 +146,6 @@ export function runLabel(
     );
     return twin && note.at ? `${label} · ${day(note.at, true)}` : label;
   }
-  // Two originals from the same day need the time to tell them apart.
   const sameDay = runs.some(
     (r) =>
       peer(r) && !r.summary?.parentRunId && day(startedAt(r), false) === day(startedAt(run), false),
@@ -173,10 +162,8 @@ export function originalRun(runs: RunListing[], runId: string | undefined): RunL
 }
 
 /**
- * The figures of every "generating the 65-second sample took … and cost …" line (upload card,
- * fresh-upload workspace). Both quote one run, the original automatic run behind the pinned Korean
- * result the story follows, and name its narration language so the figures are not read as the
- * viewer's language.
+ * Figures for the "generating the 65-second sample took … and cost …" lines; the narration language
+ * is named so the figures are not read as the viewer's language.
  */
 export function sampleRunFigures(
   language: string,

@@ -6,12 +6,9 @@ import { webVtt, type TimedText } from "../srt";
 import { copyFileByStream, runFfmpeg, withScratchDir } from "./ffmpeg";
 
 /*
- * Levels follow the film around each line, read from its EBU R128 momentary loudness (every
- * 100 ms). The narration sits a little above the film's usual level near the line, between a floor
- * and a ceiling. Under the line the film is lowered, moment by moment, until the narration is
- * SPEECH_OVER_FILM_LU louder than it. Fixed levels (−16 LUFS narration, −9 dB dip) buried the
- * sample's first line under the rocket launch and put the narration 14 LU over Big Buck Bunny's
- * meadow (QA, 2026-10-03).
+ * Levels follow the film's EBU R128 momentary loudness around each line. Fixed levels (−16 LUFS
+ * narration, −9 dB dip) buried the sample's first line under the rocket launch and put the
+ * narration 14 LU over Big Buck Bunny's meadow (QA, 2026-10-03).
  */
 /** How far the narration sits above the film's usual level around its line. */
 const NARRATION_OVER_FILM_LU = 4;
@@ -63,7 +60,6 @@ const USUAL_LEVEL_GATE_LU = -20;
 /** ebur128 prints one momentary reading per 100 ms, over the 400 ms that end there. */
 const MOMENTARY_WINDOW_SECONDS = 0.4;
 
-/** Integrated loudness (EBU R128) of the whole file, read from ffmpeg's ebur128 summary. */
 export async function integratedLufs(file: string): Promise<number> {
   const { stderr } = await runFfmpeg([
     "-nostats",
@@ -88,7 +84,6 @@ export interface LoudnessReading {
   lufs: number;
 }
 
-/** Every momentary reading of a file's sound, from ffmpeg's ebur128 frame log. */
 export async function momentaryLoudness(file: string): Promise<LoudnessReading[]> {
   const { stderr } = await runFfmpeg([
     "-nostats",
@@ -109,12 +104,9 @@ export async function momentaryLoudness(file: string): Promise<LoudnessReading[]
 }
 
 /**
- * The film's momentary loudness, measured once and kept beside the clip: every run and edit of a
- * project mixes the same film. ebur128 took 0.3 s on the sample but 2.6 s on a 90 s upload whose
- * last 61 s are digital silence, where decoding takes 0.15 s (ffmpeg 5.1, 2 cores, review
- * 2026-10-03). Named after the clip's size and modification time, like its watching copy
- * (proxies.ts), so a clip prepared again is measured again. JSON has no −Infinity: silence is kept
- * as null.
+ * Measured once and kept beside the clip: every run and edit mixes the same film. ebur128 took 0.3 s
+ * on the sample but 2.6 s on a 90 s upload whose last 61 s are digital silence, where decoding takes
+ * 0.15 s (ffmpeg 5.1, 2 cores, review 2026-10-03). JSON has no −Infinity: silence is kept as null.
  */
 export async function filmLoudness(clipFile: string): Promise<LoudnessReading[]> {
   const { size, mtimeMs } = await stat(clipFile);
@@ -179,10 +171,7 @@ export interface NarrationLevel extends TimedText {
   gainDb: number;
 }
 
-/**
- * Each line's narration level, from the film's and the raw narration's momentary loudness. Pure,
- * like duckEnvelope, so the rules are tested without ffmpeg.
- */
+/** Pure, like duckEnvelope, so the rules are tested without ffmpeg. */
 export function planNarration(input: {
   film: LoudnessReading[];
   narration: LoudnessReading[];
@@ -205,14 +194,7 @@ export function planNarration(input: {
   });
 }
 
-/**
- * How far the film is lowered (dB) at each 1/ENVELOPE_RATE s up to `seconds`. Under each line,
- * and between lines too close to come back up, the film goes down until the voice (its measured
- * loudness on the line) is SPEECH_OVER_FILM_LU above the film's level at that moment, at least
- * MIN_DUCK_DB and at most MAX_DUCK_DB. The dip changes linearly in dB: it starts going down
- * DUCK_ATTACK_SECONDS ahead, fast enough to be in place, and comes back at
- * DUCK_RELEASE_DB_PER_SECOND.
- */
+/** How far the film is lowered (dB) at each 1/ENVELOPE_RATE s up to `seconds`, linear in dB. */
 export function duckEnvelope(input: {
   film: LoudnessReading[];
   lines: { start: number; end: number; voiceLufs: number }[];
@@ -301,13 +283,9 @@ export interface MixOutputs {
 }
 
 /**
- * Writes the narration stem and the described film: original picture, film audio lowered under
- * each line, narration on top. Audio is tagged with the narration language and marked as audio
- * description. The lines are not muxed as a text track: the MP4 muxer always enables the only
- * subtitle track (even with `-disposition:s:0 0`), so players that show enabled text tracks could
- * put the descriptions on screen for everyone, and that was not checked in QuickTime, VLC or
- * Safari (QA and review, 2026-10-03). The WebVTT file carries the text. ffmpeg writes into a local
- * folder; each finished file is then copied to its place in one pass (see withScratchDir).
+ * The lines are not muxed as a text track: the MP4 muxer always enables the only subtitle track
+ * (even with `-disposition:s:0 0`), so players could show the descriptions to everyone, and that was
+ * not checked in QuickTime, VLC or Safari (QA and review, 2026-10-03). The WebVTT file carries them.
  */
 export async function mixDescribedFilm(input: {
   clipFile: string;

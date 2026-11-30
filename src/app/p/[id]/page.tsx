@@ -36,9 +36,8 @@ export async function generateMetadata({
 }
 
 /**
- * Whether ?run= names a run this viewer can open that has no finished result yet (still going,
- * or stopped: the workspace follows it and says which). Another viewer's run, a run that does not
- * exist, or a malformed id is not one, and the page opens on its default result instead.
+ * Whether ?run= names a run this viewer can open with no finished result yet (still going or
+ * stopped). Another viewer's run, a missing run or a malformed id opens the default result instead.
  */
 async function unfinishedRun(projectId: string, runId: string): Promise<boolean> {
   if (!(await accessibleRun(projectId, runId))) return false;
@@ -52,10 +51,8 @@ async function unfinishedRun(projectId: string, runId: string): Promise<boolean>
 }
 
 /**
- * A finished result's saved events, read with the page so the workspace opens on it without a
- * fetch first (and the player starts on its described film, not the original). Null when the read
- * does not find it done: the browser then reads it itself, with its own retries and messages, as it
- * did before; why is logged here.
+ * Read with the page so the workspace opens on the result without a fetch first (and the player
+ * starts on its described film). Null when not read as done: the browser then reads it itself.
  */
 async function finishedEvents(
   projectId: string,

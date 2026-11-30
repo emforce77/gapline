@@ -6,11 +6,8 @@ import type { Cue } from "@/lib/pipeline/schemas";
 import { CuePicker } from "./Timeline";
 
 /**
- * The line list under the timeline. Arrow keys move through the closed list without opening each
- * line (Chromium fires a change per arrow press); Enter, or a choice from the open list, opens one.
- * Leaving the list puts it back on the open line. The list is described by its own hidden copy of
- * the hint that says so: the visible hint leaves the page while a line is open, and a description
- * must not point at an element that is gone.
+ * Arrow keys move through the closed list without opening each line (Chromium fires a change per
+ * arrow press). Its hint is a hidden copy: the visible one leaves the page while a line is open.
  */
 export function LinePicker({
   cues,

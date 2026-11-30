@@ -17,7 +17,6 @@ export const RUN_FILES: RunFiles = {
   script: "script.json",
 };
 
-/** Writes each shipped line's audio, the narration track, the described film and its captions. */
 export async function mixRun(input: {
   runDir: string;
   clipFile: string;
@@ -77,7 +76,6 @@ function overlapSeconds(spans: { start: number; end: number }[], speech: SpeechS
   return total;
 }
 
-/** The run's numbers, from the ledger and the final cues. */
 export function summarizeRun(input: {
   calls: CallRecord[];
   cues: Cue[];

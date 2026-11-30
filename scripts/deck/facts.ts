@@ -1,7 +1,6 @@
 /**
  * Facts from outside the repo, typed by hand from the checked phase-1 research (impact.md,
- * landscape.md, 2026-09-23). Each carries the short source line printed under it. Numbers measured by
- * Gapline itself are not here: they come from runtime/ through data/.
+ * landscape.md, 2026-09-23). Numbers measured by Gapline come from runtime/ through data/.
  */
 
 export interface DatedEvent {
@@ -11,7 +10,6 @@ export interface DatedEvent {
   source: string;
 }
 
-/** The Korean cinema lawsuit, from filing to the Supreme Court. */
 export const LAWSUIT = {
   filed: "2016-02-17",
   parties: "Blind and deaf moviegoers v. CGV, Lotte Cinema and Megabox",

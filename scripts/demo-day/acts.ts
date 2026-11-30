@@ -1,8 +1,4 @@
-/**
- * What each beat of the talk does on screen (`Act` in talk.ts), on the live service, the way a
- * presenter would: through the app's own buttons, timeline and editor. Only three acts can spend
- * money (Generate, and the two edit submissions); record.ts counts them against its cap.
- */
+/** Only three acts spend money (Generate and the two edit submissions); record.ts caps them. */
 import type { Locator, Page } from "playwright-core";
 import type { Act } from "./talk";
 import { bringIntoView, clickOn, moveTo, pointAt } from "./cursor";
@@ -12,7 +8,6 @@ export const BASE = "https://scene-ad-117546381357.asia-northeast3.run.app";
 export const CLIP_FILE = "runtime/demo-day/clip/tears-of-steel-lab-25s.mp4";
 /** The longest a live run may take before the recording gives up (measured 552.9 s, 2026-11-28). */
 const RUN_TIMEOUT_MS = 900_000;
-/** How often the pointer moves to the stage that is running. */
 const FOLLOW_STAGE_MS = 2000;
 /** The dome shot in the upload, where the producer's edit goes (clip seconds). */
 const DOME = { from: 4, to: 12 } as const;
@@ -23,9 +18,7 @@ export const EDIT_LONG =
 export const EDIT_SHORT = "Inside a dome of light, a man in red spreads his arms.";
 
 export interface ActState {
-  /** The upload's workspace URL, once the upload has been answered. */
   uploadUrl?: string;
-  /** Text of the edit's refusal, as shown. */
   refusal?: string;
   paidCalls: number;
 }
@@ -64,7 +57,6 @@ async function seekTo(page: Page, seconds: number): Promise<void> {
   await page.waitForTimeout(300);
 }
 
-/** Starts of the narration lines on the timeline, from their accessible labels. */
 async function lineStarts(page: Page): Promise<{ label: string; start: number }[]> {
   const labels = await page
     .locator('[aria-label^="Line "]')
@@ -92,8 +84,8 @@ async function typeInto(field: Locator, text: string): Promise<void> {
 }
 
 /**
- * Opens the upload and waits for its result. A reloaded page only names a run that is still going
- * ("Follow it"); following it streams the stages and shows the result when it ends.
+ * A reloaded page only names a run that is still going ("Follow it"); following it streams the
+ * stages and shows the result when it ends.
  */
 export async function openUploadResult(page: Page, url: string, waits: WaitMark[]): Promise<void> {
   await page.goto(url);

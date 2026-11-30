@@ -18,8 +18,7 @@ const context = (language: ClipContext["language"]): ClipContext => ({
 });
 
 describe("reviewer instructions", () => {
-  // A pinned Korean run suggested "…문구가 나타난다" as a fix, then rejected the rewrite that
-  // followed it for viewer framing. The reviewer must hold its own advice to the rules.
+  // A pinned Korean run suggested "…문구가 나타난다" as a fix, then rejected it for viewer framing.
   for (const language of ["ko", "en"] as const) {
     it(`require every suggested fix to obey the rules (${language})`, () => {
       const prompt = reviewerSystem(context(language)).replace(/\s+/g, " ");
@@ -91,8 +90,7 @@ describe("the redundant rule", () => {
     assert.match(rule.source.ko, /자막」, p\.8 「즉시 식별 가능한 소리, 대사로 알 수 있는 감정/);
   });
 
-  // QA run b6e4aa: over digital silence a reviewer rejected every caption reading as repeating "the
-  // voiceover". What the dialogue says is what was recognized, not what the reviewer imagines.
+  // QA run b6e4aa, digital silence: every caption reading rejected as repeating "the voiceover".
   it("judges on-screen words against the recognized speech, not an imagined voice", () => {
     assert.match(rule.check, /a title, caption, sign, or time or place card no one speaks/);
     assert.match(rule.check, /The dialogue is the recognized speech listed with the clip/);
@@ -114,9 +112,7 @@ describe("the redundant rule", () => {
 describe("rule clauses", () => {
   const rule = (id: string) => GUIDELINE_RULES.find((r) => r.id === id)!;
 
-  // The pinned English sample cited "p.7 (characters)" against a skyline named 2.5 s before the cut
-  // that shows it. Describing ahead of the picture is the spoiler rule's second half, and it now
-  // cites the clauses that say so.
+  // The pinned English sample cited "p.7 (characters)" for a skyline named 2.5 s before its cut.
   it("cite a clause for describing ahead of the picture, and keep it out of unseen", () => {
     assert.match(rule("spoiler").check, /describes something before the picture shows it/);
     assert.match(rule("spoiler").check, /from the moment it starts/);

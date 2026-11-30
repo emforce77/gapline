@@ -1,10 +1,6 @@
 /**
- * Cuts the shipped sample clips from openly licensed films.
- *
- * In:  runtime/source/<film> (downloaded here when missing) and its English .srt
- * Out: runtime/samples/<id>/clip.mp4           H.264 + AAC, the clip the app analyses
- *      runtime/samples/<id>/dialogue-truth.json subtitle cues shifted to clip time;
- *                                               used only to score gap detection
+ * Cuts the shipped sample clips from openly licensed films. dialogue-truth.json (subtitle cues
+ * shifted to clip time) is used only to score gap detection.
  */
 import { mkdir, writeFile, access, readFile } from "node:fs/promises";
 import { join } from "node:path";

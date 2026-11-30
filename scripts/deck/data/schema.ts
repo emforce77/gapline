@@ -1,13 +1,12 @@
 /**
- * The parts of Gapline's run records the deck and the film read. Parsing with these schemas makes a
- * missing file or field stop the build with its path, instead of drawing a slide from an undefined.
+ * Parsing with these schemas makes a missing file or field stop the build with its path, instead of
+ * drawing a slide from an undefined.
  */
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 
 const Span = z.object({ start: z.number(), end: z.number() });
 
-/** runtime/showcase.json: the one sample run the app, the film and the deck show. */
 export const ShowcasePinSchema = z.object({
   projectId: z.string(),
   runs: z.object({ ko: z.string(), en: z.string() }),
@@ -79,8 +78,7 @@ export const ScriptSchema = z.object({
 });
 export type Script = z.infer<typeof ScriptSchema>;
 
-// ------------------------------------------------------------------ a run's events.jsonl and ledger.jsonl
-/** A stage starting or finishing; `t` is seconds since the run started. */
+/** `t` is seconds since the run started. */
 export const StageEventSchema = z.object({
   type: z.literal("stage"),
   stage: z.string(),
@@ -99,7 +97,6 @@ export const CueReviewedEventSchema = z.object({
   verdict: Review,
   t: z.number(),
 });
-/** What recognizing each usable silence again on its own found (src/lib/pipeline/relisten.ts). */
 export const RelistenEventSchema = z.object({
   type: z.literal("relisten"),
   gapsChecked: z.number(),
@@ -111,7 +108,6 @@ export type StageEvent = z.infer<typeof StageEventSchema>;
 export type CueReviewedEvent = z.infer<typeof CueReviewedEventSchema>;
 export type RelistenEvent = z.infer<typeof RelistenEventSchema>;
 
-/** One billed call in a run's ledger.jsonl. */
 export const LedgerEntrySchema = z.object({
   at: z.string(),
   label: z.string(),
@@ -191,7 +187,6 @@ export const RelistenFixtureSchema = z.object({
   ),
 });
 
-/** Read and validate one JSON file; the error names the file. */
 export function readJsonFile<T>(path: string, schema: z.ZodType<T>): T {
   const raw: unknown = JSON.parse(readFileSync(path, "utf8"));
   const parsed = schema.safeParse(raw);
@@ -200,7 +195,6 @@ export function readJsonFile<T>(path: string, schema: z.ZodType<T>): T {
   return parsed.data;
 }
 
-/** Validate one record of a JSON-lines file; the error names the file and the line. */
 export function parseJsonLine<T>(
   path: string,
   line: number,

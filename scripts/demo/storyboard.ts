@@ -1,12 +1,7 @@
 /**
- * The film, scene by scene: what is on screen, the captions that tell the story (English for the
- * submission, Korean for the review copy; the picture is the same), and where the film's own sound
- * plays. There is no presenter voice. Every number in a caption comes from facts.ts. A scene's
- * captions are split into sentences where the picture should change, because the recorder and the
- * motion pages key their moves to sentence starts; timing.ts times each by its reading length.
- *
- * The story states the default with confidence (one press of Generate runs every step) and names the
- * optional edit once, as an offer. The words drawn over the app live in labels.ts.
+ * English for the submission, Korean for the review copy; every number comes from facts.ts.
+ * Captions split into sentences where the picture should change: the recorder and the pages key
+ * their moves to sentence starts.
  */
 import type { Language } from "../../src/lib/pipeline/schemas";
 import { film, tenths } from "./facts";

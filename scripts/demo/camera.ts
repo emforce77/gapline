@@ -1,12 +1,7 @@
 /**
- * The virtual camera over a recording: fixed close-ups of the elements the recorder logged. The
- * FFmpeg chain scales each 2880×1320 frame to 1920·Z × 880·Z and crops the 1920×880 picture area out
- * of it. Crop bounds are written as explicit 1920·Z / 880·Z expressions because crop keeps the first
- * frame's input size.
- * cameraForBeat applies the film's stable-camera policy to all recordings: no decorative drift,
- * and each editorial zoom or pan is a clean cut. The same state function places overlays in
- * picture pixels, keeping their edges fixed on the element. The lower-level geometry still reads
- * older recordings' camera metadata, but the film never interpolates between their targets.
+ * Each 2880×1320 frame is scaled to 1920·Z × 880·Z and cropped to 1920×880; crop bounds are
+ * explicit 1920·Z / 880·Z expressions because crop keeps the first frame's input size. The drift
+ * geometry still reads older recordings' metadata; the film never interpolates between targets.
  */
 import type { Rect } from "./ass";
 import { CONTENT_HEIGHT, CSS_TO_OUT, FPS, WIDTH } from "./config";
@@ -23,7 +18,6 @@ export const MOVE_SECONDS = 1.2;
 export const DRIFT_PUSH = 1.08;
 export const DRIFT_PAD_CSS = 12;
 
-/** Zoom, and the view centre in unzoomed picture pixels. */
 export interface CamState {
   z: number;
   cx: number;
@@ -67,7 +61,6 @@ function stateFor(shot: Pick<Shot, "rect" | "maxZoom" | "drift" | "anchor">): Ca
   if (shot.anchor && push > 1)
     return pushAbout(stateFor({ rect: r, maxZoom: shot.maxZoom }), shot.anchor, push);
   const z = Math.max(framed, Math.min(framed * push, fitZoom(r, DRIFT_PAD_CSS)));
-  // Clamp the crop inside the zoomed frame, then express it as a centre again.
   const x = clamp((r.x + r.w / 2) * CSS_TO_OUT * z - WIDTH / 2, 0, WIDTH * z - WIDTH);
   const y = clamp(
     (r.y + r.h / 2) * CSS_TO_OUT * z - CONTENT_HEIGHT / 2,
@@ -111,9 +104,8 @@ export function cameraKeys(shots: Shot[]): Key[] {
 }
 
 /**
- * Every app scene uses fixed framing and clean cuts. Continuous scale/crop rounds to whole pixels
- * in FFmpeg and makes text and overlay edges jitter, including the fit panel around 1:50. Apply
- * the policy to all cached shots as well as new recordings, preserving their targets and timing.
+ * Fixed framing and clean cuts only, cached shots included: continuous scale/crop rounds to whole
+ * pixels in FFmpeg and made text and overlay edges jitter (the fit panel around 1:50).
  */
 export function cameraForBeat(rec: Pick<BeatRecord, "beat" | "shots">): Key[] {
   const keys = cameraKeys(

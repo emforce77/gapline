@@ -1,8 +1,3 @@
-/**
- * 02. The hook, drawn to scale: the picture strip is exactly the silence between "…locked." and
- * "This is pretty freaky.", cut at its real shot boundary, with the dialogue at both ends and the
- * sample's two lines as measured voice inside their slots (the outline is the slot).
- */
 import { opening, seven } from "../data/sample";
 import { textLang } from "../glosses";
 import { esc, px, secs, slide } from "../html";
@@ -68,7 +63,6 @@ export function sevenSlide(): string {
     })
     .join("");
 
-  // What a viewer hears instead of words: Gapline's own sound label over the silence.
   const hum = opening.sounds.find((s) => s.start < to && s.end > from && HUM.test(s.label));
   if (!hum) throw new Error("no sound label over the seven seconds says hum; the body does");
   const clips = seven.lines

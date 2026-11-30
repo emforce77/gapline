@@ -1,11 +1,6 @@
 /**
- * Everything the template deck prints that Gapline measured or configured, exported once as JSON for
- * the Python builder (build_pitch.py). Numbers come from the HTML deck's checked data modules, which
- * parse the run records and throw when a guard no longer holds; settings come from the source that
- * sets them (deploy/cloud-run.sh, models.ts, api-contract.ts, the pipeline). Nothing here is typed by
- * hand except the pitch-only team leader name below.
- *
- * Out: runtime/pitch/pitch-data.json (with how and when it was produced).
+ * Numbers come from the HTML deck's checked data modules and settings from the source that sets them;
+ * nothing here is typed by hand except the pitch-only team leader name below.
  * Run: node --import tsx scripts/pitch/export-data.ts (part of `npm run pitch`).
  */
 import { execFileSync } from "node:child_process";

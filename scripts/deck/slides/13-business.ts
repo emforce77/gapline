@@ -1,8 +1,4 @@
-/**
- * 13. Business case, stated as our bet: who would pay, who runs it and who benefits (in Korea and
- * across Asia-Pacific), beside what description costs per minute today, on a log scale. Gapline's own
- * cost is not on the chart: one sample run is no price. Sources are notes.
- */
+/** Gapline's own cost is not on the chart: one sample run is no price. */
 import { AUDIENCE, KOFIC_2025, PRICE_POINTS } from "../facts";
 import { esc, px, slide } from "../html";
 import { notesFor } from "../notes";

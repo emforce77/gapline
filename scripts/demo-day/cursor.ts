@@ -1,7 +1,6 @@
 /**
- * A drawn pointer for the recording. Playwright's input goes to the page through Chrome, not
- * through the X server, so x11grab sees no pointer; this one is drawn in the page, follows the
- * moves the recorder makes, and pulses on each click. It hides nothing of the app.
+ * Playwright's input goes to the page through Chrome, not through the X server, so x11grab sees no
+ * pointer; this one is drawn in the page.
  */
 import type { BrowserContext, Locator, Page } from "playwright-core";
 
@@ -46,7 +45,6 @@ export async function installCursor(context: BrowserContext): Promise<void> {
   await context.addInitScript(INSTALL);
 }
 
-/** Glides the pointer to (x, y) in CSS pixels and waits for the move to finish. */
 export async function moveTo(page: Page, x: number, y: number): Promise<void> {
   await page.evaluate(
     ([nx, ny]) => (window as unknown as CursorWindow).__demoDayCursor?.move(nx, ny),
@@ -56,7 +54,6 @@ export async function moveTo(page: Page, x: number, y: number): Promise<void> {
   await page.waitForTimeout(MOVE_MS + 60);
 }
 
-/** Brings `target` into view (centred, smoothly) and returns its centre. */
 export async function bringIntoView(target: Locator): Promise<{ x: number; y: number }> {
   await target.waitFor({ state: "visible" });
   const inView = await target.evaluate((el) => {
@@ -72,14 +69,13 @@ export async function bringIntoView(target: Locator): Promise<{ x: number; y: nu
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** Points at `target` without clicking (`across` is where along its width, 0–1). */
+/** `across` is where along its width, 0–1. */
 export async function pointAt(target: Locator, across = 0.5): Promise<void> {
   await bringIntoView(target);
   const box = (await target.boundingBox())!;
   await moveTo(target.page(), box.x + box.width * across, box.y + box.height / 2);
 }
 
-/** Glides to `target`, pulses and clicks it like a person would. */
 export async function clickOn(target: Locator, across = 0.5): Promise<void> {
   await pointAt(target, across);
   const page = target.page();

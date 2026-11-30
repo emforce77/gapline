@@ -37,7 +37,6 @@ export interface BudgetState {
   entries: BudgetEntry[];
   legacy: Record<string, number>;
 }
-/** busy: another live run holds the rest of today's allowance. daily: today's allowance is spent. */
 export class BudgetExhaustedError extends Error {
   constructor(
     public code: BudgetErrorCode | VisitorBudgetErrorCode | "run_allowance",
@@ -55,10 +54,9 @@ function dailyCap(scope: BudgetScope): number {
 }
 
 /**
- * What one visitor may use of the demo allowance in a day (VISITOR_DAILY_BUDGET_USD, default $3).
- * A visitor is a browser session (the owner cookie), and a new one costs nothing to get, so this
- * and the one-at-a-time rule keep an ordinary visitor (two tabs, two languages, a reload) from
- * holding the shared pool; they do not stop a script. The daily cap stays the hard ceiling.
+ * A visitor is a browser session (the owner cookie), free to get anew, so this and the
+ * one-at-a-time rule keep an ordinary visitor (two tabs, a reload) from holding the shared pool,
+ * not a script. The daily cap stays the hard ceiling.
  */
 function visitorDailyCap(): number {
   const cap = Number(process.env.VISITOR_DAILY_BUDGET_USD ?? "3");
@@ -66,7 +64,6 @@ function visitorDailyCap(): number {
   return cap;
 }
 
-/** The budget day is the UTC date; it renews at the next 00:00 UTC. */
 export function budgetDay(now: Date): { date: string; resetAt: string } {
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   return { date: now.toISOString().slice(0, 10), resetAt: new Date(next).toISOString() };
@@ -89,11 +86,9 @@ async function legacySpend(scope: BudgetScope, date: string): Promise<number> {
 }
 
 /**
- * Whether one more reservation of `amount` fits today's cap, and if not, why. Unsettled entries
- * younger than a run's time limit belong to live runs ("busy"); everything else, including
- * unsettled entries past the limit, is spend ("daily"). Charges are the same either way.
- * With a `visitor`, it also holds one live entry at most, and starts nothing once what it has
- * spent today reaches its share; the run in flight then ends its day's use.
+ * Unsettled entries younger than a run's time limit belong to live runs ("busy"); everything else,
+ * including unsettled entries past the limit, is spend ("daily"). A `visitor` holds one live entry
+ * at most and starts nothing once its spend today reaches its share.
  */
 export function admission(
   state: BudgetState,

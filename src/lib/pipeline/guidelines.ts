@@ -1,15 +1,12 @@
 /**
- * The review rubric. Every rule points at a clause of a published guideline, so a rejected line can be
- * traced to a sentence a regulator or a streaming platform wrote — not to a rule we invented.
- *
+ * Every rule points at a clause of a published guideline, not at a rule we invented.
  * KMCC = Korea Media & Communications Commission, 『장애인방송 프로그램 제공 가이드라인』 (accessible PDF),
  *        section 2 "화면해설방송", pages 6–10 (printed page numbers, "- 7 -" in the footer). Issued in
  *        2019 by its predecessor, the Korea Communications Commission (KCC).
  *        https://www.kmcc.go.kr/download.do?fileSeq=62457
  * NFLX = Netflix Audio Description Style Guide v2.5.
  *        https://partnerhelp.netflixstudios.com/hc/en-us/articles/215510667
- * Every clause cited below was checked against both texts on 2026-10-03 (KMCC p.8 "움직임과 동시에
- * 화면해설", NFLX §1.2 pronouns, §2.1 on-screen text, §2.5 "title", §5.1 foreshadowing among them).
+ * Every clause cited below was checked against both texts on 2026-10-03.
  */
 export const RULE_IDS = [
   "spoiler",
@@ -42,12 +39,9 @@ export const NFLX_EN = "Netflix Audio Description Style Guide";
 export const GUIDELINE_RULES: GuidelineRule[] = [
   {
     id: "spoiler",
-    // Two halves, two clauses: p.7 holds names and relationships back until the story reveals them;
-    // p.8 and Netflix §5.1 ask for description in step with the picture, not ahead of it. The timing
-    // clauses lead: 3 of the 5 rejections under this rule in the team run 3519ee were lines ahead of
-    // the picture, and the landing's showcase is a skyline named before its cut. Each clause says
-    // which half it covers, because the landing prints the whole citation under a timing rejection
-    // too ("p.7 (characters)" under a skyline read as the wrong clause, QA round 3).
+    // p.7 covers names; p.8 and Netflix §5.1 cover timing. Timing leads: 3 of the 5 rejections under
+    // this rule in team run 3519ee were lines ahead of the picture. Each clause names its half: the
+    // landing prints the whole citation ("p.7 (characters)" under a skyline misread, QA round 3).
     check:
       "Uses a character's name, identity or relationship before it has been spoken or shown in the clip " +
       "at that moment, or describes something before the picture shows it: a line must match the " +
@@ -132,13 +126,11 @@ export const GUIDELINE_RULES: GuidelineRule[] = [
       "listed with the clip, and narration only speaks where none was found: reading on-screen words " +
       "repeats the dialogue only when that speech says the same words in the narration's language; " +
       "subtitles of speech in another language are read, not redundant.",
-    // Two halves, two clauses: p.7 lists what must be described (so a minor detail cannot take the
-    // room of on-screen text or a new place); p.8 lists what needs no description.
-    // The last sentence grounds "the dialogue" in what was measured: on a captioned explainer whose
-    // soundtrack is digital silence from 29 s, a reviewer rejected all 5 caption readings placed
-    // there as repeating "the voiceover" (QA 2026-10-03, run b6e4aa). Subtitles of speech in another
-    // language are read (Netflix §2.2): a listener who does not know that language hears none of it.
-    // Credits come last, as in the writer's order (Netflix §2.5: as time permits, condensed).
+    // "The dialogue" is grounded in what was measured: on a captioned explainer whose soundtrack is
+    // digital silence from 29 s, a reviewer rejected all 5 caption readings placed there as
+    // repeating "the voiceover" (QA 2026-10-03, run b6e4aa). Other-language subtitles are read
+    // (Netflix §2.2); credits come last, as in the writer's order (Netflix §2.5: as time permits,
+    // condensed).
     title: { en: "Redundant or low priority", ko: "중복·덜 중요한 정보" },
     source: {
       en:

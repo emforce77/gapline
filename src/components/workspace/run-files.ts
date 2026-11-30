@@ -9,11 +9,8 @@ import {
 export type RunFileState = "present" | "missing" | "unknown";
 
 /**
- * Whether one result file exists, read with a one-byte range request. Only a 404 means "missing":
- * the media route answers 404 for every file or run that is not there, so a busy 429 or a gateway
- * error must not label a file as never recorded. Busy answers are asked again with the same waits
- * and statuses as every other read of a run (retryTransient); any other answer, or a busy one to the
- * last, leaves the file unknown. A failed connection is thrown, as the other reads do.
+ * Only a 404 means "missing" (the media route's answer for anything not there): a busy 429 or a
+ * gateway error leaves the file "unknown". A failed connection is thrown, as the other reads do.
  */
 export async function probeRunFile(
   url: string,
@@ -59,9 +56,8 @@ export function knownMissingFiles<K extends string>(base: string): ReadonlySet<K
 }
 
 /**
- * Probes each file of a run (name under `base`) and returns the keys found missing. Concurrent calls
- * for one run share a probe; a run whose files all had a clear answer is not probed again, while one
- * with an "unknown" file is, the next time it is asked for.
+ * Concurrent calls for one run share a probe; a run with an "unknown" file is probed again the next
+ * time it is asked for.
  */
 export function probeRunFiles<K extends string>(
   base: string,

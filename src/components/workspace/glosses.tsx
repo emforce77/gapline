@@ -1,10 +1,8 @@
 /**
- * English glosses for the Korean sample results that the landing page and the sample workspace show,
- * keyed by the exact Korean text in the runs' script.json and events.jsonl: the automatic run pinned
- * on 23 Sep 2026 (runtime/projects/tos-opening/runs/20260923t065852164-ko-standard-350b05), another
- * automatic run of that day, and the earlier edited track and its original (edit-6c4ddb3c…,
- * 20260922t051536291-ko-standard-d88b71), still listed as past results. A text without an entry is shown without a gloss; add entries here
- * when the pinned run changes.
+ * English glosses keyed by the exact Korean text in the runs' script.json and events.jsonl: the run
+ * pinned on 23 Sep 2026 (runtime/projects/tos-opening/runs/20260923t065852164-ko-standard-350b05),
+ * another of that day, and the edited track edit-6c4ddb3c… and its original
+ * 20260922t051536291-ko-standard-d88b71. Add entries here when the pinned run changes.
  */
 const EN_GLOSS: Record<string, string> = {
   "거대한 로켓 엔진들이 일제히 화염을 내뿜는다.":
@@ -89,13 +87,11 @@ const EN_GLOSS: Record<string, string> = {
     "Drop the framing and give only the on-screen text itself, as in ‘Simulation ready.’",
 };
 
-/** The English gloss of a Korean line, only for an English page. */
 export function glossFor(text: string, pageLang: string, textLang: string): string | undefined {
   if (pageLang !== "en" || textLang !== "ko") return undefined;
   return EN_GLOSS[text];
 }
 
-/** A gloss under a Korean text on an English page; nothing otherwise. */
 export function Gloss({
   text,
   pageLang,

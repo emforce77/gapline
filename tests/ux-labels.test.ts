@@ -186,7 +186,6 @@ describe("sample run figures", () => {
 });
 
 describe("interface copy", () => {
-  /** Every string in a catalog, however deeply nested. */
   const strings = (value: unknown): string[] =>
     typeof value === "string"
       ? [value]
@@ -207,9 +206,8 @@ describe("interface copy", () => {
   });
 
   /**
-   * What a run does, as the sample's records show it (verification panel, 23 Sep 2026): a silence
-   * can hold several lines, the final check sends lines back rather than fixing all it finds, and an
-   * edit re-voices one line but checks the whole track again.
+   * Verification panel, 23 Sep 2026: a silence can hold several lines, the final check sends lines
+   * back rather than fixing all it finds, an edit re-voices one line but checks the whole track.
    */
   const OVERCLAIM =
     /a line for each|one line per silence|fix(es)? what|re-checks and re-voices|침묵마다|침묵 하나에 한 문장|문제를 고쳐|문제를 고침|그 문장만 다시 검수/i;

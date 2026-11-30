@@ -148,7 +148,6 @@ export async function executeRun(
   return { runId };
 }
 
-/** Starts a run for a project: preparation, budget reservation, the run itself, settlement. */
 export async function startRun(input: {
   projectId: string;
   language: Language;

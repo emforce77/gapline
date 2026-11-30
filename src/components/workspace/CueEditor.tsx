@@ -32,9 +32,8 @@ export interface EditorProps {
   onSaved: (runId: string, runs?: RunListing[]) => Promise<void>;
   onBusy: (busy: boolean) => void;
   /**
-   * Why an edit or a removal would be refused now (the run panel's notice: today's allowance is
-   * spent, or this visitor's other run or edit is going), or null. The server reserves for an edit
-   * what it reserves for a run, so while a run could not start, neither could an edit.
+   * Why an edit or a removal would be refused now, or null. The server reserves for an edit what it
+   * reserves for a run, so while a run could not start, neither could an edit.
    */
   unavailable?: string | null;
 }
@@ -57,12 +56,8 @@ interface EditFailure {
 }
 
 /**
- * "Edit this line", folded until the editor asks for it, so the review history reads first; opening
- * it brings the form into view and puts the caret in its words. "Remove this line" sits beside it
- * for a line in the track, not inside it. While either request runs, both are locked; while one
- * would be refused (`unavailable`), the reason shows first and both are locked too, a draft kept.
- * Only the latest request's error shows: starting an edit or a removal clears the one before.
- * Escape folds the form again (its draft stays).
+ * Folded until asked for, so the review history reads first. While either request runs, or one
+ * would be refused (`unavailable`), edit and removal are both locked; a draft is kept.
  */
 export function EditLine(props: EditorProps) {
   const { t } = useI18n();

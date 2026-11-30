@@ -13,7 +13,6 @@ export class ServiceError extends Error {
   }
 }
 
-/** The model answered, but not in a form the pipeline can use. */
 export class ModelOutputError extends Error {}
 
 /** An uploaded file that cannot become a clip; the code goes to the browser, the message to the log. */
@@ -27,7 +26,6 @@ export class UploadError extends Error {
   }
 }
 
-/** 429 and 5xx are worth another try later; other statuses are not. */
 export function retryableStatus(status: number): boolean {
   return status === 429 || status >= 500;
 }
@@ -46,7 +44,6 @@ export function notBilledStatus(status: number): boolean {
   );
 }
 
-/** A failed Speech-to-Text or Text-to-Speech request that cost nothing (notBilledStatus). */
 export function refusedUnbilled(error: unknown): boolean {
   return (
     error instanceof ServiceError && error.status !== undefined && notBilledStatus(error.status)

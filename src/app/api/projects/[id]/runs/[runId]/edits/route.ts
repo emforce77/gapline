@@ -19,14 +19,9 @@ const BUDGET_MESSAGE = {
 } as const;
 
 /**
- * One edit of a finished result, made as a new result that preserves it: new words or a new start for
- * one line (EditSchema's text form), an addition for a missing moment, or the removal of one line ({ cueId, action: "remove" }).
- * A saved edit answers 201 with EditSaved: the new run's id and the viewer's runs as this instance
- * reads them after the save, so the page never depends on a later list another instance may not
- * see yet. Errors carry a stable `error` code. `message` is kept for the current editor UI; for
- * failures that are not the editor's to fix it is a fixed sentence, and `cause` gives the
- * underlying code. Sending the same requestId again answers the saved run, 409 `running` while it
- * is being made, or makes a failed attempt again.
+ * A saved edit answers with the viewer's runs as this instance reads them after the save, so the
+ * page never depends on a later list another instance may not see yet. Resending a requestId
+ * answers the saved run, 409 `running` while it is being made, or makes a failed attempt again.
  */
 export async function POST(
   request: Request,

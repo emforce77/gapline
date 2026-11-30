@@ -9,19 +9,13 @@ import { glossFor } from "@/components/workspace/glosses";
 const RULES = new Map(GUIDELINE_RULES.map((r) => [r.id, r]));
 
 /**
- * A version the final check sent back. Only a version that passed review is ever voiced, and the
- * final check's verdict replaces the review of the version it fails (run.ts, fix stage), so a voiced
- * version with a failing review is one the final check rejected.
+ * Only a version that passed review is ever voiced, and the final check's verdict replaces the
+ * review it fails (run.ts, fix stage), so a voiced version with a failing review was sent back.
  */
 export function sentBackByFinalCheck(version: CueVersion): boolean {
   return version.voice !== undefined && version.review?.pass === false;
 }
 
-/**
- * The line the landing walks through: the earliest shipped line the final check sent back, else the
- * earliest shipped line rejected at least once (rewritten by Gapline, or on an edited track by hand),
- * else the earliest line rejected at all.
- */
 export function featuredLine(cues: Cue[]): Cue | null {
   const byTime = [...cues].sort((a, b) => a.start - b.start);
   const shipped = byTime.filter((c) => c.status === "fits");
@@ -35,9 +29,8 @@ export function featuredLine(cues: Cue[]): Cue | null {
 }
 
 /**
- * A version's violations, one group per quoted words. The reviewer lists every rule a phrase breaks,
- * so one problem (a skyline named before it is on screen) can come back under two rules; the story
- * tells it once, with every rule and clause it breaks.
+ * One group per quoted words: the reviewer lists every rule a phrase breaks, so one problem can
+ * come back under two rules, and the story tells it once.
  */
 export function problems(violations: Violation[]): Violation[][] {
   const byQuote = new Map<string, Violation[]>();
@@ -48,7 +41,6 @@ export function problems(violations: Violation[]): Violation[][] {
   return [...byQuote.values()];
 }
 
-/** What became of a rejected version, told by who made the next one; null when nothing follows. */
 export function nextStep(
   version: CueVersion,
   next: CueVersion | undefined,
@@ -69,7 +61,6 @@ function Text({ text, lang, textLang }: { text: string; lang: UiLang; textLang: 
   );
 }
 
-/** Every version of one real line, with the rule each rejection cites, down to the voiced length. */
 export function RejectionStory({
   cue,
   language,

@@ -32,10 +32,8 @@ const LIST_LAG_DELAYS_MS: readonly number[] = [1_500, 3_000];
 /** After the allowance renews (resetAt), whether a run can start is asked again this much later. */
 const RENEWAL_GRACE_MS = 5_000;
 /**
- * While a run cannot start because another is going (this visitor's own, visitor_busy; or other
- * visitors', budget_busy), whether one can is asked again: first after FIRST (a run of this page's
- * that just ended holds its visitor busy until its charge is settled, a second or so later), then
- * every AGAIN until the answer changes.
+ * Busy (visitor_busy, budget_busy) rechecks: first after FIRST (a run that just ended holds its
+ * visitor busy until its charge is settled, a second or so later), then every AGAIN.
  */
 const BUSY_RECHECK_FIRST_MS = 3_000;
 const BUSY_RECHECK_AGAIN_MS = 15_000;
@@ -85,10 +83,8 @@ export interface LiveRunHandlers {
 }
 
 /**
- * Starts live runs and keeps following them when the stream drops or the page reloads, by polling
- * the run's saved events. Also reports the viewer's other unfinished runs and edits and whether a
- * new run could start now. Handlers are read at call time, so the caller may pass fresh closures
- * each render. `ignoredRunId`: a ?run= the server already found missing, so it is not followed.
+ * Handlers are read at call time, so the caller may pass fresh closures each render.
+ * `ignoredRunId`: a ?run= the server already found missing, so it is not followed.
  */
 export function useLiveRun({
   projectId,
@@ -152,10 +148,8 @@ export function useLiveRun({
   }, []);
 
   /**
-   * Asks now whether a run or edit could start, after one of this page's edits ended (saved, or
-   * stopped after a reload). An edit found after a reload reads as over a moment before its charge
-   * is settled, so a busy answer then is the first of a new series (asked again after
-   * BUSY_RECHECK_FIRST_MS), not the next one of the series its going held.
+   * After one of this page's edits ended: one found after a reload reads as over a moment before
+   * its charge is settled, so a busy answer then starts a new series (BUSY_RECHECK_FIRST_MS).
    */
   const recheckStatus = useCallback(() => {
     if (renewal.current !== null) window.clearTimeout(renewal.current);
@@ -164,7 +158,6 @@ export function useLiveRun({
     refreshStatus();
   }, [refreshStatus]);
 
-  /** Lists the viewer's unfinished runs and edits, leaving out the run that just ended. */
   const showUnfinished = useCallback((list: RunList, endedRunId: string | null) => {
     // A run this page just saw end cannot still be going, whatever a lagging read says.
     setActive(list.active.filter((a) => a.runId !== endedRunId));
@@ -206,7 +199,6 @@ export function useLiveRun({
     [projectId, refreshStatus, showUnfinished],
   );
 
-  /** Polls a run's saved events until it is done, failed or interrupted. */
   const poll = useCallback(
     (runId: string) => {
       let failures = 0;
@@ -407,16 +399,13 @@ export function useLiveRun({
   };
 }
 
-/** The shared allowance or this visitor's share is spent for today: it renews at resetAt. */
 function isDailyRefusal(status: LiveStatus): boolean {
   return status.reason === "budget_daily" || status.visitor === "visitor_daily";
 }
 
 /**
- * When to ask /api/live-status again after `status`, in ms, or null when there is no need: at the
- * renewal for a daily refusal; for a busy one, soon after the first such answer and then less often
- * (`busyAnswers`: busy answers in a row before this one), but not while the page follows a run of
- * its own (`following`), whose end asks anyway.
+ * `busyAnswers`: busy answers in a row before this one. A busy answer gets null while the page
+ * follows a run of its own (`following`), whose end asks anyway.
  */
 export function statusRecheckMs(
   status: LiveStatus,

@@ -41,8 +41,7 @@ it("records a generate run in the index when it starts and when it finishes", as
       new Response(
         `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(data) }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 100, thoughtsTokenCount: 0, totalTokenCount: 200 } })}\n\n`,
       );
-    // Speech fills the clip, so there is no silence to write for: hear, watch, mix, done. Every
-    // request is answered here; none leaves the machine.
+    // Speech fills the clip, so there is no silence to write for: hear, watch, mix, done.
     const handler = async (url: string) => {
       if (url.includes("us-speech.googleapis.com"))
         return Response.json({

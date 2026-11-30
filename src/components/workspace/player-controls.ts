@@ -1,25 +1,17 @@
 /**
- * The player's keyboard and position-slider rules, kept apart from the DOM so they can be tested.
- *
- * The slider "holds" while it has focus that did not come from a pointer press on it (Tab, a
- * screen reader moving focus), or once its own keys move it: during playback it then reports the
- * spot the viewer last set instead of following the film. A value that moves with the film is
- * spoken on every change (Orca: about 4 times a second), over the description. `:focus-visible`
- * cannot tell these apart: Chromium treats a screen reader's button press like a mouse click, so
- * focus it moves afterwards does not match. A pointer press on the slider lets the thumb follow the
- * film again.
+ * The slider "holds" (reports the viewer's last spot, not the film) because a value moving with the
+ * film is spoken on every change (Orca: about 4 times a second). `:focus-visible` cannot tell a
+ * screen reader's focus from a pointer's: Chromium treats its button press like a mouse click.
  */
 
-/** Arrow keys on the position slider move this far (Shift: five times as far). */
 const SEEK_KEY_SECONDS = 1;
 const SEEK_KEY_SHIFT_FACTOR = 5;
 /** Page Up and Page Down move a tenth of the film, as a range input does on its own. */
 const SEEK_PAGE_FRACTION = 0.1;
 
 /**
- * Where a key on the position slider takes the film, counted from where the film is now (the
- * slider's own value may be a held, older spot), or null for a key the slider has no use for.
- * Not clamped; the player clamps to the film.
+ * Counted from where the film is now (the slider's own value may be a held, older spot); null for a
+ * key the slider has no use for. Not clamped: the player clamps to the film.
  */
 export function seekKeyTarget(
   key: string,
@@ -59,7 +51,6 @@ export function seekFromHold(next: number, held: number, now: number, duration: 
   return now + (next - held);
 }
 
-/** What changes whether the slider holds, and where. */
 export type SliderHoldEvent =
   | { type: "focus"; byPointer: boolean; at: number }
   | { type: "press" }
@@ -86,15 +77,12 @@ export function nextSliderHold(hold: number | null, event: SliderHoldEvent): num
   }
 }
 
-/** Where the slider stands: the held spot during playback, otherwise the film's position. */
 export function sliderPosition(time: number, hold: number | null, playing: boolean): number {
   return playing && hold !== null ? hold : time;
 }
 
-/** The focused element, as far as the player's letter keys and Space care. */
 export interface FocusedControl {
   tag: string;
-  /** An input's type, e.g. "range". */
   type?: string;
   editable: boolean;
 }

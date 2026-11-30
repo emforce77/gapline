@@ -13,7 +13,6 @@ export function narrationText(cues: Cue[]): TimedText[] {
     }));
 }
 
-/** The speech recognized in the clip, as timed text. */
 export function speechText(speech: SpeechSegment[]): TimedText[] {
   return speech.map((s) => ({ start: s.start, end: s.end, text: s.text }));
 }

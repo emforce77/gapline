@@ -10,7 +10,6 @@ interface Span {
   end: number;
 }
 
-/** Overlapping spans merged into one, sorted by start. */
 export function mergeSpans(spans: Span[]): Span[] {
   const sorted = [...spans].sort((a, b) => a.start - b.start);
   const merged: Span[] = [];
@@ -22,10 +21,6 @@ export function mergeSpans(spans: Span[]): Span[] {
   return merged;
 }
 
-/**
- * Windows where narration may speak: the clip minus speech and protected sounds,
- * each blocked span widened by the guard, keeping only windows long enough to use.
- */
 export function findGaps(map: DialogueMap, clipSeconds: number): Gap[] {
   const blocked = mergeSpans(
     [...map.speech, ...map.sounds.filter((s) => s.kind === "protect")].map((s) => ({
@@ -49,10 +44,7 @@ export const LITTLE_ROOM_MIN_SECONDS = 3;
 /** ...or below this share of the clip (QA clips with 5.5-14.7% room are flagged, 26%+ are not). */
 export const LITTLE_ROOM_SHARE = 0.15;
 
-/**
- * Total speakable room and whether it is too little for meaningful description. Pure, so the
- * browser can warn from a saved analysis before any paid run.
- */
+/** Pure, so the browser can warn from a saved analysis before any paid run. */
 export function assessRoom(
   gaps: Gap[],
   clipSeconds: number,

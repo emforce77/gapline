@@ -1,10 +1,7 @@
 /**
- * ?run=<id> names the result or live run on screen, so a reload, a bookmark or a shared link comes
- * back to it. A narration language and density with no result yet are named instead by
- * ?narration=<en|ko>&density=<standard|brief>, so a reload keeps that choice too. Written with the
- * native history API, which Next's router follows without a request
- * (node_modules/next/dist/docs/01-app/01-getting-started/04-linking-and-navigating.md, "Native
- * History API").
+ * ?run=<id> names the result on screen, or ?narration=&density= a setting with no result yet, so a
+ * reload or shared link comes back to it. Native history API: Next's router follows it without a
+ * request (node_modules/next/dist/docs/01-app/01-getting-started/04-linking-and-navigating.md).
  */
 import type { Density, Language } from "@/lib/pipeline/schemas";
 
@@ -31,10 +28,9 @@ export function settingInParams(params: Record<string, string | string[] | undef
 }
 
 function replaceSearch(change: (params: URLSearchParams) => void) {
-  // Deferred to after the current effects: on mount the page's effects run before Next's router
-  // patches history (its own effect, an ancestor's), and a native replaceState(null) there wiped
-  // Next's state for this entry, so Back to it kept the previous page on screen. The address is
-  // read when the write happens, so two changes in one turn both apply.
+  // Deferred: on mount the page's effects run before Next's router patches history, and a
+  // replaceState there wiped Next's state for this entry (Back kept the previous page on screen).
+  // The address is read when the write happens, so two changes in one turn both apply.
   queueMicrotask(() => {
     const url = new URL(window.location.href);
     change(url.searchParams);

@@ -23,11 +23,8 @@ function fail(status: number, body: ApiErrorBody<RequestErrorCode | RunErrorCode
 }
 
 /**
- * Finished runs this viewer may see (on the sample: the public ones and their own), plus the
- * viewer's own runs (`active`) and edits (`edits`, ActiveEdit) that are still going, to resume
- * after a reload. The workspace asks for this list when it opens, so a viewer without a session
- * gets one here: an edit's answer comes only when the edit ends, too late to carry the cookie
- * that makes the result theirs if the page was closed meanwhile.
+ * A viewer without a session gets one here, when the workspace opens: an edit's answer comes only
+ * when the edit ends, too late to carry the cookie that makes the result theirs if the page closed.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -47,11 +44,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 }
 
 /**
- * Reserves budget, then starts a run and streams its events as Server-Sent Events. A refused
- * reservation is a JSON 429 (budget_busy / budget_daily / visitor_busy / visitor_daily), before any
- * stream. A viewer whose run of this clip is still going gets 409 run_active naming it, instead
- * of a second paid run. The run keeps going if the viewer disconnects; they can find it again in
- * GET `active`.
+ * A refused reservation is a JSON 429 before any stream. The run keeps going if the viewer
+ * disconnects; they can find it again in GET `active`.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

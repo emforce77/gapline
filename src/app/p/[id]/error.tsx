@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { asUiLang, dictionary, type UiLang } from "@/i18n";
 
-/** A workspace that failed to render: say so, keep the error in the console, offer a retry. */
 export default function WorkspaceError({
   error,
   retry,

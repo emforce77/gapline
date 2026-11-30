@@ -1,14 +1,6 @@
 /**
- * Records the app scenes (beats.ts) in Chrome at 2× device scale (2880×1320 frames from a 1440×660
- * viewport), in the film's language (the scene_lang cookie), timed by the caption plan for that
- * language. Requests that would start a paid run or edit are aborted; if any was attempted the
- * recording fails.
- *
- * A scene that plays the film keeps the page's media log and the box of the film's picture in the
- * player: the builder lays the film itself over that box from the moment the page showed its first
- * frame. Playback that stalls (presented frames more than 0.15 s apart) fails the recording unless
- * that laid film covers the stretch; then it is only reported.
- *
+ * In the film's language (the scene_lang cookie); paid run or edit requests are aborted and fail
+ * the recording, as does a playback stall the film laid over the player does not cover.
  * Output: runtime/demo-v3/<lang>/rec/{frames/*.jpg, frames.json, beats.json}
  */
 import { mkdir, rm, writeFile } from "node:fs/promises";
@@ -72,10 +64,9 @@ export interface LiveAllowance {
 }
 
 /**
- * The stamp of the first screencast frame stamped after wall time `after`. A frame stamped just
- * before can still show the page as it was: in the 2026-09-23 recording, the frame stamped 7 ms
- * before the replay's setup returned (two animation frames after the reset stage list was
- * committed) still showed the finished run, and the next one, stamped 63 ms after, the reset list.
+ * A frame stamped just before `after` can still show the old page: on 2026-09-23 one stamped 7 ms
+ * before the replay's setup returned still showed the finished run; the next, 63 ms after, the
+ * reset list.
  */
 export async function frameAfter(frames: Frame[], after: number): Promise<number> {
   const until = Date.now() + NEXT_FRAME_TIMEOUT_MS;

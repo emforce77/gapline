@@ -1,7 +1,6 @@
 /**
- * The play / pause mark for the landing's seven seconds and the workspace player. Drawn rather than
- * typed: no web font in the stack has a heavy pause glyph (❚❚), so a typed one came from whatever
- * symbol font the system had.
+ * Drawn rather than typed: no web font in the stack has a heavy pause glyph (❚❚), so a typed one
+ * came from whatever symbol font the system had.
  */
 export function PlayIcon({ pause }: { pause: boolean }) {
   return (

@@ -1,8 +1,6 @@
 /**
- * "compare": the deck's benchmarking table (vendor pages and code read 23 Sep 2026, from
- * scripts/deck/facts.ts), every column, Gapline's own "No" included. The other tools come in first;
- * Gapline's row lights with the second sentence. Support is written as a word, never a symbol: the
- * film's fonts have no check marks.
+ * "compare": the deck's table (scripts/deck/facts.ts), every column, Gapline's own "No" included.
+ * Support is written as a word, never a symbol: the film's fonts have no check marks.
  */
 import type { Language } from "../../../src/lib/pipeline/schemas";
 import type { Support } from "../../deck/facts";

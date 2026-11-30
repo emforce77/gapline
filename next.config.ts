@@ -5,12 +5,9 @@ import { MAX_UPLOAD_BYTES } from "./src/lib/api-contract";
 const MULTIPART_ENVELOPE_BYTES = 64 * 1024;
 
 /**
- * Everything the app loads is its own: scripts, styles, fonts and media under this origin, object
- * URLs for the picked file's length check and the generated caption tracks, inline styles, and the
- * root layout's inline load-failure watcher (a nonce would need every page rendered with it, so
- * scripts keep 'unsafe-inline'; Next's guide, "Without Nonces"). React in development needs eval.
- * No page may be framed by another site: nothing frames Gapline, and a framed page could be
- * clicked through unseen.
+ * blob: serves the picked file's length check and the generated caption tracks. Scripts keep
+ * 'unsafe-inline' for the root layout's inline load-failure watcher (a nonce would need every page
+ * rendered with it; Next's guide, "Without Nonces"). React in development needs eval.
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -30,10 +27,7 @@ const SECURITY_HEADERS = [
   { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
   // For browsers without frame-ancestors.
   { key: "X-Frame-Options", value: "DENY" },
-  // Every answer names its type; a VTT or JSON file is never run as a script.
   { key: "X-Content-Type-Options", value: "nosniff" },
-  // A link out (the footer's sources) tells the other site only that it came from Gapline, never
-  // which clip or result was open.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
 

@@ -16,10 +16,8 @@ import "@/styles/timeline.css";
 const LOAD_FAILURE_ID = "load-failure";
 
 /**
- * Runs before the app's own scripts: when one of the page's files under /_next/static/ fails (Cloud
- * Run answers 429 when it is busy), React never wakes up and every button is dead. The page then
- * says so and offers a reload instead of looking ready. Resource errors do not bubble, so the
- * listener captures them on window.
+ * Runs before the app's scripts: a failed file under /_next/static/ (Cloud Run answers 429 when
+ * busy) leaves every button dead. Resource errors do not bubble, so the listener captures them.
  */
 const WATCH_LOAD_FAILURES = `addEventListener("error", function (event) {
   var el = event.target;

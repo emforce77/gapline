@@ -10,9 +10,8 @@ export function settingKey(run: { language: string; density: string }): string {
 }
 
 /**
- * The version shown for a narration language and density: the one chosen for that pair on this page
- * (a pick, a save, a finished run, the link), else the sample's pinned run for that language, the
- * one the landing page and the film describe, else the newest result.
+ * The version chosen for this pair on this page, else the sample's pinned run for that language
+ * (the one the landing page and the film describe), else the newest result.
  */
 export function shownRun(
   runs: RunListing[],
@@ -29,7 +28,6 @@ export function shownRun(
   );
 }
 
-/** What the page has shown of a run: how many saved events, and whether it was finished. */
 export interface ShownSnapshot {
   events: number;
   done: boolean;
@@ -62,10 +60,8 @@ export function listingFromView(view: RunView, createdAt: string): RunListing | 
 }
 
 /**
- * The run list after a followed run finished as `finishedRunId`, and that run's listing (null when
- * neither the list nor the page has it). `list` is the refreshed list, or null when it did not load
- * (then `runs`, as before). A run the page watched finish (`watched`) is shown even when the list
- * does not have it yet: its listing is built from the view and added.
+ * `list` is the refreshed list, or null when it did not load. A run the page watched finish is
+ * shown even when the list does not have it yet: its listing is built from the view.
  */
 export function listAfterRun(
   list: RunListing[] | null,
@@ -84,10 +80,8 @@ export function listAfterRun(
 const MS_PER_SECOND = 1_000;
 
 /**
- * How long a live run has been going at wall time `now` (ms): its latest event's time plus the wall
- * time since that event arrived (`anchor`), and never less than the time since it started
- * (`startedAt`, the server's clock, when known), since a run followed after a reload may not have
- * logged an event for a while.
+ * Seconds at wall time `now` (ms); never less than the time since `startedAt` (server clock), since
+ * a run followed after a reload may not have logged an event for a while.
  */
 export function runClockSeconds(
   anchor: { wall: number; t: number },

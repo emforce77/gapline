@@ -7,11 +7,7 @@ const MAJOR_TICK_SECONDS = 10;
 /** The landing shows one sample timeline; its caption names the figure for screen readers. */
 const CAPTION_ID = "sample-timeline-caption";
 
-/**
- * The landing's large timeline of the sample: picture, dialogue, and every room to speak with the
- * narration placed inside it, at their recorded times. Row labels carry the counts, so the picture
- * explains itself. Static: it is a figure, the workspace has the interactive one.
- */
+/** Static: it is a figure, the workspace has the interactive one. */
 export function TimelinePreview({
   clipSeconds,
   stripUrl,

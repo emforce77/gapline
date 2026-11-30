@@ -1,21 +1,6 @@
 /**
- * Records the demo-day film's app chapters from the live service, in real time, picture and
- * sound: `npm run demo-day -- record [--fresh] [--only id,id] [--dry]`.
- *
- * Consecutive app chapters of talk.ts form one take; slide chapters are added by build.ts. Each
- * beat's action runs as the beat starts, and the beat lasts as long as its planned speech (or the
- * film sound it leaves room for), or longer when the app takes longer. Every take starts with the
- * sync marker and writes a log of wall-clock times next to it.
- *
- * Spending: Generate on the upload and the two edit submissions are the only paid requests. The
- * owner's cap for this film is US$1.50 (2026-11-28); a full take spent about US$0.29 (run 0.281,
- * saved edit 0.009, measured 2026-11-28), so the
- * recorder refuses to start more than MAX_PAID_CALLS paid requests in one invocation. `--dry`
- * aborts every paid request to test the flow for free.
- *
- * The browser profile lives in runtime/demo-day/profile so the upload stays owned across runs
- * (the app ties uploads to its owner cookie): record the result chapters again without uploading
- * and generating again. `--fresh` starts from a new profile, a new visitor.
+ * Owner's cap US$1.50; a full take spent about US$0.29 (run 0.281, saved edit 0.009, 2026-11-28).
+ * The profile persists since the app ties uploads to its owner cookie; `--fresh` is a new visitor.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

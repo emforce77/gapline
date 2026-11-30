@@ -1,7 +1,6 @@
 /**
- * Every number the film prints or says. The sample's numbers come from the one automatic run that
- * runtime/showcase.json pins for the app, the film and the deck (scripts/deck/data/sample.ts); outside
- * facts (court, hand-made cost, the tools compared) from scripts/deck/facts.ts with their sources.
+ * Every number the film prints or says: the sample's from the run runtime/showcase.json pins
+ * (scripts/deck/data/sample.ts), outside facts from scripts/deck/facts.ts with their sources.
  */
 import { readFileSync } from "node:fs";
 import { MAX_UPLOAD_SECONDS } from "../../src/lib/api-contract";
@@ -38,7 +37,6 @@ export const GEMINI_NAME = "Gemini 3.8 Flash";
 if (!MODELS.flash.endsWith("gemini-3.8-flash"))
   throw new Error(`the film names ${GEMINI_NAME} but the app uses ${MODELS.flash}`);
 
-/** When the evaluation ran, from its own summary. */
 const evaluatedAt = new Date(
   JSON.parse(readFileSync(`${REPO}/runtime/evaluation/summary.json`, "utf8")).at as string,
 );

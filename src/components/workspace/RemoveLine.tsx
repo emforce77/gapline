@@ -11,9 +11,8 @@ import { postEdit, STILL_RUNNING } from "./edit-request";
 import { reviewStep, useElapsedSeconds } from "./use-elapsed";
 
 /**
- * "Remove this line", with a confirmation step. A removal makes a new result without the line: the
- * other lines keep their audio, and the final check runs again on what remains. Escape, like
- * "Keep it", closes the question.
+ * A removal makes a new result without the line: the other lines keep their audio, and the final
+ * check runs again on what remains.
  */
 export function RemoveLine({
   projectId,

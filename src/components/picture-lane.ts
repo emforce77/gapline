@@ -7,10 +7,9 @@ export interface PictureSlot {
 }
 
 /**
- * The picture lane as a filmstrip: as many whole frames as fit the lane at its height, each the
- * strip thumbnail at the slot's middle moment, so the frames stay aligned with the ruler. The strip
- * (ingest.ts writeStrip) is one row of ceil(clip / step) thumbnails at the clip's own shape; each is
- * scaled to cover its slot, cropping at most about half a slot, never stretched.
+ * Each frame is the strip thumbnail (one row of ceil(clip / step), ingest.ts writeStrip) at the
+ * slot's middle moment, so frames stay aligned with the ruler; each is scaled to cover its slot,
+ * cropping at most about half a slot, never stretched.
  */
 export function pictureSlots({
   laneWidth,

@@ -1,8 +1,4 @@
-/**
- * "stakes": why now (the Supreme Court ruling and what hand-made description costs), and
- * "constraint": the sample's 65 seconds as Gapline sees them (deck slide 4), built up in the order the
- * captions name them: word timings, then the usable silences, then Gapline's lines inside them.
- */
+/** "stakes" (why now) and "constraint" (the sample's 65 seconds, as on deck slide 4). */
 import { MIN_GAP_SECONDS, SPEECH_GUARD_SECONDS } from "../../../src/lib/pipeline/gaps";
 import { HAND_MADE, LAWSUIT } from "../../deck/facts";
 import { thumbTimes } from "../../deck/stills";

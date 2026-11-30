@@ -29,20 +29,9 @@ function matchesEtag(header: string | null, etag: string): boolean {
 }
 
 /**
- * Serves a project's media with HTTP Range support (video seeking needs it). A run's files are
- * served only to viewers who may see that run (another viewer's run on the sample is not found).
- *
- * How long the browser may keep a file depends on who may see it:
- * - A run on the sample that no visitor made (a curated result) is open to everyone, and its files
- *   never change under their URL (a run writes its result once), so they are kept for a year.
- * - The sample's own clip, strip and poster are open to everyone but rewritten in place when the
- *   sample is prepared again, so the browser checks them each time.
- * - An upload's files and a visitor's own runs are reachable only with the owner cookie. The
- *   browser's cache is not keyed on the cookie, and the cookie lasts 30 days or until it is cleared,
- *   so a kept copy would outlive it. They are revalidated on every use instead: the ETag check runs
- *   after the access check, so the browser reuses its copy (304) only while the cookie still opens
- *   the file, and gets 404 once it no longer does.
- * Every answer is `private`, so no shared cache keeps any of them.
+ * Range support is for video seeking. A curated sample run never changes under its URL, so it is
+ * kept a year; the sample's media is rewritten in place, and the browser cache is not keyed on the
+ * owner cookie, so the rest is revalidated and the ETag check runs after the access check.
  */
 export async function GET(
   request: Request,

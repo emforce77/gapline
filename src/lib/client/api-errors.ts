@@ -1,6 +1,4 @@
 /**
- * Turns API error codes (src/lib/api-contract.ts) into catalog sentences that say what happened and
- * what to do next. Pure functions: the workspace and the upload card call them, and tests pin them.
  * Raw server text never reaches here; the run id is the reference that finds it in the server log.
  */
 import { fill, type UiLang } from "@/i18n";
@@ -115,7 +113,6 @@ export function formatReset(
   return { time, wait };
 }
 
-/** Reads a POST /api/projects answer for a file of `fileBytes`: the new project id, or the failure. */
 export function readUploadResponse(
   response: { status: number; contentType: string; text: string },
   fileBytes: number,
@@ -192,12 +189,7 @@ function hasNoRetryText(code: RunFailureCode, t: Dictionary): code is NoRetryCod
   return Object.hasOwn(t.live.noRetry, code);
 }
 
-/**
- * The sentence for a run that did not start or did not finish. Daily refusals (the shared allowance,
- * or this visitor's share of it) name the renewal time; other failures after the run started carry
- * the run id as a reference for the server log.
- * A code that may or may not repeat follows the run's `retryable` flag, like the page's retry button.
- */
+/** A code that may or may not repeat follows the run's `retryable` flag, like the retry button. */
 export function runErrorMessage(
   failure: RunFailure,
   t: Dictionary,
@@ -238,10 +230,8 @@ const START_REFUSAL_CODES: readonly RunFailureCode[] = [
 ];
 
 /**
- * The sentence for a start the server refused before any stream. An answer without the API's JSON
- * came from the platform in front of it: busy when it says to retry, otherwise the run did not start.
- * A failure code the run catalog words as a run that stopped ("internal", a failed model or media
- * step) is said as a run that did not start.
+ * An answer without the API's JSON came from the platform in front of it. A code the run catalog
+ * words as a run that stopped ("internal", a failed model or media step) is said as not started.
  */
 export function refusedStartMessage(
   refusal: { body: Partial<ApiErrorBody>; transient: boolean },
@@ -291,10 +281,8 @@ export function liveStatusNotice(
 }
 
 /**
- * What the upload card says when /api/live-status refuses a run: the shared allowance in the upload
- * card's own words (a clip can still be uploaded and generated later), else this visitor's own limit
- * in the workspace's words, so the landing page and the workspace name it alike; null when a run
- * could start.
+ * The shared allowance in the upload card's own words (a clip can still be uploaded and generated
+ * later); this visitor's own limit in the workspace's words, so both pages name it alike.
  */
 export function uploadStatusNotice(
   status: LiveStatus,

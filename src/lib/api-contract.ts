@@ -1,5 +1,4 @@
 /**
- * What the browser and the API agree on: upload limits, stable error codes and response shapes.
  * No server imports here, so client components can import it. Full error details stay in the
  * server log; payloads carry only a code (and numbers the client needs to explain it).
  */
@@ -68,7 +67,6 @@ export type RequestErrorCode =
   // names it (runId, language, density) so the page can follow it instead of paying for a second.
   | "run_active";
 
-/** JSON body of every error response from the API. */
 export interface ApiErrorBody<Code extends string = string> {
   error: Code;
   maxBytes?: number;
@@ -114,7 +112,6 @@ export interface ActiveRun {
  */
 export interface ActiveEdit {
   runId: string;
-  /** The result the edit was made from. */
   baseRunId: string;
   cueId: string;
   action: "rewrite" | "remove" | "add";

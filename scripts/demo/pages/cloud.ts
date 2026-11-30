@@ -1,12 +1,7 @@
 /**
- * "cloud": the one Cloud Run service a clip passes through, drawn in hairlines. The service's outline
- * draws first; then one line runs through the run's stages in order, each stage lighting as the line
- * reaches it, with the Google model it calls under its name and the two loops that send a line back;
- * then Cloud Storage under the service and the progress stream back to the browser; last, how it
- * ships (Cloud Build into Artifact Registry) and where the Gemini API key lives. No looping
- * pulses: every mark is drawn once and stays fixed while it is read.
- * Settings come from deploy/cloud-run.sh (via the deck's data/deploy.ts); the Gemini access wording is
- * GEMINI_ACCESS_LABEL (src/lib/models.ts), the one place it may change.
+ * "cloud": no looping pulses; every mark is drawn once and stays fixed while it is read. Settings
+ * come from deploy/cloud-run.sh (via the deck's data/deploy.ts); the Gemini access wording only
+ * from GEMINI_ACCESS_LABEL.
  */
 import type { Language } from "../../../src/lib/pipeline/schemas";
 import { SPEC } from "../../deck/data/deploy";
@@ -21,7 +16,6 @@ const M = STAGE.margin;
  */
 const BOX = { x: 470, y: 150, w: STAGE.w - M - 470, h: 490, r: 14 };
 const LINE_Y = BOX.y + 260;
-/** The browser lists what a viewer does there, one word a line. */
 const BROWSER = { x: M, y: LINE_Y - 84, w: 206, h: 168 };
 /** Loops leave a stage and come back to an earlier one: over the names, or under the services. */
 const LOOP_GAP = { over: 58, under: 60 };

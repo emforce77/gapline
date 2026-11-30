@@ -1,7 +1,5 @@
 /**
  * Scores gap detection on a sample against its subtitles (independent human timing).
- * In:  <DATA_DIR>/projects/<id>/analysis.json (recognized speech) and runtime/samples/<id>/dialogue-truth.json
- * Out: runtime/measure/gaps-<id>.json and a printed summary.
  * Subtitles mark dialogue only to about ±0.3 s and omit untranslated radio chatter, so read precision as a
  * lower bound; the safety number is how much subtitled dialogue falls inside a narration gap.
  */

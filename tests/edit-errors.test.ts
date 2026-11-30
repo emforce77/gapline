@@ -75,8 +75,7 @@ describe("editErrorMessage", () => {
   });
 
   it("says how long the words ran, how much to cut, and the latest start that fits", () => {
-    // Room from 54.2 s: 2.8 s. Spoken 3.06 s: cut 0.26 s; starting by 53.94 s would fit, but the
-    // line cannot start before 53.97 s, so no earlier start is offered.
+    // 3.06 s would fit from 53.94 s, but the line cannot start before 53.97 s: no earlier start.
     const near = { error: "too_long", spokenSeconds: 3.06 };
     assert.equal(
       editErrorMessage(near, placement, en, "en").text,
