@@ -1,6 +1,7 @@
 /**
- * A line longer than its beat holds the beat's last frame, so no line runs into the next beat or
- * over film sound the talk stays quiet for. The sample and voice stay in runtime/ (gitignored).
+ * The voiced copy is what the presenter rehearses with (owner, 2026-12-01), so it keeps the
+ * presentation film's timeline and the rehearsal copy's lines on screen: a line longer than its
+ * beat delays the next line, never the film. The sample and voice stay in runtime/ (gitignored).
  */
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -8,18 +9,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join, resolve } from "node:path";
 import {
-  capturedFps,
   ffmpeg,
   integratedLoudness,
-  joinClips,
   soundSeconds,
   streamSeconds,
-  toFrame,
   type Loudness,
 } from "./film-media";
-import { assLabels, sentences, type Label } from "./film-text";
-import { FPS, SAMPLE_RATE } from "./screen";
-import { BEAT_GAP_SECONDS, TALK } from "./talk";
+import { sentences } from "./film-text";
+import { SAMPLE_RATE } from "./screen";
+import { BEAT_GAP_SECONDS, TALK, WORDS_PER_SECOND } from "./talk";
 
 const VOICE = resolve("runtime/demo-day/voice");
 const PYTHON = join(VOICE, ".venv/bin/python");
@@ -34,11 +32,6 @@ const SAMPLE_EDGE_DB = -45;
 const VOICE_SHARDS = 3;
 /** The voice starts this long after its beat, once the beat's action has begun. */
 const VOICE_LEAD_SECONDS = 0.15;
-/**
- * On a deck page the silence after a line is cut down to the breath plus this much: a still with
- * nothing said reads as dead air. App beats keep their length (the screen is moving).
- */
-const SLIDE_REST_SECONDS = 0.5;
 /** A sentence whose recognized words differ from the script by more than this is listed. */
 const MAX_SENTENCE_WER = 0.1;
 /**
@@ -52,10 +45,9 @@ const VOICE_CFG_WEIGHT = 0.5;
  */
 const MIN_VOICED_WORDS = 3;
 const TARGET_LUFS = -16;
-const MAX_FILM_SECONDS = 600;
 const FILM = "gapline-demo-day-voiced";
-// prettier-ignore
-const FINAL_VIDEO = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"];
+/** build.ts's copy with each line and its Korean meaning burned in. */
+const REHEARSAL = "gapline-demo-day-rehearsal.mp4";
 
 /**
  * How the voice should say what the script writes: the script stays as printed, the voice reads
@@ -116,8 +108,6 @@ interface BuiltTimeline {
   duration: number;
   talkEnd: number;
   beats: { chapter: string; index: number; at: number }[];
-  pieces: string[];
-  labels: Label[];
 }
 
 function runPython(args: string[]): Promise<void> {
@@ -193,85 +183,63 @@ export async function voiceTalk(argv: string[]): Promise<void> {
     console.log(`  check ${s.name} (WER ${s.wer}): said "${s.text}" / heard "${s.heard}"`);
 }
 
-/** A change in a beat's length, made at its end (the next beat's start, clean-film time). */
-interface Fit {
-  at: number;
-  /** Positive: the beat's last frame is held this long. Negative: a deck still is cut short. */
-  seconds: number;
+interface PlacedLine {
+  key: string;
+  line: VoiceLine;
+  /** Film time the voice starts: its beat's start, or later when the line before ran long. */
+  start: number;
+  late: number;
+  slotEnd: number;
+  /** The line is still going when film sound the talk stays quiet for begins. */
+  overSound: boolean;
 }
-
-/** Voiced-film time of a clean-film time: every fit at or before it moves it. */
-const retime = (t: number, fits: Fit[]) =>
-  t + fits.filter((f) => f.at <= t).reduce((s, f) => s + f.seconds, 0);
 
 export async function voiceFilm(argv: string[]): Promise<void> {
   const dir = argv[0];
   if (!dir) throw new Error("Usage: voice-film <film dir>");
   const timeline = JSON.parse(readFileSync(join(dir, "timeline.json"), "utf8")) as BuiltTimeline;
-  if (!timeline.pieces) throw new Error(`${dir}: timeline.json predates voice-film; build again`);
+  if (timeline.talkEnd === undefined)
+    throw new Error(`${dir}: timeline.json predates voice-film; build again`);
+  const rehearsal = join(dir, REHEARSAL);
+  if (!existsSync(rehearsal)) throw new Error(`No ${REHEARSAL} in ${dir}: build the film first`);
   const manifest = JSON.parse(readFileSync(join(LINES, "manifest.json"), "utf8")) as VoiceManifest;
+  const beatOf = (b: { chapter: string; index: number }) =>
+    TALK.find((c) => c.id === b.chapter)!.beats[b.index];
 
-  const fits: Fit[] = [];
-  const placed: { key: string; line: VoiceLine; at: number; slotEnd: number }[] = [];
+  const placed: PlacedLine[] = [];
+  let free = 0;
   for (const [i, b] of timeline.beats.entries()) {
-    const say = TALK.find((c) => c.id === b.chapter)!.beats[b.index].say;
+    const say = beatOf(b).say;
     if (!say) continue;
     const key = beatKey(b.chapter, b.index);
     const line = manifest.lines[key];
     if (!line || line.text !== spokenText(say))
       throw new Error(`${key} is not voiced for the current talk: run npm run demo-day -- voice`);
-    const slotEnd = timeline.beats[i + 1]?.at ?? timeline.talkEnd;
-    const spare = slotEnd - b.at - (VOICE_LEAD_SECONDS + line.seconds + BEAT_GAP_SECONDS);
-    const slide = TALK.find((c) => c.id === b.chapter)!.screen.kind === "slide";
-    if (spare < 0) fits.push({ at: slotEnd, seconds: Math.ceil(-spare * FPS) / FPS });
-    else if (slide && spare > SLIDE_REST_SECONDS)
-      fits.push({ at: slotEnd, seconds: -Math.floor((spare - SLIDE_REST_SECONDS) * FPS) / FPS });
-    placed.push({ key, line, at: b.at, slotEnd });
+    const next = timeline.beats[i + 1];
+    const slotEnd = next?.at ?? timeline.talkEnd;
+    // A line that barely fits gives up its lead-in rather than run into the next beat's sound.
+    const onBeat = b.at + Math.min(VOICE_LEAD_SECONDS, Math.max(0, slotEnd - b.at - line.seconds));
+    const start = Math.max(onBeat, free);
+    free = start + line.seconds + BEAT_GAP_SECONDS;
+    const overSound = start + line.seconds > slotEnd && Boolean(next && beatOf(next).listen);
+    placed.push({ key, line, start, late: start - onBeat, slotEnd, overSound });
   }
 
-  const work = join(dir, "work");
-  const joined = join(work, "joined.mkv");
-  if (!existsSync(joined)) joinClips(timeline.pieces, joined);
-  const filmSound = integratedLoudness(joined);
-  const voiceSound = voiceLoudness(placed.map((p) => p.line.file));
   // One gain for every line, so the voice sits as loud as the film's own sound before the final
   // loudness pass; the lines keep their natural differences.
-  const gain = filmSound - voiceSound;
-
-  // Slices of the joined film between fits; each ends on its fit: its last frame held, or its
-  // still cut short.
-  const cuts = [0, ...fits.map((f) => f.at), timeline.duration];
-  const slices = cuts.slice(0, -1).map((from, k) => {
-    const fit = fits[k]?.seconds ?? 0;
-    const length = toFrame(cuts[k + 1]) - toFrame(from);
-    return { from: toFrame(from), length: length + Math.min(fit, 0), hold: Math.max(fit, 0) };
-  });
-  const inputs = [
-    ...slices.flatMap((s) => ["-ss", s.from.toFixed(4), "-i", joined]),
-    ...placed.flatMap((p) => ["-i", p.line.file]),
-  ];
-  const sliceGraph = slices
-    .map((s, k) => {
-      const all = (s.length + s.hold).toFixed(4);
-      return (
-        `[${k}:v]trim=duration=${s.length.toFixed(4)},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=${s.hold.toFixed(4)}[v${k}];` +
-        `[${k}:a]atrim=duration=${s.length.toFixed(4)},asetpts=PTS-STARTPTS,apad=whole_dur=${all},atrim=end=${all}[a${k}];`
-      );
-    })
-    .join("");
-  const concat = `${slices.map((_, k) => `[v${k}][a${k}]`).join("")}concat=n=${slices.length}:v=1:a=1[jv][ja];`;
+  const gain = integratedLoudness(rehearsal) - voiceLoudness(placed.map((p) => p.line.file));
+  const inputs = ["-i", rehearsal, ...placed.flatMap((p) => ["-i", p.line.file])];
   const voices = placed
-    .map((p, m) => {
-      const delay = Math.round((retime(p.at, fits) + VOICE_LEAD_SECONDS) * 1000);
-      return `[${slices.length + m}:a]aresample=${SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,volume=${gain.toFixed(2)}dB,adelay=${delay}:all=1[t${m}];`;
-    })
+    .map(
+      (p, m) =>
+        `[${m + 1}:a]aresample=${SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,volume=${gain.toFixed(2)}dB,adelay=${Math.round(p.start * 1000)}:all=1[t${m}];`,
+    )
     .join("");
-  const mix = `[ja]${placed.map((_, m) => `[t${m}]`).join("")}amix=inputs=${placed.length + 1}:duration=first:normalize=0[mix]`;
-  const graph = sliceGraph + concat + voices + mix;
+  const graph = `${voices}[0:a]${placed.map((_, m) => `[t${m}]`).join("")}amix=inputs=${placed.length + 1}:duration=first:normalize=0[mix]`;
 
   const { stderr } = ffmpeg(
     // prettier-ignore
-    [...inputs, "-filter_complex", `${graph};[jv]nullsink;[mix]loudnorm=I=${TARGET_LUFS}:TP=-1.5:LRA=11:print_format=json[m]`,
+    [...inputs, "-filter_complex", `${graph};[mix]loudnorm=I=${TARGET_LUFS}:TP=-1.5:LRA=11:print_format=json[m]`,
       "-map", "[m]", "-f", "null", "-"],
     "Measuring the voiced film's loudness",
   );
@@ -281,28 +249,16 @@ export async function voiceFilm(argv: string[]): Promise<void> {
   const norm =
     `loudnorm=I=${TARGET_LUFS}:TP=-1.5:LRA=11:measured_I=${loud.input_i}:measured_TP=${loud.input_tp}` +
     `:measured_LRA=${loud.input_lra}:measured_thresh=${loud.input_thresh}:offset=${loud.target_offset}:linear=true,aresample=${SAMPLE_RATE}`;
-  const ass = join(work, "labels-voiced.ass");
-  writeFileSync(
-    ass,
-    assLabels(
-      timeline.labels.map((l) => ({
-        ...l,
-        at: retime(l.at, fits),
-        until: l.until === undefined ? undefined : retime(l.until, fits),
-      })),
-    ),
-  );
   const mp4 = join(dir, `${FILM}.mp4`);
-  // setpts leaves the slices' frame rate unknown, and the encoder then writes 25 fps, dropping one
-  // frame in six (12,052 frames for 482.1 s, measured 2026-12-01); fps= restores the film's rate.
+  // The picture is the rehearsal copy's, copied as it is, so both copies stay frame for frame.
   ffmpeg(
     // prettier-ignore
-    [...inputs, "-filter_complex", `${graph};[jv]fps=${FPS},ass=${ass}[v];[mix]${norm}[m]`,
-      "-map", "[v]", "-map", "[m]", ...FINAL_VIDEO, "-c:a", "aac", "-b:a", "192k",
+    [...inputs, "-filter_complex", `${graph};[mix]${norm}[m]`,
+      "-map", "0:v", "-map", "[m]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
       "-movflags", "+faststart", mp4],
     "Encoding the voiced film",
   );
-  writeCheck(dir, mp4, timeline, fits, placed, manifest, gain);
+  writeCheck(dir, mp4, timeline, placed, manifest, gain);
 }
 
 function voiceLoudness(files: string[]): number {
@@ -322,43 +278,32 @@ function writeCheck(
   dir: string,
   mp4: string,
   timeline: BuiltTimeline,
-  fits: Fit[],
-  placed: { key: string; line: VoiceLine; at: number; slotEnd: number }[],
+  placed: PlacedLine[],
   manifest: VoiceManifest,
   gain: number,
 ): void {
   const final = streamSeconds(mp4);
-  const fps = capturedFps(mp4);
   const lufs = integratedLoudness(mp4);
-  const holds = fits.filter((f) => f.seconds > 0);
-  const trims = fits.filter((f) => f.seconds < 0);
-  const sum = (list: Fit[]) => list.reduce((s, f) => s + f.seconds, 0);
-  const expected = timeline.duration + sum(fits);
-  // In the voiced film, every line must end before its beat's slot (moved by the fits) does.
-  const overruns = placed.filter(
-    (p) =>
-      retime(p.at, fits) + VOICE_LEAD_SECONDS + p.line.seconds > retime(p.slotEnd, fits) + 1 / FPS,
-  );
-  const talkLines = TALK.flatMap((c) => c.beats.filter((b) => b.say)).length;
+  const said = TALK.flatMap((c) => c.beats.flatMap((b) => (b.say ? [b.say] : [])));
+  const words = said.reduce((n, say) => n + say.trim().split(/\s+/).length, 0);
+  const speech = placed.reduce((n, p) => n + p.line.seconds, 0);
   const sentencesAll = Object.entries(manifest.lines).flatMap(([key, l]) =>
     l.sentences.map((s, i) => ({ name: `${key}.${i}`, ...s })),
   );
   const flagged = sentencesAll.filter((s) => s.wer > MAX_SENTENCE_WER);
-  const largest = holds.reduce((m, h) => Math.max(m, h.seconds), 0);
-  const ends = placed.map((p) => retime(p.slotEnd, fits) - retime(p.at, fits));
-  const silences = placed.map((p, i) => ends[i] - VOICE_LEAD_SECONDS - p.line.seconds);
+  const late = placed.filter((p) => p.late > 0);
+  const overSound = placed.filter((p) => p.overSound);
+  const silences = placed.map((p) => Math.max(0, p.slotEnd - p.start - p.line.seconds));
   const longest = Math.max(...silences);
-  const longestKey = placed[silences.indexOf(longest)].key;
+  const drift = final.video - timeline.duration;
   const check = [
     `# ${FILM}.mp4 — check (${new Date().toISOString().slice(0, 10)})`,
     "",
-    `- [${placed.length === talkLines ? "x" : " "}] 대사: ${placed.length}/${talkLines}줄 배치 (문장 ${sentencesAll.length}개, 샘플 ${manifest.sample_sha256.slice(0, 12)})`,
-    `- [${final.video <= MAX_FILM_SECONDS ? "x" : " "}] 길이: ${final.video.toFixed(1)} s (상한 ${MAX_FILM_SECONDS} s; 원본 ${timeline.duration.toFixed(1)} s + 멈춤 ${sum(holds).toFixed(1)} s − 슬라이드 단축 ${(-sum(trims)).toFixed(1)} s = ${expected.toFixed(1)} s), 소리 ${final.audio.toFixed(1)} s`,
-    `- [${Math.abs(fps - FPS) <= 0.1 ? "x" : " "}] 화면: ${fps.toFixed(1)} fps (원본 ${FPS} fps)`,
-    `- [${Math.abs(final.video - expected) <= 0.1 ? "x" : " "}] 멈춤·단축 반영: 기대 길이와 차이 ${(final.video - expected).toFixed(2)} s`,
-    `- [${overruns.length === 0 ? "x" : " "}] 겹침: 다음 박자를 넘는 대사 ${overruns.length}줄${overruns.length ? ` (${overruns.map((o) => o.key).join(", ")})` : ""}`,
-    `- [x] 멈춤(대사가 박자보다 김): ${holds.length}곳, 합계 ${sum(holds).toFixed(1)} s, 최대 ${largest.toFixed(1)} s; 슬라이드 단축: ${trims.length}곳, 합계 ${(-sum(trims)).toFixed(1)} s`,
-    `- [x] 대사 뒤 침묵: 최장 ${longest.toFixed(1)} s (${longestKey}), 합계 ${silences.reduce((a, b) => a + b, 0).toFixed(1)} s`,
+    `- [${placed.length === said.length ? "x" : " "}] 대사: ${placed.length}/${said.length}줄 배치 (문장 ${sentencesAll.length}개, 샘플 ${manifest.sample_sha256.slice(0, 12)})`,
+    `- [${Math.abs(drift) <= 0.1 ? "x" : " "}] 시간표: ${final.video.toFixed(1)} s, 발표 영상 ${timeline.duration.toFixed(1)} s와 차이 ${drift.toFixed(2)} s (화면은 연습본 ${REHEARSAL} 그대로), 소리 ${final.audio.toFixed(1)} s`,
+    `- [x] 늦게 시작한 대사(앞 대사가 박자보다 김): ${late.length}줄${late.length ? `, 최대 ${Math.max(...late.map((p) => p.late)).toFixed(1)} s (${late.map((p) => p.key).join(", ")})` : ""}`,
+    `- [${overSound.length === 0 ? "x" : " "}] 영상 소리와 겹침: ${overSound.length}줄${overSound.length ? ` (${overSound.map((p) => p.key).join(", ")})` : ""}`,
+    `- [x] 말 속도: 목소리 ${(words / speech).toFixed(1)} 단어/초, 발표 영상의 박자는 ${WORDS_PER_SECOND} 단어/초 기준 (대사 뒤 침묵 최장 ${longest.toFixed(1)} s, 합계 ${silences.reduce((a, b) => a + b, 0).toFixed(1)} s)`,
     `- [${Math.abs(lufs - TARGET_LUFS) <= 1 ? "x" : " "}] 라우드니스: ${lufs.toFixed(1)} LUFS (목표 ${TARGET_LUFS}), 목소리 보정 ${gain.toFixed(1)} dB`,
     `- [${flagged.length === 0 ? "x" : " "}] 음성 인식 대조: WER ${MAX_SENTENCE_WER} 초과 ${flagged.length}/${sentencesAll.length}문장`,
     ...flagged.map((s) => `  - ${s.name} (WER ${s.wer}): 대본 "${s.text}" / 인식 "${s.heard}"`),

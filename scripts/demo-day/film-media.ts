@@ -179,16 +179,6 @@ export function joinGraph(count: number): string {
   return `${square}${pads}concat=n=${count}:v=1:a=1[jv][ja]`;
 }
 
-/** Joins pieces into one intermediate file of the same format (film-voice.ts cuts it again). */
-export function joinClips(pieces: string[], out: string): void {
-  ffmpeg(
-    // prettier-ignore
-    [...pieces.flatMap((p) => ["-i", p]), "-filter_complex", joinGraph(pieces.length),
-      "-map", "[jv]", "-map", "[ja]", ...INTERMEDIATE_VIDEO, ...INTERMEDIATE_AUDIO, out],
-    `Joining ${pieces.length} pieces`,
-  );
-}
-
 /** First loudnorm pass over the joined sound only. */
 export function measureLoudness(pieces: string[], lufs: number): Loudness {
   const inputs = pieces.flatMap((p) => ["-i", p]);

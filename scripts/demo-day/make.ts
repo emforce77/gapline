@@ -5,7 +5,7 @@
  * - `build <rec dir> [<rec dir> …]`: the film, its subtitles, timeline and check note (build.ts)
  * - `script [--timeline <film dir>/timeline.json]`: docs/DEMO-DAY.md from talk.ts (script-doc.ts)
  * - `voice <sample> [--redo key.i,…]`: every line in the presenter's cloned voice (film-voice.ts)
- * - `voice-film <film dir>`: the built film with that voice in it (film-voice.ts)
+ * - `voice-film <film dir>`: the rehearsal copy with that voice in it (film-voice.ts)
  */
 import { recordFilm } from "./record";
 

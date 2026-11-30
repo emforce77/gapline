@@ -30,12 +30,14 @@ from one source:
   loudness −16 LUFS. Two copies: the clean film to present, and a rehearsal copy with the English
   line and its Korean meaning burned in (plus `.en.srt` and `.ko.srt`).
 
-- `film-voice.ts` (+ `voice_lines.py`) makes a second copy narrated in the presenter's own voice
-  (owner, 2026-11-28: "put my voice on the script, all the way to the finished recording"). The
-  owner records a sample; Chatterbox (Resemble AI, MIT, local CPU) voices every line from it,
-  sentence by sentence, and Whisper (small.en, local) transcribes each sentence back as the check.
-  The built film is cut again with each line where its beat starts; a line longer than its beat
-  holds the beat's last frame until the line and a breath are done, and the labels move with it.
+- `film-voice.ts` (+ `voice_lines.py`) makes a copy narrated in the presenter's own voice (owner,
+  2026-11-28: "put my voice on the script, all the way to the finished recording"). It is for
+  rehearsing, never for showing: the owner speaks live on the day (owner, 2026-12-01). The owner
+  records a sample; Chatterbox (Resemble AI, MIT, local CPU) voices every line from it, sentence by
+  sentence, and Whisper (small.en, local) transcribes each sentence back as the check. The voice
+  is mixed into the rehearsal copy, picture untouched, each line where its beat starts, so the
+  copy has the presentation film's times and the lines on screen; a line longer than its beat
+  makes the next line start late.
   Google's Chirp 3 instant custom voice was the first choice but answers 404 "Method not found" for
   this project (allowlist only), so the sample and the voice never leave this machine. Chatterbox
   marks every clip with its Perth watermark (generated speech).
@@ -112,26 +114,29 @@ idle: the capture drops frames under load.
   words/s, one new error each way, so 0.5 stays. Whisper's long-form pass over the whole film
   merged 37–185 s into one chunk and invented "See you next time" in silence, so the film check
   transcribes each line's window alone.
-- [2026-12-01] The voiced film was 25 fps, not 30: 12,052 frames for 482.1 s. `setpts` on each
-  slice leaves the frame rate unknown, and the encoder then writes 25 fps and drops one frame in
-  six (two 2 s slices of `joined.mkv` through the same graph: 101 frames; with `fps=30` after the
-  concat: 120). film-voice.ts now sets `fps=` before the labels and the check note lists the rate.
-  The clean film was not affected (its pieces carry `fps=30` and `-r 30`).
+- [2026-12-01] The first voiced film was 25 fps, not 30: 12,052 frames for 482.1 s. `setpts` on
+  each slice left the frame rate unknown, and the encoder then wrote 25 fps and dropped one frame
+  in six (two 2 s slices of `joined.mkv` through the same graph: 101 frames; with `fps=30` after
+  the concat: 120). The clean film was not affected (its pieces carry `fps=30` and `-r 30`).
+- [2026-12-01] That first voiced film cut the deck stills short after each line (20.6 s in all), so
+  from chapter 3 it ran 7–8 s ahead of the presentation film and 17.7 s ahead by the last chapter:
+  the script's cue times did not hold in the copy meant for rehearsing. It now copies the
+  rehearsal copy's picture and only mixes the voice in (no slices, holds or re-encode).
 - [2026-11-28] MP4 marks the first subtitle track default whatever the flags, so the backup showed
   subtitles. The backup now carries none, and the rehearsal copy has them burned in.
 
 ## Status
 
-- Voiced film `runtime/demo-day/film/20261128T0815/gapline-demo-day-voiced.mp4` (2026-11-28):
-  482.1 s, 30.0 fps (re-encoded 2026-12-01; the 25 fps copy is in `work/`), −16.2 LUFS; 41/41 lines placed, 0 overrunning their beat; 3 holds (1.8 s), 8 deck stills
-  cut short (20.6 s). Voice: 82 voiced pieces, 311.5 s, about 3.0 words/s (the plan's 2.2 was for
-  a memorizing presenter; 117 s of the film is quiet after lines, mostly on moving app screens).
-  Checks: each piece transcribed alone, 7/82 above WER 0.1 after redoing 15 with new seeds, all
-  number spellings or near-homophones except "Gap line" heard as "gap blind" (result-3.0, three
-  seeds) and "where" heard as "when" (result-3.4, three seeds); each line's window of the finished
-  film transcribed again: 39/41 at WER ≤ 0.2, the rest "That's a shorter version" and "each one's
-  progress". Loudness by stretch: voice −16.6, the clip's own sound −17.8 and −16.5 LUFS. Not
-  checked by ear by the owner yet.
+- Voiced rehearsal copy `runtime/demo-day/film/20261128T0815/gapline-demo-day-voiced.mp4`
+  (2026-12-01): 500.8 s, the presentation film's timeline (difference 0.00 s), the rehearsal copy's
+  picture with both subtitle lines, 30 fps, −16.2 LUFS; 41/41 lines placed, 2 starting late (up
+  to 0.9 s: upload-3, cloud-2), 0 over film sound. Speech onsets measured at five beats: each
+  0.15–0.18 s after its beat. Voice: 82 voiced pieces, 311.5 s, about 3.0 words/s against the
+  film's 2.2, so 128.5 s is quiet after lines. Checks on the voice (2026-11-28): each piece
+  transcribed alone, 7/82 above WER 0.1 after redoing 15 with new seeds, all number spellings or
+  near-homophones except "Gap line" heard as "gap blind" (result-3.0, three seeds) and "where"
+  heard as "when" (result-3.4, three seeds). The earlier cut with short deck stills (482.1 s) is
+  `work/gapline-demo-day-voiced-short-slides.mp4`. Not checked by ear by the owner yet.
 - Film `runtime/demo-day/film/20261128T0815/` (rebuilt from the same takes; beat times identical
   to `20261128T0621`) (2026-11-28): 500.8 s (cap 600), −16.1 LUFS, sync
   residual 2–3 ms per take, capture 28.9–29.4 fps. One fresh upload (`u-feabae07f0`): the run's
