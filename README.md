@@ -309,7 +309,8 @@ npm run samples              # downloads Tears of Steel (about 370 MB) once and 
 npm run dev                  # http://127.0.0.1:21960
 npm test                     # deterministic tests, no paid calls
 npm run test:media           # the FFmpeg workflow with mocked providers
-npm run typecheck
+npm run check                # typecheck, lint, prettier check, tests (what the pre-commit hook runs)
+git config core.hooksPath .githooks   # once per clone: run `npm run check` before each commit
 ```
 
 In `.env.local`, set `GOOGLE_API_KEY`, `GCP_PROJECT_ID` (your project), and `GCLOUD_CONFIGURATION`

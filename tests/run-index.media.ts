@@ -103,7 +103,7 @@ it("records a generate run in the index when it starts and when it finishes", as
     assert.deepEqual(await listRuns(sample, undefined), []);
     assert.deepEqual(await listActiveWork(sample.id, A), { active: [], edits: [] });
   } finally {
-    await rm(process.env.DATA_DIR!, { recursive: true, force: true });
+    await rm(process.env.DATA_DIR, { recursive: true, force: true });
     for (const [name, value] of [
       ["DATA_DIR", previous.data],
       ["DAILY_BUDGET_USD", previous.cap],

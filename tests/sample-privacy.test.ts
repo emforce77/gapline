@@ -206,10 +206,10 @@ describe("versions made on the shared sample", () => {
     process.env.FFMPEG_PATH = ffmpeg;
     const original = globalThis.fetch;
     let requests = 0;
-    globalThis.fetch = (async () => {
+    globalThis.fetch = async () => {
       requests++;
       throw new Error("no network in this test");
-    }) as typeof fetch;
+    };
     const base = "20260928t064307205-en-standard-221ceb";
     const removal = { cueId: "L1", action: "remove" as const, requestId: "privacy-test-0002" };
     try {

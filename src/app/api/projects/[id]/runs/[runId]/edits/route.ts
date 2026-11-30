@@ -53,8 +53,7 @@ export async function POST(
   let release: (() => Promise<void>) | undefined;
   try {
     release = await beginUploadWork(id);
-    let runId: string;
-    ({ runId } = await editRun(id, baseRunId, parsed.data, owner));
+    const { runId } = await editRun(id, baseRunId, parsed.data, owner);
     const saved: EditSaved<RunListing> = { runId, runs: await listRuns(project, owner) };
     return Response.json(saved, { status: 201 });
   } catch (e) {

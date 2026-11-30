@@ -212,7 +212,7 @@ export function useLiveRun({
           // Only a check the page could also show counts as an answer.
           failures = 0;
           if (runStatus === "running") {
-            timer.current = window.setTimeout(check, POLL_MS);
+            timer.current = window.setTimeout(() => void check(), POLL_MS);
             return;
           }
           if (runStatus === "failed") {
@@ -238,7 +238,7 @@ export function useLiveRun({
             latest.current.onLost(runId, t.live.unreachable);
             return;
           }
-          timer.current = window.setTimeout(check, POLL_MS);
+          timer.current = window.setTimeout(() => void check(), POLL_MS);
         }
       };
       void check();

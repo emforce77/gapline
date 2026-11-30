@@ -307,7 +307,7 @@ describe("interface copy", () => {
       assert.doesNotMatch(text, /\d-(second|minute)/, text);
       for (const [range] of text.matchAll(/\d\s+to\s+\d/g)) assert.doesNotMatch(range, / /, text);
     }
-    assert.match(en.editor.lines.other, /^\{n\} lines$/);
+    assert.match(en.editor.lines.other, /^\{n\}\u00a0lines$/);
   });
 
   it("dates the cost of making a film accessible by its sources, not as current", () => {

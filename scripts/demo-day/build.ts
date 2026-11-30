@@ -4,7 +4,6 @@
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import type { WaitMark } from "./acts";
 import {
   beepSeconds,
   capturedFps,
@@ -93,7 +92,7 @@ function fastForwardsOf(
   at: (wall: number) => number,
 ): FastForward[] {
   const fast: FastForward[] = [];
-  for (const wait of log.waits as WaitMark[]) {
+  for (const wait of log.waits) {
     const beat = beats.find((b) => b.start <= wait.from && wait.from < b.end);
     if (!beat) continue; // a wait in a beat this piece does not use
     const from = toFrame(at(wait.from));
@@ -252,7 +251,6 @@ export async function buildFilm(dirs: string[]): Promise<void> {
   const endPage = String(END_CARD.page).padStart(2, "0");
   stillClip(join(SLIDES, `deck-${endPage}-${endPage}.png`), END_CARD.seconds, end);
   pieces.push(end);
-  film += END_CARD.seconds;
 
   const enSrt = join(out, `${FILM}.en.srt`);
   const koSrt = join(out, `${FILM}.ko.srt`);

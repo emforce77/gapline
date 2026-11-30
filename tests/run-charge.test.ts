@@ -58,10 +58,10 @@ describe("what a run is charged when its ledger cannot say", () => {
     process.env.DATA_DIR = await mkdtemp(join(tmpdir(), "scene-charge-"));
     process.env.FFMPEG_PATH = join(process.env.DATA_DIR, "no-ffmpeg");
     process.env.DAILY_BUDGET_USD = "5";
-    globalThis.fetch = (async () => {
+    globalThis.fetch = async () => {
       calls += 1;
       throw new Error("no network in this test");
-    }) as typeof fetch;
+    };
     try {
       await writeProject({
         id: "u-charge",

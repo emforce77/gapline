@@ -81,7 +81,7 @@ export async function runDescription(
 
   const log = new BufferedAppend(eventsFile);
   const emit = async (event: RunEvent) => {
-    const timed = { ...event, t: round((Date.now() - started) / 1000) } as TimedRunEvent;
+    const timed = { ...event, t: round((Date.now() - started) / 1000) };
     if (event.type !== "writer_delta") log.add(`${JSON.stringify(timed)}\n`);
     if (durable(event)) await log.flush();
     options.emit?.(timed);

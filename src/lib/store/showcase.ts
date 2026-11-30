@@ -123,7 +123,7 @@ export async function loadShowcases<L extends string>(
   if (pin) {
     for (const language of languages) {
       const runId = pin.runs[language];
-      if (runId && isRunId(runId)) readScript(pin.projectId, runId);
+      if (runId && isRunId(runId)) void readScript(pin.projectId, runId);
     }
     // All settle before either answer is used: what is wrong with the pin is reported first.
     const [pinned, files] = await Promise.allSettled([

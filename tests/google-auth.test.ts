@@ -22,7 +22,7 @@ async function onCloudRun<T>(
   const saved = { project: process.env.GCP_PROJECT_ID, service: process.env.K_SERVICE };
   let tokens = 0;
   const sent: { token: string; body: unknown }[] = [];
-  globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+  globalThis.fetch = async (url: string | URL | Request, init?: RequestInit) => {
     if (String(url).includes("metadata.google")) {
       tokens += 1;
       return Response.json({ access_token: `token-${tokens}`, expires_in: 3599 });
@@ -30,7 +30,7 @@ async function onCloudRun<T>(
     const token = new Headers(init?.headers).get("Authorization")!.replace("Bearer ", "");
     sent.push({ token, body: init?.body });
     return api(token, init);
-  }) as typeof fetch;
+  };
   process.env.GCP_PROJECT_ID = "fixture";
   process.env.K_SERVICE = "fixture";
   try {

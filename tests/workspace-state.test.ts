@@ -41,12 +41,12 @@ afterEach(() => {
 });
 function stubFetch(answers: (() => Response)[]): string[] {
   const asked: string[] = [];
-  global.fetch = (async (url: string | URL | Request) => {
+  global.fetch = async (url: string | URL | Request) => {
     asked.push(String(url));
     const next = answers.shift();
     if (!next) throw new Error(`unexpected fetch ${String(url)}`);
     return next();
-  }) as typeof fetch;
+  };
   return asked;
 }
 const rateExceeded = () =>
@@ -258,8 +258,14 @@ describe("refused starts", () => {
 });
 
 describe("version labels", () => {
-  const cue = (id: string, start: number, versions: Cue["versions"]): Cue =>
-    ({ id, start, windowEnd: start + 3, gapId: "G1", status: "fits", versions }) as Cue;
+  const cue = (id: string, start: number, versions: Cue["versions"]): Cue => ({
+    id,
+    start,
+    windowEnd: start + 3,
+    gapId: "G1",
+    status: "fits",
+    versions,
+  });
   const voiced = {
     voice: { seconds: 1, rate: 1 },
     review: { cueId: "L1", pass: true, violations: [], fix: "" },

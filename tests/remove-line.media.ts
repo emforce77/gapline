@@ -224,7 +224,7 @@ it("removes one line: other WAVs reused byte-for-byte, track and audit rebuilt, 
     assert.equal(s.cuesRemoved, 1);
     assert.equal(s.cuesDropped, 0);
     assert.equal(s.cuesFitting, 2);
-    assert.equal(s.cuesWritten, s.cuesShipped + s.cuesDropped + s.cuesRemoved!);
+    assert.equal(s.cuesWritten, s.cuesShipped + s.cuesDropped + s.cuesRemoved);
     assert.ok(Math.abs(s.narrationSeconds - 1.1) < 1e-9);
     const calls = await readCallRecords(join(dir, "ledger.jsonl"));
     const review = calls.find((call) => call.label.startsWith("review"))!;
@@ -339,7 +339,7 @@ it("removes one line: other WAVs reused byte-for-byte, track and audit rebuilt, 
       [4, 3, 1],
     );
     assert.deepEqual(addition.summary.finalReview.missing, []);
-    assert.deepEqual(addition.humanEdits[0].missing, s.finalReview!.missing[0]);
+    assert.deepEqual(addition.humanEdits[0].missing, s.finalReview.missing[0]);
     assert.equal(noteFromScript(addition)?.kind, "added");
     assert.equal(addition.cues.find((c: Cue) => c.id === "L4").versions.length, 1);
     assert.ok((await readFile(join(addedDir, "descriptions.vtt"), "utf8")).includes(TITLE));

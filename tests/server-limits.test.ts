@@ -310,9 +310,9 @@ describe("edits that fail, are retried, or are still being made", () => {
     process.env.DAILY_BUDGET_USD = "30";
     // A removal stops at its first media step (no ffmpeg here), before any paid call.
     process.env.FFMPEG_PATH = join(dir, "no-ffmpeg");
-    globalThis.fetch = (async () => {
+    globalThis.fetch = async () => {
       throw new Error("no network in this test");
-    }) as typeof fetch;
+    };
     await writeProject(SAMPLE);
     // The clip an edit stats to find its kept watching copy; never decoded here (no ffmpeg).
     await writeFile(join(dir, "projects", SAMPLE.id, "clip.mp4"), "");

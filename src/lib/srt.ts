@@ -17,7 +17,7 @@ function srtTimeToSeconds(stamp: string): number {
 
 export function parseSrt(content: string): SubtitleCue[] {
   return content
-    .replace(/^﻿/, "")
+    .replace(/^\uFEFF/, "")
     .replace(/\r/g, "")
     .trim()
     .split(/\n\s*\n/)

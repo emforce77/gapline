@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { mkdtemp, readFile, writeFile, mkdir } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
@@ -467,7 +467,7 @@ it("reserves concurrent budgets atomically, settles once, and holds unknown spen
       assert.throws(() => reserveCall(1));
     });
     const state = JSON.parse(
-      await readFile(join(process.env.DATA_DIR!, "budget/demo-v2.json"), "utf8"),
+      await readFile(join(process.env.DATA_DIR, "budget/demo-v2.json"), "utf8"),
     );
     assert.equal(state.entries.length, 2);
     assert.equal(state.entries[0].cost === null || state.entries[1].cost === null, true);

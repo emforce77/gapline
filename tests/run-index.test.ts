@@ -483,9 +483,9 @@ describe("the run index", () => {
     const cap = process.env.DAILY_BUDGET_USD;
     process.env.DAILY_BUDGET_USD = "5";
     const original = globalThis.fetch;
-    globalThis.fetch = (async () => {
+    globalThis.fetch = async () => {
       throw new Error("no network in this test");
-    }) as typeof fetch;
+    };
     try {
       await writeFile(join(projectDir(UPLOAD.id), "clip.mp4"), "not a video");
       const run = await prepareRun({

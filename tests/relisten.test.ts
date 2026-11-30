@@ -31,7 +31,6 @@ import {
   type RelistenSlice,
 } from "../src/lib/pipeline/relisten";
 import type { DraftCue, Gap, SpeechSegment } from "../src/lib/pipeline/schemas";
-import { validateAnalysis } from "../src/lib/store/analysis";
 
 const EPS = 1e-9;
 const near = (actual: number, expected: number, message?: string) =>

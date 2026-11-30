@@ -368,7 +368,7 @@ export async function moveCursor(page: Page, x: number, y: number): Promise<void
 
 export async function rectOf(target: Locator): Promise<Rect> {
   const box = await target.boundingBox();
-  if (!box) throw new Error(`${target} has no box on the page`);
+  if (!box) throw new Error(`${target.toString()} has no box on the page`);
   return { x: box.x, y: box.y, w: box.width, h: box.height };
 }
 

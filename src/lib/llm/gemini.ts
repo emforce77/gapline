@@ -290,7 +290,9 @@ export async function callStructuredOnce<T>(
         const parsed = JSON.parse(body);
         message = parsed.error?.message ?? message;
         hint = retryInfoSeconds(parsed);
-      } catch {}
+      } catch {
+        // Not JSON: the raw body stays the message.
+      }
       const header = response.headers.get("retry-after");
       throw new ProviderError(
         `Gemini API HTTP ${response.status}: ${message}`,

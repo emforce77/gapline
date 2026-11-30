@@ -75,7 +75,7 @@ export function usePendingEdit(
       if (stopped) return;
       if (step.next === "check") {
         failures = step.failures;
-        timer = window.setTimeout(check, EDIT_POLL_MS);
+        timer = window.setTimeout(() => void check(), EDIT_POLL_MS);
         return;
       }
       if (step.next === "ended") {

@@ -27,7 +27,7 @@ export function useRunLabels(
     if (!missing.length) return;
     let cancelled = false;
     // One script that does not load leaves only its own label without a note.
-    Promise.allSettled(
+    void Promise.allSettled(
       missing.map((runId) =>
         retryTransient(async () => {
           const response = await fetch(

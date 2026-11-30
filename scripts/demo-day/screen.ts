@@ -21,7 +21,7 @@ export interface Screen {
   /** The kiosk window's context; `context.pages()[0]` is the kiosk window. */
   context: BrowserContext;
   /** Starts capturing to `file` (Matroska, lossless PCM sound); resolves once FFmpeg runs. */
-  record(file: string): Promise<Take>;
+  record: (file: string) => Promise<Take>;
   close(): Promise<void>;
 }
 
@@ -59,7 +59,7 @@ function loadSink(): string {
     "channels=2",
     `sink_properties=device.description=${SINK}`,
   ]);
-  if (loaded.status !== 0) throw new Error(`pactl load-module failed: ${loaded.stderr}`);
+  if (loaded.status !== 0) throw new Error(`pactl load-module failed: ${loaded.stderr.toString()}`);
   return loaded.stdout.toString().trim();
 }
 

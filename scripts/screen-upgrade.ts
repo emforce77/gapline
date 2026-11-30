@@ -1,4 +1,4 @@
-import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { startRun } from "../src/lib/runs/start-run";
 import { readProject, runDir } from "../src/lib/store/projects";

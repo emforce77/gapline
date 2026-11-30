@@ -259,7 +259,7 @@ it("copies web-ready H.264 up to 1080p, converts 1080p60, fills the strip to its
   ]);
   const project = await upload("u-tail", tail);
   const strip = join(projectDir("u-tail"), "strip.jpg");
-  const tiles = Math.ceil(project.clipSeconds / project.stripStepSeconds!);
+  const tiles = Math.ceil(project.clipSeconds / project.stripStepSeconds);
   const { width, height } = await probeMedia(strip);
   assert.deepEqual([width, height], [tiles * 128, 72]);
   const last = await runFfmpeg([
@@ -289,7 +289,7 @@ it("copies web-ready H.264 up to 1080p, converts 1080p60, fills the strip to its
   const portraitStrip = await probeMedia(join(projectDir("u-portrait"), "strip.jpg"));
   assert.deepEqual(
     [portraitStrip.width, portraitStrip.height],
-    [Math.ceil(upright.clipSeconds / upright.stripStepSeconds!) * 40, 72],
+    [Math.ceil(upright.clipSeconds / upright.stripStepSeconds) * 40, 72],
   );
 
   const png = await make("still.png", [

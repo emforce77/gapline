@@ -99,8 +99,8 @@ describe("an edit answered by the platform instead of the app", () => {
     globalThis.fetch = original;
   });
   const answer = (status: number, body: string, type: string) => {
-    globalThis.fetch = (async () =>
-      new Response(body, { status, headers: { "content-type": type } })) as typeof fetch;
+    globalThis.fetch = async () =>
+      new Response(body, { status, headers: { "content-type": type } });
     return postEdit("p", "r", { cueId: "c", action: "remove", requestId: "id-1" });
   };
 
