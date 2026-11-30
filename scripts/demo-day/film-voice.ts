@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join, resolve } from "node:path";
 import {
+  capturedFps,
   ffmpeg,
   integratedLoudness,
   joinClips,
@@ -292,9 +293,11 @@ export async function voiceFilm(argv: string[]): Promise<void> {
     ),
   );
   const mp4 = join(dir, `${FILM}.mp4`);
+  // setpts leaves the slices' frame rate unknown, and the encoder then writes 25 fps, dropping one
+  // frame in six (12,052 frames for 482.1 s, measured 2026-12-01); fps= restores the film's rate.
   ffmpeg(
     // prettier-ignore
-    [...inputs, "-filter_complex", `${graph};[jv]ass=${ass}[v];[mix]${norm}[m]`,
+    [...inputs, "-filter_complex", `${graph};[jv]fps=${FPS},ass=${ass}[v];[mix]${norm}[m]`,
       "-map", "[v]", "-map", "[m]", ...FINAL_VIDEO, "-c:a", "aac", "-b:a", "192k",
       "-movflags", "+faststart", mp4],
     "Encoding the voiced film",
@@ -325,6 +328,7 @@ function writeCheck(
   gain: number,
 ): void {
   const final = streamSeconds(mp4);
+  const fps = capturedFps(mp4);
   const lufs = integratedLoudness(mp4);
   const holds = fits.filter((f) => f.seconds > 0);
   const trims = fits.filter((f) => f.seconds < 0);
@@ -350,6 +354,7 @@ function writeCheck(
     "",
     `- [${placed.length === talkLines ? "x" : " "}] 대사: ${placed.length}/${talkLines}줄 배치 (문장 ${sentencesAll.length}개, 샘플 ${manifest.sample_sha256.slice(0, 12)})`,
     `- [${final.video <= MAX_FILM_SECONDS ? "x" : " "}] 길이: ${final.video.toFixed(1)} s (상한 ${MAX_FILM_SECONDS} s; 원본 ${timeline.duration.toFixed(1)} s + 멈춤 ${sum(holds).toFixed(1)} s − 슬라이드 단축 ${(-sum(trims)).toFixed(1)} s = ${expected.toFixed(1)} s), 소리 ${final.audio.toFixed(1)} s`,
+    `- [${Math.abs(fps - FPS) <= 0.1 ? "x" : " "}] 화면: ${fps.toFixed(1)} fps (원본 ${FPS} fps)`,
     `- [${Math.abs(final.video - expected) <= 0.1 ? "x" : " "}] 멈춤·단축 반영: 기대 길이와 차이 ${(final.video - expected).toFixed(2)} s`,
     `- [${overruns.length === 0 ? "x" : " "}] 겹침: 다음 박자를 넘는 대사 ${overruns.length}줄${overruns.length ? ` (${overruns.map((o) => o.key).join(", ")})` : ""}`,
     `- [x] 멈춤(대사가 박자보다 김): ${holds.length}곳, 합계 ${sum(holds).toFixed(1)} s, 최대 ${largest.toFixed(1)} s; 슬라이드 단축: ${trims.length}곳, 합계 ${(-sum(trims)).toFixed(1)} s`,

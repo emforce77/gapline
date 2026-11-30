@@ -112,13 +112,18 @@ idle: the capture drops frames under load.
   words/s, one new error each way, so 0.5 stays. Whisper's long-form pass over the whole film
   merged 37–185 s into one chunk and invented "See you next time" in silence, so the film check
   transcribes each line's window alone.
+- [2026-12-01] The voiced film was 25 fps, not 30: 12,052 frames for 482.1 s. `setpts` on each
+  slice leaves the frame rate unknown, and the encoder then writes 25 fps and drops one frame in
+  six (two 2 s slices of `joined.mkv` through the same graph: 101 frames; with `fps=30` after the
+  concat: 120). film-voice.ts now sets `fps=` before the labels and the check note lists the rate.
+  The clean film was not affected (its pieces carry `fps=30` and `-r 30`).
 - [2026-11-28] MP4 marks the first subtitle track default whatever the flags, so the backup showed
   subtitles. The backup now carries none, and the rehearsal copy has them burned in.
 
 ## Status
 
 - Voiced film `runtime/demo-day/film/20261128T0815/gapline-demo-day-voiced.mp4` (2026-11-28):
-  482.1 s, −16.2 LUFS; 41/41 lines placed, 0 overrunning their beat; 3 holds (1.8 s), 8 deck stills
+  482.1 s, 30.0 fps (re-encoded 2026-12-01; the 25 fps copy is in `work/`), −16.2 LUFS; 41/41 lines placed, 0 overrunning their beat; 3 holds (1.8 s), 8 deck stills
   cut short (20.6 s). Voice: 82 voiced pieces, 311.5 s, about 3.0 words/s (the plan's 2.2 was for
   a memorizing presenter; 117 s of the film is quiet after lines, mostly on moving app screens).
   Checks: each piece transcribed alone, 7/82 above WER 0.1 after redoing 15 with new seeds, all
