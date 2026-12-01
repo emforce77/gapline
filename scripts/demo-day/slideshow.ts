@@ -3,7 +3,8 @@
  * a page per chapter, each app chapter its own clip that holds its last frame until the next key.
  * Clips are cut from the presentation film, so labels, fast-forwards and sound are the film's.
  */
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { END_CARD, deckStill } from "./build";
 import { capturedFps, ffmpeg, streamSeconds } from "./film-media";
@@ -13,6 +14,8 @@ import { TALK } from "./talk";
 const OUT = "slideshow";
 const PAGE = "gapline-demo-day.html";
 const FULL_FILM = "gapline-demo-day-full-film.mp4";
+/** The folder as one file: Orca downloads files, not folders (owner, 2026-12-01). */
+const ZIP = "gapline-demo-day-slideshow.zip";
 
 export const slideshowPage = (filmDir: string) => join(filmDir, OUT, PAGE);
 const COVER_PAGE = 1;
@@ -73,6 +76,9 @@ export async function buildSlideshow(argv: string[]): Promise<void> {
   pages.push({ label: "Thank you", kind: "image", src: still(END_CARD.page) });
   copyFileSync(timeline.film, join(out, FULL_FILM));
   writeFileSync(slideshowPage(dir), slideshowHtml(pages));
+  rmSync(join(dir, ZIP), { force: true });
+  const zipped = spawnSync("zip", ["-r", "-q", "-X", ZIP, OUT], { cwd: dir, encoding: "utf8" });
+  if (zipped.status !== 0) throw new Error(`Zipping ${out} failed: ${zipped.stderr}`);
   writeSlideshowCheck(dir, out, timeline, pages);
 }
 
@@ -252,6 +258,7 @@ function writeSlideshowCheck(
     `- [${rows.every((r) => r.ok) ? "x" : " "}] 영상 길이·화면: 각 챕터 길이와 차이 ${MAX_CLIP_DRIFT_SECONDS.toFixed(3)} s 이내, ${FPS} fps`,
     `- [${Math.abs(clipSeconds - appSeconds) <= rows.length * (MAX_CLIP_DRIFT_SECONDS + CUT_MARGIN_SECONDS) ? "x" : " "}] 합계: 영상 ${clipSeconds.toFixed(1)} s, 발표 영상의 앱 챕터 ${appSeconds.toFixed(1)} s`,
     `- 원본: ${relative(process.cwd(), timeline.film)} (${timeline.duration.toFixed(1)} s), 백업으로 같은 폴더에 ${FULL_FILM}`,
+    `- 한 파일: ${ZIP} (${(statSync(join(dir, ZIP)).size / 1e6).toFixed(1)} MB), 풀면 ${OUT}/ 폴더 그대로`,
     "",
     "| 장 | 영상 | 길이 (기대) | 소리 | fps |",
     "|---|---|---|---|---|",

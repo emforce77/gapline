@@ -143,7 +143,7 @@ function scriptModel(film: FilmTimeline | null): {
         "굵은 영어 문장을 외우고, 그 아래 한국어는 뜻 확인용입니다. " +
         "'영상' 시각은 통영상(연습본) 기준이고, 슬라이드쇼에서는 챕터 영상마다 0:00에서 다시 시작합니다. '화면' 줄은 그때 영상에서 일어나는 일입니다. '[ 조용히 ]'는 영상 소리가 나오는 동안 말을 멈추는 구간입니다.",
       film
-        ? `슬라이드쇼: ${relative(process.cwd(), slideshowPage(dirname(film.film)))} (폴더째 복사, 통영상 백업 포함). 통영상: ${filmPath} (${clock(film.duration)}). 연습본: 같은 폴더의 -rehearsal.mp4(영어·한국어 자막), -voiced.mp4(자막 + 내 목소리).`
+        ? `슬라이드쇼: ${relative(process.cwd(), slideshowPage(dirname(film.film)))} (폴더째 써야 영상이 나옵니다. 한 파일로는 같은 폴더의 gapline-demo-day-slideshow.zip, 통영상 백업 포함). 통영상: ${filmPath} (${clock(film.duration)}). 연습본: 같은 폴더의 -rehearsal.mp4(영어·한국어 자막), -voiced.mp4(자막 + 내 목소리).`
         : "영상 시각은 `npm run demo-day -- build`의 timeline으로 다시 생성하면 붙습니다.",
     ],
     runsheet: {

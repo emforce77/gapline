@@ -8,7 +8,7 @@
 
 영어 940단어, 영상 8:21 (분당 약 132단어로 또박또박). 심사 라운드는 10분 시연 + 2분 질의, 무대(Top 10)는 10분 + 5분 질의입니다. 굵은 영어 문장을 외우고, 그 아래 한국어는 뜻 확인용입니다. '영상' 시각은 통영상(연습본) 기준이고, 슬라이드쇼에서는 챕터 영상마다 0:00에서 다시 시작합니다. '화면' 줄은 그때 영상에서 일어나는 일입니다. '[ 조용히 ]'는 영상 소리가 나오는 동안 말을 멈추는 구간입니다.
 
-슬라이드쇼: runtime/demo-day/film/20261128T0815/slideshow/gapline-demo-day.html (폴더째 복사, 통영상 백업 포함). 통영상: runtime/demo-day/film/20261128T0815/gapline-demo-day.mp4 (8:21). 연습본: 같은 폴더의 -rehearsal.mp4(영어·한국어 자막), -voiced.mp4(자막 + 내 목소리).
+슬라이드쇼: runtime/demo-day/film/20261128T0815/slideshow/gapline-demo-day.html (폴더째 써야 영상이 나옵니다. 한 파일로는 같은 폴더의 gapline-demo-day-slideshow.zip, 통영상 백업 포함). 통영상: runtime/demo-day/film/20261128T0815/gapline-demo-day.mp4 (8:21). 연습본: 같은 폴더의 -rehearsal.mp4(영어·한국어 자막), -voiced.mp4(자막 + 내 목소리).
 
 ## 한눈에 보기
 
@@ -333,7 +333,7 @@
 
 **전날**
 
-- [ ] 슬라이드쇼 폴더(`slideshow/`, 통영상 백업 포함)를 노트북 로컬과 USB에 복사하고, 와이파이를 끈 채 Chrome으로 열어 처음부터 끝까지 넘겨 봅니다
+- [ ] 슬라이드쇼 zip(`gapline-demo-day-slideshow.zip`)을 노트북에 받아 풀고 USB에도 넣습니다. 풀린 `slideshow/` 폴더째 써야 영상이 나옵니다. 와이파이를 끈 채 Chrome으로 열어 처음부터 끝까지 넘겨 봅니다
 - [ ] 연습본(`-voiced.mp4` 내 목소리, `-rehearsal.mp4` 자막)으로 문장을 익힌 뒤, 슬라이드쇼를 직접 넘기며 처음부터 끝까지 세 번 이상 맞춰 봅니다
 - [ ] 질의응답 때 직접 해 볼 수 있게 라이브 링크와 짧은 클립(`tears-of-steel-lab-25s.mp4`)을 노트북에 둡니다
 

@@ -35,7 +35,8 @@ from one source:
   chapter as its own clip cut from the presentation film (labels, fast-forwards and sound as
   shown there). → plays a clip, and a clip that ends holds its last frame until the next →, so a
   chapter that runs long never pushes the next one; keys use `e.code` so a Korean input mode does
-  not break them. The folder also carries the whole film as the backup.
+  not break them. The folder also carries the whole film as the backup, and is zipped into
+  `gapline-demo-day-slideshow.zip` beside it (Orca downloads files, not folders).
 - `film-voice.ts` (+ `voice_lines.py`) makes a copy narrated in the presenter's own voice (owner,
   2026-11-28: "put my voice on the script, all the way to the finished recording"). It is for
   rehearsing, never for showing: the owner speaks live on the day (owner, 2026-12-01). The owner

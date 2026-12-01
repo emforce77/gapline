@@ -36,7 +36,7 @@ export const CHECKLIST: { when: string; items: string[] }[] = [
   {
     when: "전날",
     items: [
-      "슬라이드쇼 폴더(`slideshow/`, 통영상 백업 포함)를 노트북 로컬과 USB에 복사하고, 와이파이를 끈 채 Chrome으로 열어 처음부터 끝까지 넘겨 봅니다",
+      "슬라이드쇼 zip(`gapline-demo-day-slideshow.zip`)을 노트북에 받아 풀고 USB에도 넣습니다. 풀린 `slideshow/` 폴더째 써야 영상이 나옵니다. 와이파이를 끈 채 Chrome으로 열어 처음부터 끝까지 넘겨 봅니다",
       "연습본(`-voiced.mp4` 내 목소리, `-rehearsal.mp4` 자막)으로 문장을 익힌 뒤, 슬라이드쇼를 직접 넘기며 처음부터 끝까지 세 번 이상 맞춰 봅니다",
       "질의응답 때 직접 해 볼 수 있게 라이브 링크와 짧은 클립(`tears-of-steel-lab-25s.mp4`)을 노트북에 둡니다",
     ],
