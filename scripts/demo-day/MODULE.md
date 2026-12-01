@@ -30,6 +30,12 @@ from one source:
   loudness −16 LUFS. Two copies: the clean film to present, and a rehearsal copy with the English
   line and its Korean meaning burned in (plus `.en.srt` and `.ko.srt`).
 
+- `slideshow.ts` turns the film into what the presenter presents with (owner, 2026-12-01: "HTML로
+  … 그걸로 내가 발표할려고해"): an offline HTML page per chapter, deck pages as images and each app
+  chapter as its own clip cut from the presentation film (labels, fast-forwards and sound as
+  shown there). → plays a clip, and a clip that ends holds its last frame until the next →, so a
+  chapter that runs long never pushes the next one; keys use `e.code` so a Korean input mode does
+  not break them. The folder also carries the whole film as the backup.
 - `film-voice.ts` (+ `voice_lines.py`) makes a copy narrated in the presenter's own voice (owner,
   2026-11-28: "put my voice on the script, all the way to the finished recording"). It is for
   rehearsing, never for showing: the owner speaks live on the day (owner, 2026-12-01). The owner
@@ -51,6 +57,7 @@ changing the product. Paid calls: Generate and two edit submissions per full rec
 cap for this film is US$1.50, and `record.ts` refuses more than four paid requests per invocation.
 
 Run: `npm run demo-day -- record --fresh`, then `npm run demo-day -- build <rec dir>…`, then
+`npm run demo-day -- slideshow runtime/demo-day/film/<stamp>` (about 2 min), then
 `npm run demo-day -- script --timeline runtime/demo-day/film/<stamp>/timeline.json`. The voiced
 copy: `npm run demo-day -- voice <sample>` (about 30 min on CPU), then
 `npm run demo-day -- voice-film runtime/demo-day/film/<stamp>`. Its environment, once:
@@ -122,10 +129,22 @@ idle: the capture drops frames under load.
   from chapter 3 it ran 7–8 s ahead of the presentation film and 17.7 s ahead by the last chapter:
   the script's cue times did not hold in the copy meant for rehearsing. It now copies the
   rehearsal copy's picture and only mixes the voice in (no slices, holds or re-encode).
+- [2026-12-01] Testing the slideshow: Playwright refuses `file://`, and Python's `http.server`
+  answers without byte ranges, so a seek in a clip snapped back to 0. Serve the folder with a
+  range-capable server on 127.0.0.1; the presenter opens the page as a file, where seeking works.
 - [2026-11-28] MP4 marks the first subtitle track default whatever the flags, so the backup showed
   subtitles. The backup now carries none, and the rehearsal copy has them burned in.
 
 ## Status
+
+- Slideshow `runtime/demo-day/film/20261128T0815/slideshow/gapline-demo-day.html` (2026-12-01): 14
+  pages (cover, 12 chapters, thank-you), 8 clips 376.5 s against the film's 376.6 s of app
+  chapters, each within one frame of its chapter, 30 fps; first and last frames looked at (no
+  frame of the next chapter). Checked in Chromium through Playwright at 1280×720: → plays, → on a
+  paused clip resumes, → while playing or after the end moves on, the clip holds its last frame,
+  ↓ skips without playing, ← returns to a clip paused where it was left, Space, R and H work;
+  console clean. Screenshots `.playwright-mcp/2026-12-01_slideshow/`. Not yet tried on the
+  presenting laptop, its browser or a clicker.
 
 - Voiced rehearsal copy `runtime/demo-day/film/20261128T0815/gapline-demo-day-voiced.mp4`
   (2026-12-01): 500.8 s, the presentation film's timeline (difference 0.00 s), the rehearsal copy's

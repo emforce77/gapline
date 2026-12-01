@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
+import { slideshowPage } from "./slideshow";
 import { EDIT_LONG, EDIT_SHORT } from "./acts";
 import { CHECKLIST, EXTRA_QA, FALLBACKS } from "./presenter-notes";
 import {
@@ -135,13 +136,14 @@ function scriptModel(film: FilmTimeline | null): {
     title: "Demo Day 발표 대본 — 10분 시연 영상과 함께",
     intro: [
       `라이브 링크(질의응답용): ${LIVE_URL}`,
-      "발표 영상을 틀어 두고 그 위에서 말합니다. 영상은 배포된 서비스에서 실제로 돌린 실행 하나(업로드 → 생성 → 검수 이력 → 제작자 수정 → 다운로드)를 그대로 녹화했고, 서비스를 기다린 구간만 빨리감기(▶▶ 배속 표시)했습니다.",
+      "슬라이드쇼를 브라우저 전체 화면(F)으로 띄우고 직접 넘기며 말합니다. 앱 챕터는 챕터마다 영상 하나입니다: →로 재생하고, 영상이 끝나면 마지막 화면에서 기다리니 말을 마치고 →로 다음 장으로 갑니다. 슬라이드 챕터는 말을 마치면 →. Space는 영상 멈춤·재생, ↓는 재생하지 않고 다음 장, H는 키 도움말입니다. " +
+        "영상은 배포된 서비스에서 실제로 돌린 실행 하나(업로드 → 생성 → 검수 이력 → 제작자 수정 → 다운로드)를 그대로 녹화했고, 서비스를 기다린 구간만 빨리감기(▶▶ 배속 표시)했습니다.",
       `영어 ${words}단어${film ? `, 영상 ${clock(film.duration)}` : `, 계획 길이 ${clock(total)}`} (분당 약 ${Math.round(WORDS_PER_SECOND * 60)}단어로 또박또박). ` +
         "심사 라운드는 10분 시연 + 2분 질의, 무대(Top 10)는 10분 + 5분 질의입니다. " +
         "굵은 영어 문장을 외우고, 그 아래 한국어는 뜻 확인용입니다. " +
-        "'영상' 시각에 그 문장을 시작하고, '화면' 줄은 그때 영상에서 일어나는 일입니다. '[ 조용히 ]'는 영상 소리가 나오는 동안 말을 멈추는 구간입니다.",
+        "'영상' 시각은 통영상(연습본) 기준이고, 슬라이드쇼에서는 챕터 영상마다 0:00에서 다시 시작합니다. '화면' 줄은 그때 영상에서 일어나는 일입니다. '[ 조용히 ]'는 영상 소리가 나오는 동안 말을 멈추는 구간입니다.",
       film
-        ? `발표 영상: ${filmPath} (${clock(film.duration)}). 연습본(영어·한국어 자막): 같은 폴더의 -rehearsal.mp4.`
+        ? `슬라이드쇼: ${relative(process.cwd(), slideshowPage(dirname(film.film)))} (폴더째 복사, 통영상 백업 포함). 통영상: ${filmPath} (${clock(film.duration)}). 연습본: 같은 폴더의 -rehearsal.mp4(영어·한국어 자막), -voiced.mp4(자막 + 내 목소리).`
         : "영상 시각은 `npm run demo-day -- build`의 timeline으로 다시 생성하면 붙습니다.",
     ],
     runsheet: {

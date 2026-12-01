@@ -6,7 +6,7 @@
 export const FALLBACKS: { when: string; doKo: string; say?: string }[] = [
   {
     when: "말이 영상보다 늦어짐",
-    doKo: "Space로 영상을 멈추고 문장을 끝낸 뒤 다시 재생합니다. 오른쪽 아래 챕터 라벨('5/12' 같은 번호)이 바뀌는 곳에서 다시 맞춥니다.",
+    doKo: "Space로 영상을 멈추고 문장을 끝낸 뒤 Space로 다시 재생합니다. 챕터 영상은 끝나면 마지막 화면에서 기다리니, 챕터가 끝날 때마다 따라잡습니다.",
   },
   {
     when: "말이 영상보다 빨리 끝남",
@@ -14,7 +14,7 @@ export const FALLBACKS: { when: string; doKo: string; say?: string }[] = [
   },
   {
     when: "시간이 30초 이상 밀림",
-    doKo: "'Listening twice'(relisten) 챕터를 통째로 건너뜁니다: 한눈에 보기 표에서 다음 챕터(On Google Cloud)의 시작 시각으로 이동합니다.",
+    doKo: "'Listening twice'(relisten) 챕터를 통째로 건너뜁니다: 그 장에서 ↓를 누르면 재생하지 않고 다음 장(On Google Cloud)으로 갑니다.",
   },
   {
     when: "영상 소리가 안 나옴",
@@ -22,8 +22,8 @@ export const FALLBACKS: { when: string; doKo: string; say?: string }[] = [
     say: "In the described version, a calm voice says 'Simulation ready' right in that pause.",
   },
   {
-    when: "노트북에서 영상이 안 열림",
-    doKo: "USB·휴대폰 사본을 다른 플레이어(VLC)로 엽니다. 대본과 시각은 같습니다.",
+    when: "슬라이드쇼나 영상이 안 열림",
+    doKo: "슬라이드쇼 폴더의 통영상(gapline-demo-day-full-film.mp4)을 VLC로 열고 Space로 멈추며 진행합니다. 대본의 '영상' 시각이 이 통영상 기준입니다.",
   },
   {
     when: "심사위원이 지금 직접 해 보자고 함",
@@ -36,8 +36,8 @@ export const CHECKLIST: { when: string; items: string[] }[] = [
   {
     when: "전날",
     items: [
-      "발표 영상(`gapline-demo-day.mp4`)을 노트북 로컬·휴대폰·USB에 저장하고, 오프라인에서 재생되는지 확인합니다",
-      "연습본(`-rehearsal.mp4`, 영어·한국어 자막)을 보며 처음부터 끝까지 세 번 이상 맞춰 봅니다",
+      "슬라이드쇼 폴더(`slideshow/`, 통영상 백업 포함)를 노트북 로컬과 USB에 복사하고, 와이파이를 끈 채 Chrome으로 열어 처음부터 끝까지 넘겨 봅니다",
+      "연습본(`-voiced.mp4` 내 목소리, `-rehearsal.mp4` 자막)으로 문장을 익힌 뒤, 슬라이드쇼를 직접 넘기며 처음부터 끝까지 세 번 이상 맞춰 봅니다",
       "질의응답 때 직접 해 볼 수 있게 라이브 링크와 짧은 클립(`tears-of-steel-lab-25s.mp4`)을 노트북에 둡니다",
     ],
   },
@@ -45,7 +45,7 @@ export const CHECKLIST: { when: string; items: string[] }[] = [
     when: "라운드마다",
     items: [
       "스피커 음량: 첫 7초와 무전 장면이 심사위원에게 들려야 합니다. 노트북 스피커만으로는 부족할 수 있습니다",
-      "영상 플레이어를 전체 화면으로, 자막은 끈 상태로 첫 프레임에 멈춰 둡니다. Space로 멈춤·재생이 되는지 확인합니다",
+      "슬라이드쇼를 전체 화면(F)으로 엽니다. 첫 영상 장에서 →로 재생, Space로 멈춤이 되는지 확인하고 R로 되감은 뒤 Home으로 표지에 둡니다",
       "라이브 링크 탭을 다른 창에 열어 둡니다(질의응답용). 라운드 5분 전에 한 번 열어 서비스를 깨웁니다",
     ],
   },
