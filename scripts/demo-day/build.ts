@@ -26,6 +26,8 @@ import { assLabels, assRehearsal, srt, type Cue, type Label } from "./film-text"
 
 const ROOT = resolve("runtime/demo-day");
 const SLIDES = join(ROOT, "slides");
+export const deckStill = (page: number) =>
+  join(SLIDES, `deck-${String(page).padStart(2, "0")}-${String(page).padStart(2, "0")}.png`);
 const FILM = "gapline-demo-day";
 const LIVE_HOST = "scene-ad-117546381357.asia-northeast3.run.app";
 /** A wait is fast-forwarded only when it is this long or longer. */
@@ -36,7 +38,7 @@ const FAST_SHORTEST_SECONDS = 2;
 const FAST_LOWEST_SPEED = 2;
 /** The lowest capture rate that still reads as smooth motion (the grid is 30 fps). */
 const MIN_CAPTURED_FPS = 27;
-const END_CARD = { page: 16, seconds: 3 };
+export const END_CARD = { page: 16, seconds: 3 };
 const TARGET_LUFS = -16;
 // prettier-ignore
 const FINAL_VIDEO = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"];
@@ -175,8 +177,7 @@ export async function buildFilm(dirs: string[]): Promise<void> {
       const durations = plannedSeconds(chapter);
       const seconds = durations.reduce((s, d) => s + d, 0);
       const file = join(work, `${chapter.id}.mkv`);
-      const page = String(chapter.screen.page).padStart(2, "0");
-      stillClip(join(SLIDES, `deck-${page}-${page}.png`), seconds, file);
+      stillClip(deckStill(chapter.screen.page), seconds, file);
       pieces.push(file);
       chapterLabel(chapter, film);
       let t = film;
@@ -248,8 +249,7 @@ export async function buildFilm(dirs: string[]): Promise<void> {
   }
   const talkEnd = film;
   const end = join(work, "end-card.mkv");
-  const endPage = String(END_CARD.page).padStart(2, "0");
-  stillClip(join(SLIDES, `deck-${endPage}-${endPage}.png`), END_CARD.seconds, end);
+  stillClip(deckStill(END_CARD.page), END_CARD.seconds, end);
   pieces.push(end);
 
   const enSrt = join(out, `${FILM}.en.srt`);
