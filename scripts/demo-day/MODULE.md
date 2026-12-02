@@ -168,16 +168,14 @@ idle: the capture drops frames under load.
 - Script (2026-12-02): 840 English words (940 before), every app line within its recorded slot
   (50–100 %, only "Let's listen." at 100 %, as before). `docs/DEMO-DAY.md` and the Word copy
   (10 A4 pages, rendered through LibreOffice and looked at) are per slideshow page.
-- Voiced rehearsal copy `runtime/demo-day/film/20261128T0815/gapline-demo-day-voiced.mp4`
-  (2026-12-01, the earlier wording): 500.8 s, the presentation film's timeline (difference 0.00 s), the rehearsal copy's
-  picture with both subtitle lines, 30 fps, −16.2 LUFS; 41/41 lines placed, 2 starting late (up
-  to 0.9 s: upload-3, cloud-2), 0 over film sound. Speech onsets measured at five beats: each
-  0.15–0.18 s after its beat. Voice: 82 voiced pieces, 311.5 s, about 3.0 words/s against the
-  film's 2.2, so 128.5 s is quiet after lines. Checks on the voice (2026-11-28): each piece
-  transcribed alone, 7/82 above WER 0.1 after redoing 15 with new seeds, all number spellings or
-  near-homophones except "Gap line" heard as "gap blind" (result-3.0, three seeds) and "where"
-  heard as "when" (result-3.4, three seeds). The earlier cut with short deck stills (482.1 s) is
-  `work/gapline-demo-day-voiced-short-slides.mp4`. Not checked by ear by the owner yet.
+- Voiced rehearsal copy `runtime/demo-day/film/20261202T0624/gapline-demo-day-voiced.mp4`
+  (2026-12-02, plain-English script): 508.8 s, difference from the presentation film 0.00 s; 52/52
+  lines placed, 1 starting late (0.2 s, cloud-4), 0 over film sound; −16.3 LUFS. Voice: 91
+  sentences, 278.8 s, about 3.0 words/s. First pass 14/91 above WER 0.1; 11 redone with new seeds
+  (garbled short ones such as "A shorter line.", "Did you notice?"); left: two number spellings,
+  "final check lists" heard as "checklists", "Gap line" heard as "gap blind" (as on 2026-11-28),
+  and "Today" heard as "They" (two seeds). Not checked by ear by the owner yet. The earlier
+  wording's copy (2026-12-01) stays in `20261128T0815/`.
 - Film `runtime/demo-day/film/20261128T0815/` (rebuilt from the same takes; beat times identical
   to `20261128T0621`) (2026-11-28): 500.8 s (cap 600), −16.1 LUFS, sync
   residual 2–3 ms per take, capture 28.9–29.4 fps. One fresh upload (`u-feabae07f0`): the run's
