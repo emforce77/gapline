@@ -26,6 +26,7 @@ INK = RGBColor(0x1A, 0x1A, 0x1A)
 MUTED = RGBColor(0x5F, 0x63, 0x68)
 CUE = RGBColor(0x1F, 0x5F, 0xA8)
 WARN = RGBColor(0x9A, 0x4A, 0x00)
+KEY = RGBColor(0x0B, 0x6E, 0x4F)
 SAY_PT = 13
 BODY_PT = 10
 SMALL_PT = 9
@@ -76,23 +77,35 @@ def _table(doc, header: list[str], rows: list[list[str]], widths_cm: list[float]
     doc.add_paragraph()
 
 
+def _read(paragraph: Paragraph, read: str, size: float) -> None:
+    """talk.ts's reading marks on paper: *stress* in bold, the "/" pauses kept as they are."""
+    for i, part in enumerate(read.split("*")):
+        if part:
+            _font(paragraph.add_run(part), size, bold=i % 2 == 1)
+
+
 def _item(doc, item: dict) -> None:
     kind = item["kind"]
-    if kind == "cue":
+    if kind == "key":
+        p = _para(doc, item["text"], SMALL_PT, color=KEY, bold=True)
+        p.paragraph_format.space_before = Pt(4)
+        p.paragraph_format.keep_with_next = True
+    elif kind == "cue":
         p = _para(doc)
         p.paragraph_format.keep_with_next = True
+        if item.get("at"):
+            _font(p.add_run(f"{item['at']}  "), SMALL_PT, MUTED, bold=True)
         if item["text"]:
             _font(p.add_run("화면 ▸ "), SMALL_PT, CUE, bold=True)
             _font(p.add_run(item["text"]), SMALL_PT, CUE)
-        if item.get("film"):
-            _font(p.add_run(f"   영상 {item['film']}"), SMALL_PT, MUTED)
     elif kind == "listen":
         p = _para(
             doc, f"[ 조용히 {item['seconds']}초 — 영상 소리 ]", SMALL_PT, color=CUE, bold=True
         )
         p.paragraph_format.keep_with_next = True
     elif kind == "say":
-        en = _para(doc, item["en"], SAY_PT, bold=True)
+        en = _para(doc)
+        _read(en, item["read"], SAY_PT)
         en.paragraph_format.left_indent = Cm(0.6)
         en.paragraph_format.space_before = Pt(4)
         en.paragraph_format.space_after = Pt(1)
@@ -101,7 +114,12 @@ def _item(doc, item: dict) -> None:
             _font(en.add_run("  (생략 가능)"), SMALL_PT, MUTED, italic=True)
         ko = _para(doc, item["ko"], BODY_PT, color=MUTED)
         ko.paragraph_format.left_indent = Cm(0.6)
-        ko.paragraph_format.space_after = Pt(6)
+        ko.paragraph_format.space_after = Pt(1 if item.get("tone") else 6)
+        if item.get("tone"):
+            ko.paragraph_format.keep_with_next = True
+            tone = _para(doc, f"말투: {item['tone']}", SMALL_PT, color=MUTED, italic=True)
+            tone.paragraph_format.left_indent = Cm(0.6)
+            tone.paragraph_format.space_after = Pt(6)
     elif kind == "note":
         p = _para(doc, f"⚠ {item['text']}", SMALL_PT, color=WARN)
         p.paragraph_format.left_indent = Cm(0.6)
@@ -123,15 +141,16 @@ def print_demo_day_script(model: dict, out: Path) -> None:
         section.top_margin = section.bottom_margin = Cm(1.8)
     _heading(doc, model["title"], 1)
     for text in model["intro"]:
-        _para(doc, text, BODY_PT, color=MUTED)
+        _para(doc, text.replace("**", ""), BODY_PT, color=MUTED)
+    _heading(doc, "발음", 2)
+    # term, reading, tip: 17 cm of text width.
+    _table(doc, model["pronunciation"]["header"], model["pronunciation"]["rows"], [5.5, 6.5, 5.0])
     _heading(doc, "한눈에 보기", 2)
-    # #, chapter, screen, start, length: 17 cm of text width.
-    _table(
-        doc, model["runsheet"]["header"], model["runsheet"]["rows"], [0.8, 8.4, 3.2, 2.4, 2.2]
-    )
-    for chapter in model["chapters"]:
-        _heading(doc, chapter["heading"], 2)
-        for item in chapter["items"]:
+    # page, chapter, screen, length, full film: 17 cm of text width.
+    _table(doc, model["runsheet"]["header"], model["runsheet"]["rows"], [1.2, 7.6, 3.8, 2.2, 2.2])
+    for page in model["pages"]:
+        _heading(doc, page["heading"], 2)
+        for item in page["items"]:
             _item(doc, item)
     _heading(doc, "라이브가 어긋날 때", 2)
     _table(doc, model["fallbacks"]["header"], model["fallbacks"]["rows"], [4.0, 7.5, 5.5])
@@ -145,7 +164,8 @@ def print_demo_day_script(model: dict, out: Path) -> None:
     for i, qa in enumerate(model["qa"]["items"], start=1):
         q = _para(doc, f"{i}. {qa['q']}", BODY_PT, bold=True)
         q.paragraph_format.keep_with_next = True
-        a = _para(doc, f"“{qa['a']}”", SAY_PT - 1, bold=True)
+        a = _para(doc)
+        _read(a, f"“{qa['a']}”", SAY_PT - 1)
         a.paragraph_format.left_indent = Cm(0.6)
         a.paragraph_format.keep_with_next = True
         ko = _para(doc, qa["ko"], BODY_PT, color=MUTED)
