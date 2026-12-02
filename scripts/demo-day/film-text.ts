@@ -42,7 +42,10 @@ function assTime(seconds: number): string {
 }
 
 /** Splits one beat's text over its spoken time, by length (words in English, characters in Korean). */
-function split(cue: Cue, lang: "en" | "ko"): { from: number; to: number; text: string }[] {
+export function cueParts(
+  cue: Cue,
+  lang: "en" | "ko",
+): { from: number; to: number; text: string }[] {
   const parts = sentences(cue[lang]);
   const speaking = Math.min(cue.to - cue.from, cue.en.split(/\s+/).length / WORDS_PER_SECOND);
   const weight = (s: string) => (lang === "en" ? s.split(/\s+/).length : s.length);
@@ -61,7 +64,7 @@ function split(cue: Cue, lang: "en" | "ko"): { from: number; to: number; text: s
 }
 
 export function srt(cues: Cue[], lang: "en" | "ko"): string {
-  const pieces = cues.flatMap((c) => split(c, lang));
+  const pieces = cues.flatMap((c) => cueParts(c, lang));
   return (
     pieces
       .map((p, i) => `${i + 1}\n${srtTime(p.from)} --> ${srtTime(p.to)}\n${p.text}\n`)
@@ -113,7 +116,7 @@ export function assRehearsal(cues: Cue[]): string {
   ];
   const events = (["en", "ko"] as const).flatMap((lang) =>
     cues
-      .flatMap((c) => split(c, lang))
+      .flatMap((c) => cueParts(c, lang))
       .map(
         (p) =>
           `Dialogue: 0,${assTime(p.from)},${assTime(p.to)},${lang === "en" ? "En" : "Ko"},,0,0,0,,${p.text}`,

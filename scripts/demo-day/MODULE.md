@@ -13,10 +13,18 @@ from one source:
 - **`talk.ts`** — the talk: chapters (app or deck page) of beats, each with the English line, its
   Korean meaning, the on-screen action and film sound to stay quiet over. Change words here, never
   in the generated files. Lines about the live run say what any run shows (a rejected draft, its
-  rule, its fix), never its words, so a new recording needs no new script.
+  rule, its fix), never its words, so a new recording needs no new script. Plain English (owner,
+  2026-12-02: the presenter and most listeners are not native speakers): short sentences, everyday
+  words. Each line is written once with reading marks (`read`: "/" a pause, `*word*` stressed) and
+  a `tone` note; `say`, the plain text, feeds captions, subtitles, timing and the voice. An app
+  beat's line must fit its slot in the recording (timed to the earlier, longer wording); a slide
+  beat is one sentence, because the slideshow shows it as one caption per →. Chapter 1 is the
+  cover (greeting).
 - `script-doc.ts` (+ `presenter-notes.ts`) builds the script once as data and writes
-  `docs/DEMO-DAY.md` from it: run sheet with film times, per-beat script, what to do when talk and
-  film drift, the day's checklist, the Q&A added for the demo-day criteria (the earlier 13 stay in
+  `docs/DEMO-DAY.md` from it, one section per slideshow page: which key to press, each line at its
+  time in that page's clip, the reading marks, a pronunciation table in Hangul with the stressed
+  syllable, a run sheet with the backup film's times, what to do when talk and film drift, the
+  day's checklist, the Q&A added for the demo-day criteria (the earlier 13 stay in
   `docs/FINALIST.md`). `script_docx.py` prints the same data as a Word file for rehearsing on
   paper (python-docx pinned through uv).
 - `record.ts` (+ `acts.ts`, `screen.ts`, `cursor.ts`, `marker.ts`) records the app chapters from the
@@ -35,7 +43,11 @@ from one source:
   chapter as its own clip cut from the presentation film (labels, fast-forwards and sound as
   shown there). → plays a clip, and a clip that ends holds its last frame until the next →, so a
   chapter that runs long never pushes the next one; keys use `e.code` so a Korean input mode does
-  not break them. The folder also carries the whole film as the backup, and is zipped into
+  not break them. Captions show the spoken line under the picture (owner, 2026-12-02, for
+  listeners whose first language is not English; they also prompt the presenter): on a clip they
+  follow the film's beat times, on a slide each → shows the next line; C hides them. Home rewinds
+  every clip, since a rehearsal leaves them ended and → on an ended clip moves on. The folder also
+  carries the whole film as the backup, and is zipped into
   `gapline-demo-day-slideshow.zip` beside it (Orca downloads files, not folders).
 - `film-voice.ts` (+ `voice_lines.py`) makes a copy narrated in the presenter's own voice (owner,
   2026-11-28: "put my voice on the script, all the way to the finished recording"). It is for
@@ -138,17 +150,26 @@ idle: the capture drops frames under load.
 
 ## Status
 
-- Slideshow `runtime/demo-day/film/20261128T0815/slideshow/gapline-demo-day.html` (2026-12-01): 14
-  pages (cover, 12 chapters, thank-you), 8 clips 376.5 s against the film's 376.6 s of app
-  chapters, each within one frame of its chapter, 30 fps; first and last frames looked at (no
-  frame of the next chapter). Checked in Chromium through Playwright at 1280×720: → plays, → on a
-  paused clip resumes, → while playing or after the end moves on, the clip holds its last frame,
-  ↓ skips without playing, ← returns to a clip paused where it was left, Space, R and H work;
-  console clean. Screenshots `.playwright-mcp/2026-12-01_slideshow/`. Not yet tried on the
+- Slideshow `runtime/demo-day/film/20261202T0624/slideshow/gapline-demo-day.html` (2026-12-02): 14
+  pages (13 chapters with the cover as chapter 1, thank-you), 8 clips 376.5 s against the film's
+  376.6 s of app chapters, 30 fps; captions: 74 on clips (one per spoken sentence of the app
+  chapters), 21 on slides (one per slide line), longest 23 words, two lines at 1280×720. Checked in
+  Chromium through Playwright at 1280×720 and 1024×768: the cover shows its line; on the hook
+  clip the caption changes at each beat and is blank over film sound (sampled at 10 times); on a
+  slide → and ← step the captions and the last → moves on; C hides the band and the picture takes
+  the full height; Home after an ended clip rewinds every clip and → plays it again; console
+  clean. Screenshots `.playwright-mcp/2026-12-02_captions/`. The 2026-12-01 checks (play, hold,
+  ↓, ←, Space, R, H) were not repeated; that code did not change. Not yet tried on the
   presenting laptop, its browser or a clicker.
-
+- Film `runtime/demo-day/film/20261202T0624/` (2026-12-02): rebuilt from the same takes for the
+  plain-English script and the cover chapter: 508.8 s, −16.1 LUFS; app pieces and fast-forwards
+  identical to `20261128T0815` (their lengths come from the takes' logged lines), slides timed to
+  the new lines; rehearsal copy with 52 English and Korean subtitles.
+- Script (2026-12-02): 840 English words (940 before), every app line within its recorded slot
+  (50–100 %, only "Let's listen." at 100 %, as before). `docs/DEMO-DAY.md` and the Word copy
+  (10 A4 pages, rendered through LibreOffice and looked at) are per slideshow page.
 - Voiced rehearsal copy `runtime/demo-day/film/20261128T0815/gapline-demo-day-voiced.mp4`
-  (2026-12-01): 500.8 s, the presentation film's timeline (difference 0.00 s), the rehearsal copy's
+  (2026-12-01, the earlier wording): 500.8 s, the presentation film's timeline (difference 0.00 s), the rehearsal copy's
   picture with both subtitle lines, 30 fps, −16.2 LUFS; 41/41 lines placed, 2 starting late (up
   to 0.9 s: upload-3, cloud-2), 0 over film sound. Speech onsets measured at five beats: each
   0.15–0.18 s after its beat. Voice: 82 voiced pieces, 311.5 s, about 3.0 words/s against the
@@ -166,7 +187,5 @@ idle: the capture drops frames under load.
   "once"; the run itself was kept). Details in the film folder's `gapline-demo-day_check.md`.
 - Looked at: contact sheets of the fast-forward and of result, history, edit and downloads; the
   version menu shows "Edit 1 · Line 1 changed" before the downloads.
-- Script: `docs/DEMO-DAY.md` and `runtime/demo-day/script/gapline-demo-day-script.docx` (8 A4 pages,
-  rendered through LibreOffice and looked at), 940 English words, every beat at its film time.
 - Known, from the product's own screen: during the run the panel shows the sample run's time and
   cost; this run spells the character "Tom" (the film's credit is "Thom").
