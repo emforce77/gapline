@@ -8,9 +8,9 @@
 
 **읽는 법**: `/`에서 짧게 끊고(숨 한 번), **굵은 단어**에 힘을 줍니다. 문장 끝(. ?)에서는 조금 더 길게 쉽니다. '말투'는 그 문장을 어떤 느낌으로 말할지입니다. 읽기 어려운 단어는 바로 아래 '발음' 표에 있습니다([ ]가 힘주는 자리). 영상 장의 시각(0:12)은 그 장 영상을 재생한 뒤 흐른 시간이고, '화면' 줄은 그때 영상에서 일어나는 일, '[ 조용히 ]'는 영상 소리가 나오는 동안 말을 멈추는 구간입니다.
 
-영어 840단어, 약 8:26 (영상 장 6:17, 슬라이드 장은 분당 132단어 기준). 심사 라운드는 10분 시연 + 2분 질의, 무대(Top 10)는 10분 + 5분 질의입니다. 영상은 배포된 서비스에서 실제로 돌린 실행 하나(업로드 → 생성 → 검수 이력 → 제작자 수정 → 다운로드)를 그대로 녹화했고, 서비스를 기다린 구간만 빨리감기(▶▶ 배속 표시)했습니다.
+영어 844단어, 약 8:26 (영상 장 6:17, 슬라이드 장은 분당 132단어 기준). 심사 라운드는 10분 시연 + 2분 질의, 무대(Top 10)는 10분 + 5분 질의입니다. 영상은 배포된 서비스에서 실제로 돌린 실행 하나(업로드 → 생성 → 검수 이력 → 제작자 수정 → 다운로드)를 그대로 녹화했고, 서비스를 기다린 구간만 빨리감기(▶▶ 배속 표시)했습니다.
 
-슬라이드쇼: runtime/demo-day/film/20261202T0624/slideshow/gapline-demo-day.html (폴더째 써야 영상이 나옵니다. 한 파일로는 같은 폴더의 gapline-demo-day-slideshow.zip, 통영상 백업 포함). 통영상: runtime/demo-day/film/20261202T0624/gapline-demo-day.mp4 (8:29). 연습본: 같은 폴더의 -rehearsal.mp4(영어·한국어 자막), -voiced.mp4(자막 + 내 목소리).
+슬라이드쇼: runtime/demo-day/film/20261203T0116/slideshow/gapline-demo-day.html (폴더째 써야 영상이 나옵니다. 한 파일로는 같은 폴더의 gapline-demo-day-slideshow.zip, 통영상 백업 포함). 통영상: runtime/demo-day/film/20261203T0116/gapline-demo-day.mp4 (8:29). 연습본: 같은 폴더의 -rehearsal.mp4(영어·한국어 자막), -voiced.mp4(자막 + 내 목소리).
 
 ## 발음
 
@@ -375,23 +375,29 @@
 - **→ 재생**
 - `0:00` 화면 ▸ `/screening` 페이지
 
-> **Timing** is the hard part. Here is a **mistake** / from our first version. Listen to the **radio call**: / first the **old** mix, / then the **new** one.
+> **Timing** is the hard part. If narration covers a line, / a blind viewer **misses** it. Listen to the **radio call**: / first our **old** mix, / then the **new** one.
 >
-> 어려운 건 타이밍입니다. 우리 첫 버전의 실수를 보여 드리겠습니다. 무전을 들어 보세요. 먼저 옛 믹스, 다음이 새 믹스입니다.
+> 어려운 건 타이밍입니다. 해설이 대사를 덮으면 시각장애인은 그 대사를 놓칩니다. 무전을 들어 보세요. 먼저 우리 옛 믹스, 다음이 새 믹스입니다.
+>
+> _말투: 'misses'에 힘. 타이밍이 왜 중요한지가 이 문장입니다._
 
 - `0:15` 화면 ▸ 영상 재생 (옛 믹스 → 지금 믹스가 이어서 나옴)
 - **[ 조용히 14.6초 — 영상 소리 ]**
 - `0:30`
 
-> In the old mix, / our narrator **talked over** the radio call. Speech recognition put those words / **two seconds** early, / so that moment looked **silent**.
+> Our old narrator **talked over** the radio call. On **long** audio, / speech recognition put those words / **two seconds** early, / so the real spot looked **empty**.
 >
-> 옛 믹스에서는 해설이 무전 위에 겹쳤습니다. 음성 인식이 그 말을 2초 일찍 찍어서, 그 순간이 조용해 보였기 때문입니다.
+> 옛 해설은 무전 위에 말했습니다. 긴 오디오를 한 번에 인식하면 그 말이 2초 일찍 찍혀서, 실제 자리가 비어 보였기 때문입니다.
+>
+> _말투: 'long'과 'two seconds'에 힘. 다음 문장의 'short'와 짝입니다._
 
 - `0:42`
 
-> Now Gapline cuts out every gap / and checks it **again** / with speech recognition. **Five** words came back. Now the narrator stays **quiet** there.
+> Now Gapline finds the gaps **first**, / then listens **again** / to just those **short** parts. That's **fast** and **cheap**, / and the radio call stays **clear**.
 >
-> 이제 Gapline은 빈틈마다 잘라 음성 인식으로 다시 확인합니다. 다섯 단어를 되찾았고, 이제 해설은 그 자리에서 조용합니다.
+> 이제 Gapline은 빈틈 후보를 먼저 찾고, 그 짧은 부분만 다시 듣습니다. 빠르고 싸게 해결되고, 무전은 깨끗하게 들립니다.
+>
+> _말투: 'long'(앞 문장)과 'short'를 대비. 'fast and cheap'은 자신 있게._
 
 - **영상이 끝나 멈추면 → 다음 장**
 

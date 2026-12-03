@@ -150,9 +150,10 @@ idle: the capture drops frames under load.
 
 ## Status
 
-- Slideshow `runtime/demo-day/film/20261202T0624/slideshow/gapline-demo-day.html` (2026-12-02): 14
+- Slideshow `runtime/demo-day/film/20261203T0116/slideshow/gapline-demo-day.html` (2026-12-03,
+  relisten lines say why timing matters and why the second listen is cheap): 14
   pages (13 chapters with the cover as chapter 1, thank-you), 8 clips 376.5 s against the film's
-  376.6 s of app chapters, 30 fps; captions: 74 on clips (one per spoken sentence of the app
+  376.6 s of app chapters, 30 fps; captions: 73 on clips (one per spoken sentence of the app
   chapters), 21 on slides (one per slide line), longest 23 words, two lines at 1280×720. Checked in
   Chromium through Playwright at 1280×720 and 1024×768: the cover shows its line; on the hook
   clip the caption changes at each beat and is blank over film sound (sampled at 10 times); on a
@@ -160,19 +161,25 @@ idle: the capture drops frames under load.
   the full height; Home after an ended clip rewinds every clip and → plays it again; console
   clean. Screenshots `.playwright-mcp/2026-12-02_captions/`. The 2026-12-01 checks (play, hold,
   ↓, ←, Space, R, H) were not repeated; that code did not change. Not yet tried on the
-  presenting laptop, its browser or a clicker.
-- Film `runtime/demo-day/film/20261202T0624/` (2026-12-02): rebuilt from the same takes for the
+  presenting laptop, its browser or a clicker. 2026-12-03: on the relisten clip the captions
+  follow the new lines at 8 sampled times (blank over film sound at 20 s), the longest new one
+  on two lines at 1280×720, console clean (`.playwright-mcp/2026-12-03_relisten/`).
+- Film `runtime/demo-day/film/20261203T0116/` (2026-12-03; `20261202T0624` had the earlier
+  relisten wording): rebuilt from the same takes for the
   plain-English script and the cover chapter: 508.8 s, −16.1 LUFS; app pieces and fast-forwards
   identical to `20261128T0815` (their lengths come from the takes' logged lines), slides timed to
   the new lines; rehearsal copy with 52 English and Korean subtitles.
-- Script (2026-12-02): 840 English words (940 before), every app line within its recorded slot
+- Script (2026-12-03): 844 English words (940 before the plain-English rewrite); the three
+  relisten lines use 88 %, 93 % and 86 % of their slots; every app line within its recorded slot
   (50–100 %, only "Let's listen." at 100 %, as before). `docs/DEMO-DAY.md` and the Word copy
   (10 A4 pages, rendered through LibreOffice and looked at) are per slideshow page.
-- Voiced rehearsal copy `runtime/demo-day/film/20261202T0624/gapline-demo-day-voiced.mp4`
-  (2026-12-02, plain-English script): 508.8 s, difference from the presentation film 0.00 s; 52/52
-  lines placed, 1 starting late (0.2 s, cloud-4), 0 over film sound; −16.3 LUFS. Voice: 91
-  sentences, 278.8 s, about 3.0 words/s. First pass 14/91 above WER 0.1; 11 redone with new seeds
-  (garbled short ones such as "A shorter line.", "Did you notice?"); left: two number spellings,
+- Voiced rehearsal copy `runtime/demo-day/film/20261203T0116/gapline-demo-day-voiced.mp4`
+  (2026-12-03): 508.8 s, difference from the presentation film 0.00 s; 52/52
+  lines placed, 1 starting late (0.2 s, cloud-4), 0 over film sound; −16.3 LUFS. Voice: 90
+  sentences, 280.2 s, about 3.0 words/s; of the 6 new relisten sentences one was garbled ("a
+  blind viewer" heard as "I blind you") and redone with seed 1, WER 0.0. On 2026-12-02 the first
+  pass had 14/91 above WER 0.1; 11 redone with new seeds (garbled short ones such as "A shorter
+  line.", "Did you notice?"); left: two number spellings,
   "final check lists" heard as "checklists", "Gap line" heard as "gap blind" (as on 2026-11-28),
   and "Today" heard as "They" (two seeds). Not checked by ear by the owner yet. The earlier
   wording's copy (2026-12-01) stays in `20261128T0815/`.

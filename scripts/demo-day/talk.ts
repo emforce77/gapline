@@ -355,17 +355,20 @@ const WRITTEN: WrittenChapter[] = [
     beats: [
       {
         act: "openScreening",
-        read: "*Timing* is the hard part. Here is a *mistake* / from our first version. Listen to the *radio call*: / first the *old* mix, / then the *new* one.",
-        ko: "어려운 건 타이밍입니다. 우리 첫 버전의 실수를 보여 드리겠습니다. 무전을 들어 보세요. 먼저 옛 믹스, 다음이 새 믹스입니다.",
+        read: "*Timing* is the hard part. If narration covers a line, / a blind viewer *misses* it. Listen to the *radio call*: / first our *old* mix, / then the *new* one.",
+        ko: "어려운 건 타이밍입니다. 해설이 대사를 덮으면 시각장애인은 그 대사를 놓칩니다. 무전을 들어 보세요. 먼저 우리 옛 믹스, 다음이 새 믹스입니다.",
+        tone: "'misses'에 힘. 타이밍이 왜 중요한지가 이 문장입니다.",
       },
       { act: "playLaunch", listen: 14.6 },
       {
-        read: "In the old mix, / our narrator *talked over* the radio call. Speech recognition put those words / *two seconds* early, / so that moment looked *silent*.",
-        ko: "옛 믹스에서는 해설이 무전 위에 겹쳤습니다. 음성 인식이 그 말을 2초 일찍 찍어서, 그 순간이 조용해 보였기 때문입니다.",
+        read: "Our old narrator *talked over* the radio call. On *long* audio, / speech recognition put those words / *two seconds* early, / so the real spot looked *empty*.",
+        ko: "옛 해설은 무전 위에 말했습니다. 긴 오디오를 한 번에 인식하면 그 말이 2초 일찍 찍혀서, 실제 자리가 비어 보였기 때문입니다.",
+        tone: "'long'과 'two seconds'에 힘. 다음 문장의 'short'와 짝입니다.",
       },
       {
-        read: "Now Gapline cuts out every gap / and checks it *again* / with speech recognition. *Five* words came back. Now the narrator stays *quiet* there.",
-        ko: "이제 Gapline은 빈틈마다 잘라 음성 인식으로 다시 확인합니다. 다섯 단어를 되찾았고, 이제 해설은 그 자리에서 조용합니다.",
+        read: "Now Gapline finds the gaps *first*, / then listens *again* / to just those *short* parts. That's *fast* and *cheap*, / and the radio call stays *clear*.",
+        ko: "이제 Gapline은 빈틈 후보를 먼저 찾고, 그 짧은 부분만 다시 듣습니다. 빠르고 싸게 해결되고, 무전은 깨끗하게 들립니다.",
+        tone: "'long'(앞 문장)과 'short'를 대비. 'fast and cheap'은 자신 있게.",
       },
     ],
   },
